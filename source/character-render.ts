@@ -501,7 +501,8 @@ function cleanCharacterFrame(image: HTMLImageElement, frame: number, rows = 4, c
   if (cached) return cached;
   const cellWidth = image.naturalWidth / columns, cellHeight = image.naturalHeight / rows;
   const cleanPackedAtlas = (image.naturalWidth === 1792 && image.naturalHeight === 1792
-    || image.naturalWidth === 2000 && image.naturalHeight === 1424)
+    || image.naturalWidth === 2000 && image.naturalHeight === 1424
+    || image.naturalWidth === 1280 && image.naturalHeight === 912)
     && rows === 8 && columns === 8;
   const generatedWalk = rows === 2 || cleanPackedAtlas;
   const canvas = document.createElement('canvas');

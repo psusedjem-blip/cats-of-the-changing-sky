@@ -33,6 +33,6 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE
   const play = await page.evaluate(() => ({ mode: selectedMode, state, altitude: cat.y }));
   console.log(JSON.stringify({ worker: worker.url(), state, play, errors }));
   await browser.close();
-  if (errors.length || state.testBuild || state.version !== '3.39.0'
+  if (errors.length || state.testBuild || state.version !== require('../package.json').version
     || play.mode !== 'zen' || !Number.isFinite(play.altitude)) process.exit(1);
 })().catch(error => { console.error(error); process.exit(1); });

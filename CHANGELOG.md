@@ -2,6 +2,12 @@
 
 A self-contained seasonal climbing game featuring Zima, Earl Grey, Betty Davis, and Gracie Bell. Formerly Zima's Skybells.
 
+## Version 3.39.1 — kitten scale and world transitions
+
+- Corrected the crop for compact 64-cell kitten event sheets so apex, bell contact, and landing art stays at the intended on-screen size.
+- Kept outgoing world panels opaque while the next panel fades in, removing dark bands at scenery handoffs across the non-winter worlds.
+- Trimmed Turtleback World's repeated upper foreground at its natural scale, then moved the starfield transition to follow the floating-island climb.
+
 ## Version 3.39.0 — continuous worlds and character motion
 
 - Replaced detached repeating upper-sky fragments with continuous per-world color veils and reviewed all twelve painted worlds through Expedition summits.

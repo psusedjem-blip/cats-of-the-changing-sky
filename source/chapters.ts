@@ -367,18 +367,23 @@ function drawWinterHighSky(pixelsPerWorld: number): void {
   }
 }
 
-function prepareSeasonWorld(image: HTMLImageElement, tighterFade = false): HTMLCanvasElement {
+function prepareSeasonPanel(image: HTMLImageElement, bottomFade: number, topFade = 0,
+  visibleFraction = 1): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
+  canvas.height = Math.round(image.naturalHeight * visibleFraction);
   const paint = canvas.getContext('2d')!;
-  paint.drawImage(image, 0, 0);
-  paint.globalCompositeOperation = 'destination-in';
-  const mask = paint.createLinearGradient(0, 0, 0, canvas.height * (tighterFade ? 0.10 : 0.20));
-  mask.addColorStop(0, 'rgba(255,255,255,0)');
-  mask.addColorStop(1, '#fff');
-  paint.fillStyle = mask;
-  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(image, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+  if (bottomFade || topFade) {
+    paint.globalCompositeOperation = 'destination-in';
+    const mask = paint.createLinearGradient(0, 0, 0, canvas.height);
+    mask.addColorStop(0, topFade ? 'rgba(255,255,255,0)' : '#fff');
+    if (topFade) mask.addColorStop(topFade, '#fff');
+    if (bottomFade) mask.addColorStop(1 - bottomFade, '#fff');
+    mask.addColorStop(1, bottomFade ? 'rgba(255,255,255,0)' : '#fff');
+    paint.fillStyle = mask;
+    paint.fillRect(0, 0, canvas.width, canvas.height);
+  }
   return canvas;
 }
 
@@ -467,34 +472,36 @@ function drawSeasonHighSky(theme: Exclude<ThemeName, 'winter'>, pixelsPerWorld: 
 
 function drawSeasonContinuousWorld(theme: Exclude<ThemeName, 'winter'>): void {
   const art = seasonContinuousArt[theme];
-  if (!art.preparedWorld) art.preparedWorld = prepareSeasonWorld(art.world, isNewWorld(theme));
-  if (!art.preparedUpper) art.preparedUpper = prepareWinterSkyPanel(art.upper, isNewWorld(theme));
-  if (!art.preparedStarfield) art.preparedStarfield = prepareWinterSkyPanel(art.starfield, isNewWorld(theme));
+  const { panelSpan, upperAnchor, starAnchor } = WORLD_CATALOG[theme];
+  const upperVisibleFraction = WORLD_CATALOG[theme].upperVisibleFraction ?? 1;
+  const upperSpan = panelSpan * upperVisibleFraction;
+  // Keep the outgoing painting opaque beneath each transition. Independent
+  // fades on both panels exposed the sky color and formed dark horizontal bands.
+  if (!art.preparedWorld) art.preparedWorld = prepareSeasonPanel(art.world, 0);
+  if (!art.preparedUpper) art.preparedUpper = prepareSeasonPanel(art.upper,
+    (panelSpan - upperAnchor) / upperSpan, 0, upperVisibleFraction);
+  if (!art.preparedStarfield) art.preparedStarfield = prepareSeasonPanel(art.starfield,
+    (upperAnchor + upperSpan - starAnchor) / panelSpan, isNewWorld(theme) ? 0.25 : 0.18);
   const scale = Math.max(width / art.world.naturalWidth,
     height * 1.4 / art.world.naturalHeight);
   const imageWidth = art.world.naturalWidth * scale;
   const imageHeight = art.world.naturalHeight * scale;
-  const pixelsPerWorld = imageHeight / WORLD_CATALOG[theme].panelSpan;
+  const pixelsPerWorld = imageHeight / panelSpan;
   const x = (width - imageWidth) * 0.6;
   const drawPanel = (image: HTMLCanvasElement, anchor: number): void => {
     const bottom = height + (backdropCameraY - anchor) * pixelsPerWorld;
-    if (bottom > 0 && bottom - imageHeight < height) {
-      ctx.drawImage(image, x, bottom - imageHeight, imageWidth, imageHeight);
+    const panelHeight = image.height * scale;
+    if (bottom > 0 && bottom - panelHeight < height) {
+      ctx.drawImage(image, x, bottom - panelHeight, imageWidth, panelHeight);
     }
   };
   drawPanel(art.preparedWorld, 0);
-  drawPanel(art.preparedUpper, WORLD_CATALOG[theme].upperAnchor);
+  drawPanel(art.preparedUpper, upperAnchor);
   // The final painting's feathered top reveals these later motifs gradually.
   drawSeasonHighSky(theme, pixelsPerWorld);
-  if (isUnlockableWorld(theme)) {
-    // Preserve the painting's proportions; high-sky wisps and motifs carry
-    // the climb after it fades, instead of stretching round art into ovals.
-    const starHeight = imageHeight;
-    const bottom = height + (backdropCameraY - WORLD_CATALOG[theme].starAnchor) * pixelsPerWorld;
-    if (bottom > 0 && bottom - starHeight < height) {
-      ctx.drawImage(art.preparedStarfield, x, bottom - starHeight, imageWidth, starHeight);
-    }
-  } else drawPanel(art.preparedStarfield, WORLD_CATALOG[theme].starAnchor);
+  // Keep the star painting at its native proportions; sky motifs carry the
+  // climb after its upper edge fades away.
+  drawPanel(art.preparedStarfield, starAnchor);
 }
 
 function prepareUpperTerrainImage(image: HTMLImageElement, fadeStart: number): HTMLCanvasElement {
