@@ -43,7 +43,9 @@ const SCARF_COLORS: Record<Exclude<SeasonName, 'winter'>, [number, number, numbe
 const scarfArtCache = new Map<string, HTMLCanvasElement>();
 const MAX_SCARF_TINT_CELLS = 72;
 function seasonalScarfArt(image: HTMLImageElement, key: string, frame?: SpriteFrame): CanvasImageSource {
-  if (baseSeason(selectedTheme) === 'winter' || !image.naturalWidth) return image;
+  const normalizeZimaWalk = key.startsWith('zima-walk:64:');
+  const season = baseSeason(selectedTheme);
+  if ((season === 'winter' && !normalizeZimaWalk) || !image.naturalWidth) return image;
   const cached = scarfArtCache.get(key);
   if (cached) {
     scarfArtCache.delete(key);
@@ -61,16 +63,37 @@ function seasonalScarfArt(image: HTMLImageElement, key: string, frame?: SpriteFr
   else paint.drawImage(image, 0, 0, result.width, result.height);
   const pixels = paint.getImageData(0, 0, result.width, result.height);
   const data = pixels.data;
-  const color = SCARF_COLORS[baseSeason(selectedTheme) as Exclude<SeasonName, 'winter'>];
+  const color = season === 'winter' ? null : SCARF_COLORS[season];
   const limit = key.startsWith('fall') ? 0.73 : frame ? 0.78 : 0.80;
   const rowStride = result.width * 4;
   for (let y = 0; y < result.height; y++) {
     for (let x = 0; x < result.width; x++) {
       const localX = x / result.width;
-      if (localX > limit) continue; // leave Zima's blue eyes alone
       const i = y * rowStride + x * 4;
-      const red = data[i], green = data[i + 1], blue = data[i + 2];
-      if (data[i + 3] < 8 || blue - red < 20 || blue - green < 4) continue;
+      if (data[i + 3] < 8) continue;
+      let red = data[i], green = data[i + 1], blue = data[i + 2];
+      if (normalizeZimaWalk && data[i + 3] >= 32) {
+        // The expanded walk was graded darker than Zima's idle and airborne
+        // paintings. Lift its warm fur shadows without changing the scarf,
+        // eyes, or alpha silhouette as the frame direction flips.
+        const warm = Math.min(1, Math.max(0, (red - green - 5) / 14),
+          Math.max(0, (green - blue - 5) / 14));
+        if (warm > 0) {
+          const light = (red + green + blue) / 3;
+          const lift = Math.max(0, light < 185 ? 19 + (185 - light) * 0.15
+            : 19 - (light - 185) * 0.475) * warm;
+          red = data[i] = Math.min(255, Math.round(red + lift));
+          green = data[i + 1] = Math.min(255, Math.round(green + lift));
+          blue = data[i + 2] = Math.min(255, Math.round(blue + lift));
+        }
+        if (localX <= limit && blue - red > 20 && blue - green > 4) {
+          const cloth = Math.min(1, (blue - red - 16) / 28, (blue - green) / 18);
+          red = data[i] = Math.max(0, Math.round(red - 20 * cloth));
+          green = data[i + 1] = Math.min(255, Math.round(green + 2 * cloth));
+          blue = data[i + 2] = Math.min(255, Math.round(blue + 24 * cloth));
+        }
+      }
+      if (!color || localX > limit || blue - red < 20 || blue - green < 4) continue;
       const cloth = Math.min(1, (blue - red - 16) / 28, (blue - green) / 18);
       if (cloth <= 0) continue;
       const shade = Math.min(1.45, Math.max(0.28, (red * 0.21 + green * 0.72 + blue * 0.07) / 104));

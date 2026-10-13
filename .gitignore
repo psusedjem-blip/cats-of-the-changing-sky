@@ -34,6 +34,8 @@ scripts/*
 !scripts/qa-kitten-events-browser.cjs
 !scripts/qa-event-temporal.cjs
 !scripts/qa-packaged-chrome.cjs
+!scripts/qa-zima-walk-color.cjs
+!scripts/qa-new-world-visual.cjs
 
 # Generated packages and local tooling.
 *.zip

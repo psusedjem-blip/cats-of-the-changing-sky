@@ -102,9 +102,12 @@ runtime_assets.update(f"assets/themes/{route}/{part}.webp"
 runtime_assets.update(f"assets/themes/{route}/{part}.webp"
                       for route in festival_routes for part in ("ground", "targets", "visitor", "foothold", "cat-bed"))
 runtime_assets.update(f"assets/themes/{route}/{part}.webp"
-                      for route in new_world_routes for part in festival_parts)
+                      for route in new_world_routes for part in festival_parts
+                      if not (part == "world" and route in ("great-yarn-tangle", "turtleback-world"))
+                      and not (part == "upper-sky" and route == "turtleback-world"))
 runtime_assets.update(f"assets/themes/{route}/world-v2.webp"
                       for route in ("great-yarn-tangle", "turtleback-world"))
+runtime_assets.add("assets/themes/turtleback-world/upper-sky-v2.webp")
 runtime_assets.add("assets/achievements/atlas.webp")
 
 for size in (16, 32, 48, 128):

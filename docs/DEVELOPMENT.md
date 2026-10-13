@@ -52,4 +52,6 @@ Every world uses the same world → upper sky → starfield hierarchy. The first
 
 The climb uses upward world coordinates. Bells move downward through `fieldDrop`; painted panels stay at fixed altitude anchors in `source/chapters.ts`. Mystery crates have fixed world positions. Review the transition at several altitudes and on more than one viewport size when changing scenery.
 
+For changes to the four newest worlds, serve the project locally on port 8765 and run `node scripts/qa-new-world-visual.cjs`. Open `review/new-world-visual/index.html` and scrub through the ordered captures at game size. Check for repeated landmarks, a second waterline, straight panel edges, changes in subject scale, and empty sky arriving too early. Review 11,000–15,000, 19,000–27,000, and 30,000–35,000 closely. The script reports load and browser errors; a zero-error result is not visual acceptance. Run `node scripts/qa-zima-walk-color.cjs` for the walk/idle fur-brightness regression, then inspect its game-size images for scarf color and outline differences that the numeric check cannot judge.
+
 Existing `zima-skybells-*` local storage keys hold scores and preferences; `cats-changing-sky-progression-v1` holds fish, gear, equipped slots, and supplies. Keep imports compatible with prior saves. Validate every cat, world, and mode in a browser before release.

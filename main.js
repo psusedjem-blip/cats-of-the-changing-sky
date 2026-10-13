@@ -9,9 +9,9 @@ const WORLD_CATALOG = {
     'fireworks-fair': { order: 5, kind: 'festival', chapterOrnaments: false, season: 'summer', sceneTemplate: 'summer', groundHeight: .46, groundSurface: 0.69, veilColors: ['220,118,167', '91,153,222', '247,188,108'], skyColor: '#142652', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 60, label: 'Fireworks Fair', subtitle: 'A coastal pier under a summer festival sky', normal: 'Pinwheel', medium: 'Festival Wheel', strong: 'Radiant Wheel', airborne: 'Flying Fish', accent: '#ffc778', card: '#345a83' },
     'moonlit-masquerade': { order: 7, kind: 'festival', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .90, groundSurface: 0.70, veilColors: ['159,90,172', '100,117,187', '211,127,164'], skyColor: '#20152d', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 75, label: 'Moonlit Masquerade', subtitle: 'Treehouses and lanterns above an autumn forest', normal: 'Lantern', medium: 'Moon Lantern', strong: 'Ghost Lantern', airborne: 'Friendly Bat', accent: '#e4a5d6', card: '#51395d' },
     'great-yarn-tangle': { order: 8, kind: 'world', chapterOrnaments: false, season: 'spring', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.18, veilColors: ['211,128,177', '149,114,213', '238,173,151'], skyColor: '#3a2e68', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 90, label: 'The Great Yarn Tangle', subtitle: 'A knitted world rising to a starry loom', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Dragonfly', accent: '#f3b6a6', card: '#874b68' },
-    'turtleback-world': { order: 9, kind: 'world', chapterOrnaments: false, season: 'summer', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.09, veilColors: ['100,165,214', '91,197,170', '171,165,226'], skyColor: '#0e2567', upperAnchor: 12000, starAnchor: 19000, panelSpan: 14000, upperVisibleFraction: 0.55, unlockCost: 105, label: 'Turtleback World', subtitle: 'A tiny landscape on a giant turtle', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Swallow', accent: '#b6d39a', card: '#4e7a65' },
-    'cat-lockup-expedition': { order: 10, kind: 'world', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .46, groundSurface: 0.34, veilColors: ['179,128,207', '231,146,112', '117,151,209'], skyColor: '#273a7c', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 120, label: 'Cat Lockup Expedition', subtitle: 'A warm rescue climb through old stone towers', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Crow', accent: '#ffd195', card: '#405479' },
-    'moonlit-aquarium': { order: 11, kind: 'world', chapterOrnaments: false, season: 'winter', sceneTemplate: 'winter', groundHeight: .46, groundSurface: 0.40, veilColors: ['74,178,207', '127,134,225', '125,208,190'], skyColor: '#172455', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 135, label: 'Moonlit Aquarium', subtitle: 'An ocean within a moonlit room', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#a7e5ee', card: '#2c587c' },
+    'turtleback-world': { order: 9, kind: 'world', chapterOrnaments: false, season: 'summer', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.09, veilColors: ['100,165,214', '91,197,170', '171,165,226'], skyColor: '#0e2567', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 105, label: 'Turtleback World', subtitle: 'A tiny landscape on a giant turtle', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Swallow', accent: '#b6d39a', card: '#4e7a65' },
+    'cat-lockup-expedition': { order: 10, kind: 'world', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .46, groundSurface: 0.34, veilColors: ['179,128,207', '231,146,112', '117,151,209'], skyColor: '#273a7c', upperAnchor: 12000, starAnchor: 21000, panelSpan: 14000, upperTopFade: 0.30, unlockCost: 120, label: 'Cat Lockup Expedition', subtitle: 'A warm rescue climb through old stone towers', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Crow', accent: '#ffd195', card: '#405479' },
+    'moonlit-aquarium': { order: 11, kind: 'world', chapterOrnaments: false, season: 'winter', sceneTemplate: 'winter', groundHeight: .46, groundSurface: 0.40, veilColors: ['74,178,207', '127,134,225', '125,208,190'], skyColor: '#172455', upperAnchor: 12000, starAnchor: 21000, panelSpan: 14000, upperTopFade: 0.30, unlockCost: 135, label: 'Moonlit Aquarium', subtitle: 'An ocean within a moonlit room', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#a7e5ee', card: '#2c587c' },
 };
 const THEME_ORDER = Object.keys(WORLD_CATALOG).sort((a, b) => WORLD_CATALOG[a].order - WORLD_CATALOG[b].order);
 const NEW_WORLD_ORDER = THEME_ORDER.filter((theme) => WORLD_CATALOG[theme].kind === 'world');
@@ -92,7 +92,9 @@ const SCARF_COLORS = {
 const scarfArtCache = new Map();
 const MAX_SCARF_TINT_CELLS = 72;
 function seasonalScarfArt(image, key, frame) {
-    if (baseSeason(selectedTheme) === 'winter' || !image.naturalWidth)
+    const normalizeZimaWalk = key.startsWith('zima-walk:64:');
+    const season = baseSeason(selectedTheme);
+    if ((season === 'winter' && !normalizeZimaWalk) || !image.naturalWidth)
         return image;
     const cached = scarfArtCache.get(key);
     if (cached) {
@@ -113,17 +115,37 @@ function seasonalScarfArt(image, key, frame) {
         paint.drawImage(image, 0, 0, result.width, result.height);
     const pixels = paint.getImageData(0, 0, result.width, result.height);
     const data = pixels.data;
-    const color = SCARF_COLORS[baseSeason(selectedTheme)];
+    const color = season === 'winter' ? null : SCARF_COLORS[season];
     const limit = key.startsWith('fall') ? 0.73 : frame ? 0.78 : 0.80;
     const rowStride = result.width * 4;
     for (let y = 0; y < result.height; y++) {
         for (let x = 0; x < result.width; x++) {
             const localX = x / result.width;
-            if (localX > limit)
-                continue; // leave Zima's blue eyes alone
             const i = y * rowStride + x * 4;
-            const red = data[i], green = data[i + 1], blue = data[i + 2];
-            if (data[i + 3] < 8 || blue - red < 20 || blue - green < 4)
+            if (data[i + 3] < 8)
+                continue;
+            let red = data[i], green = data[i + 1], blue = data[i + 2];
+            if (normalizeZimaWalk && data[i + 3] >= 32) {
+                // The expanded walk was graded darker than Zima's idle and airborne
+                // paintings. Lift its warm fur shadows without changing the scarf,
+                // eyes, or alpha silhouette as the frame direction flips.
+                const warm = Math.min(1, Math.max(0, (red - green - 5) / 14), Math.max(0, (green - blue - 5) / 14));
+                if (warm > 0) {
+                    const light = (red + green + blue) / 3;
+                    const lift = Math.max(0, light < 185 ? 19 + (185 - light) * 0.15
+                        : 19 - (light - 185) * 0.475) * warm;
+                    red = data[i] = Math.min(255, Math.round(red + lift));
+                    green = data[i + 1] = Math.min(255, Math.round(green + lift));
+                    blue = data[i + 2] = Math.min(255, Math.round(blue + lift));
+                }
+                if (localX <= limit && blue - red > 20 && blue - green > 4) {
+                    const cloth = Math.min(1, (blue - red - 16) / 28, (blue - green) / 18);
+                    red = data[i] = Math.max(0, Math.round(red - 20 * cloth));
+                    green = data[i + 1] = Math.min(255, Math.round(green + 2 * cloth));
+                    blue = data[i + 2] = Math.min(255, Math.round(blue + 24 * cloth));
+                }
+            }
+            if (!color || localX > limit || blue - red < 20 || blue - green < 4)
                 continue;
             const cloth = Math.min(1, (blue - red - 16) / 28, (blue - green) / 18);
             if (cloth <= 0)
@@ -2311,7 +2333,8 @@ function loadContinuousSeason(theme) {
     art.world.src = theme === 'great-yarn-tangle' || theme === 'turtleback-world'
         ? `assets/themes/${theme}/world-v2.webp`
         : isUnlockableWorld(theme) ? `assets/themes/${theme}/world.webp` : `assets/themes/${theme}/${theme}-continuous-world-v1.webp`;
-    art.upper.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/upper-sky.webp` : `assets/themes/${theme}/${theme}-upper-sky-v1.webp`;
+    art.upper.src = theme === 'turtleback-world' ? `assets/themes/${theme}/upper-sky-v2.webp`
+        : isUnlockableWorld(theme) ? `assets/themes/${theme}/upper-sky.webp` : `assets/themes/${theme}/${theme}-upper-sky-v1.webp`;
     art.starfield.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/starfield.webp` : `assets/themes/${theme}/${theme}-starfield-v1.webp`;
     void Promise.all([world, upper, starfield].map(image => image.decode())).then(() => {
         if (art.world !== world || art.upper !== upper || art.starfield !== starfield)
@@ -2556,12 +2579,12 @@ function drawWinterHighSky(pixelsPerWorld) {
         ctx.restore();
     }
 }
-function prepareSeasonPanel(image, bottomFade, topFade = 0, visibleFraction = 1) {
+function prepareSeasonPanel(image, bottomFade, topFade = 0) {
     const canvas = document.createElement('canvas');
     canvas.width = image.naturalWidth;
-    canvas.height = Math.round(image.naturalHeight * visibleFraction);
+    canvas.height = image.naturalHeight;
     const paint = canvas.getContext('2d');
-    paint.drawImage(image, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+    paint.drawImage(image, 0, 0);
     if (bottomFade || topFade) {
         paint.globalCompositeOperation = 'destination-in';
         const mask = paint.createLinearGradient(0, 0, 0, canvas.height);
@@ -2679,16 +2702,14 @@ function drawSeasonHighSky(theme, pixelsPerWorld) {
 function drawSeasonContinuousWorld(theme) {
     const art = seasonContinuousArt[theme];
     const { panelSpan, upperAnchor, starAnchor } = WORLD_CATALOG[theme];
-    const upperVisibleFraction = WORLD_CATALOG[theme].upperVisibleFraction ?? 1;
-    const upperSpan = panelSpan * upperVisibleFraction;
     // Keep the outgoing painting opaque beneath each transition. Independent
     // fades on both panels exposed the sky color and formed dark horizontal bands.
     if (!art.preparedWorld)
         art.preparedWorld = prepareSeasonPanel(art.world, 0);
     if (!art.preparedUpper)
-        art.preparedUpper = prepareSeasonPanel(art.upper, (panelSpan - upperAnchor) / upperSpan, 0, upperVisibleFraction);
+        art.preparedUpper = prepareSeasonPanel(art.upper, (panelSpan - upperAnchor) / panelSpan, WORLD_CATALOG[theme].upperTopFade ?? 0);
     if (!art.preparedStarfield)
-        art.preparedStarfield = prepareSeasonPanel(art.starfield, (upperAnchor + upperSpan - starAnchor) / panelSpan, isNewWorld(theme) ? 0.25 : 0.18);
+        art.preparedStarfield = prepareSeasonPanel(art.starfield, (upperAnchor + panelSpan - starAnchor) / panelSpan, isNewWorld(theme) ? 0.25 : 0.18);
     const scale = Math.max(width / art.world.naturalWidth, height * 1.4 / art.world.naturalHeight);
     const imageWidth = art.world.naturalWidth * scale;
     const imageHeight = art.world.naturalHeight * scale;

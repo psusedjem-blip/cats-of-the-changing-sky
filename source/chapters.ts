@@ -128,7 +128,8 @@ function loadContinuousSeason(theme: ThemeName): void {
   art.world.src = theme === 'great-yarn-tangle' || theme === 'turtleback-world'
     ? `assets/themes/${theme}/world-v2.webp`
     : isUnlockableWorld(theme) ? `assets/themes/${theme}/world.webp` : `assets/themes/${theme}/${theme}-continuous-world-v1.webp`;
-  art.upper.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/upper-sky.webp` : `assets/themes/${theme}/${theme}-upper-sky-v1.webp`;
+  art.upper.src = theme === 'turtleback-world' ? `assets/themes/${theme}/upper-sky-v2.webp`
+    : isUnlockableWorld(theme) ? `assets/themes/${theme}/upper-sky.webp` : `assets/themes/${theme}/${theme}-upper-sky-v1.webp`;
   art.starfield.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/starfield.webp` : `assets/themes/${theme}/${theme}-starfield-v1.webp`;
   void Promise.all([world, upper, starfield].map(image => image.decode())).then(() => {
     if (art.world !== world || art.upper !== upper || art.starfield !== starfield) return;
@@ -367,13 +368,12 @@ function drawWinterHighSky(pixelsPerWorld: number): void {
   }
 }
 
-function prepareSeasonPanel(image: HTMLImageElement, bottomFade: number, topFade = 0,
-  visibleFraction = 1): HTMLCanvasElement {
+function prepareSeasonPanel(image: HTMLImageElement, bottomFade: number, topFade = 0): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
-  canvas.height = Math.round(image.naturalHeight * visibleFraction);
+  canvas.height = image.naturalHeight;
   const paint = canvas.getContext('2d')!;
-  paint.drawImage(image, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+  paint.drawImage(image, 0, 0);
   if (bottomFade || topFade) {
     paint.globalCompositeOperation = 'destination-in';
     const mask = paint.createLinearGradient(0, 0, 0, canvas.height);
@@ -473,15 +473,13 @@ function drawSeasonHighSky(theme: Exclude<ThemeName, 'winter'>, pixelsPerWorld: 
 function drawSeasonContinuousWorld(theme: Exclude<ThemeName, 'winter'>): void {
   const art = seasonContinuousArt[theme];
   const { panelSpan, upperAnchor, starAnchor } = WORLD_CATALOG[theme];
-  const upperVisibleFraction = WORLD_CATALOG[theme].upperVisibleFraction ?? 1;
-  const upperSpan = panelSpan * upperVisibleFraction;
   // Keep the outgoing painting opaque beneath each transition. Independent
   // fades on both panels exposed the sky color and formed dark horizontal bands.
   if (!art.preparedWorld) art.preparedWorld = prepareSeasonPanel(art.world, 0);
   if (!art.preparedUpper) art.preparedUpper = prepareSeasonPanel(art.upper,
-    (panelSpan - upperAnchor) / upperSpan, 0, upperVisibleFraction);
+    (panelSpan - upperAnchor) / panelSpan, WORLD_CATALOG[theme].upperTopFade ?? 0);
   if (!art.preparedStarfield) art.preparedStarfield = prepareSeasonPanel(art.starfield,
-    (upperAnchor + upperSpan - starAnchor) / panelSpan, isNewWorld(theme) ? 0.25 : 0.18);
+    (upperAnchor + panelSpan - starAnchor) / panelSpan, isNewWorld(theme) ? 0.25 : 0.18);
   const scale = Math.max(width / art.world.naturalWidth,
     height * 1.4 / art.world.naturalHeight);
   const imageWidth = art.world.naturalWidth * scale;
