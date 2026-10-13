@@ -27,10 +27,10 @@ All four adult cats are ready to play. Their kitten forms use their own in-game 
 
 | Cat | Adult | Kitten | Kitten unlock |
 | --- | :---: | :---: | ---: |
-| **Zima** | <img src="assets/characters/zima/turn-pose.webp" alt="Adult Zima with blue scarf" width="100"> | <img src="docs/images/zima-kitten-idle.png" alt="Playable Zima kitten with red scarf" width="100"> | 60 fish |
-| **Earl Grey** | <img src="assets/characters/earl-grey/idle.png" alt="Adult Earl Grey, a striped tabby" width="100"> | <img src="docs/images/earl-grey-kitten-idle.png" alt="Playable Earl Grey kitten" width="100"> | 70 fish |
-| **Betty Davis** | <img src="assets/characters/betty-davis/idle.png" alt="Adult Betty Davis with lavender bow" width="100"> | <img src="docs/images/betty-davis-kitten-idle.png" alt="Playable Betty Davis kitten with lavender bow" width="100"> | 80 fish |
-| **Gracie Bell** | <img src="assets/characters/gracie-bell/idle.png" alt="Adult Gracie Bell" width="100"> | <img src="docs/images/gracie-bell-kitten-idle.png" alt="Playable Gracie Bell kitten" width="100"> | 90 fish |
+| **Zima** | <img src="assets/characters/zima/turn-pose.webp" alt="Adult Zima with blue scarf" width="100"> | <img src="docs/images/zima-kitten-idle.webp" alt="Playable Zima kitten with red scarf" width="100"> | 60 fish |
+| **Earl Grey** | <img src="assets/characters/earl-grey/idle.webp" alt="Adult Earl Grey, a striped tabby" width="100"> | <img src="docs/images/earl-grey-kitten-idle.webp" alt="Playable Earl Grey kitten" width="100"> | 70 fish |
+| **Betty Davis** | <img src="assets/characters/betty-davis/idle.webp" alt="Adult Betty Davis with lavender bow" width="100"> | <img src="docs/images/betty-davis-kitten-idle.webp" alt="Playable Betty Davis kitten with lavender bow" width="100"> | 80 fish |
+| **Gracie Bell** | <img src="assets/characters/gracie-bell/idle.webp" alt="Adult Gracie Bell" width="100"> | <img src="docs/images/gracie-bell-kitten-idle.webp" alt="Playable Gracie Bell kitten" width="100"> | 90 fish |
 
 ## Explore twelve worlds
 
@@ -67,6 +67,8 @@ Choose a cat, world, and mode, then select **Start climb**. Press **Space**, **E
 Climbing and catching visitors earn fish, which you can spend on worlds, kitten forms, gear, and supplies. Mystery crates can grant a reward when touched. The item bar at the bottom shows what you own; select an item by clicking it or pressing its number. **Gear & supplies** on the title screen explains each item's effect.
 
 The title screen also has **Achievements**: 25 illustrated tracks, each with Bronze, Silver, and Gold milestones. Unlocks appear briefly during play and remain in your collection. Scores, fish, unlocks, achievements, and settings are saved in this browser. **Settings** can export or import that data as a JSON file.
+
+For smoother play on a busy or high-resolution display, open **Settings → Graphics** to see the displayed frame rate and choose **Performance** render resolution. The game follows the refresh rate your browser and display provide; browser settings control hardware acceleration.
 
 ## About the art and privacy
 

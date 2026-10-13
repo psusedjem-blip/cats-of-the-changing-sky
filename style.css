@@ -95,6 +95,9 @@ canvas {
 .shop-card button { grid-column: 2; padding: 6px 8px; font-size: 12px; }
 .settings-panel { width: min(100%, 650px); }
 .settings-panel h3 { margin: 15px 0 8px; color: var(--accent, #9fe8da); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; }
+.settings-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+.settings-select select { color: #f4fbff; background: #16334d; border: 1px solid #7896a6; border-radius: 8px; padding: 7px 10px; font: inherit; }
+.settings-select select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .settings-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .settings-guide > div { display: flex; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 11px; }
 .settings-guide strong { flex: 0 0 auto; color: var(--accent, #9fe8da); }

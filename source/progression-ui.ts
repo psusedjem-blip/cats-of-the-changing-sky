@@ -251,6 +251,11 @@ async function importGameData(file: File): Promise<void> {
 }
 function initProgressionUi(): void {
   initToolbarIconOptions();
+  const renderSelect = document.querySelector<HTMLSelectElement>('#render-quality');
+  if (renderSelect) {
+    renderSelect.value = renderQuality;
+    renderSelect.addEventListener('change', () => setRenderQuality(renderSelect.value === 'performance' ? 'performance' : 'auto'));
+  }
   document.getElementById('powerup-bar')?.addEventListener('keydown', event => {
     if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
   });

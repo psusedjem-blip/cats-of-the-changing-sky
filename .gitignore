@@ -6,6 +6,7 @@ docs/*
 !docs/images/
 docs/images/*
 !docs/images/*-kitten-idle.png
+!docs/images/*-kitten-idle.webp
 !docs/images/world-*.webp
 !docs/DEVELOPMENT.md
 media/
@@ -14,10 +15,25 @@ Unused Art/
 !README.md
 !CHANGELOG.md
 !docs/DEVELOPMENT.md
+!docs/ANIMATION-64.md
 scripts/*
 !scripts/package-extension.py
 !scripts/package-amo-source.py
 !scripts/build-amo.py
+!scripts/prepare-generated-kitten-walk.py
+!scripts/qa-animation-sheet.py
+!scripts/prepare-companion-air-64.py
+!scripts/prepare-kitten-air-64.py
+!scripts/pack-scenic-lossless.py
+!scripts/pack-remaining-art-lossless.py
+!scripts/qa-air-64.py
+!scripts/build-kitten-events.py
+!scripts/build-companion-contacts.py
+!scripts/qa-kitten-events.py
+!scripts/qa-companion-contacts.py
+!scripts/qa-kitten-events-browser.cjs
+!scripts/qa-event-temporal.cjs
+!scripts/qa-packaged-chrome.cjs
 
 # Generated packages and local tooling.
 *.zip

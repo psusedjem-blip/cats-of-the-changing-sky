@@ -35,29 +35,36 @@ if not release_build:
 zima_poses = (
     "animation-clean-atlas.webp", "turn-pose.webp", "idle-four-keys.webp",
     "turn-front.webp", "turn-middle.webp", "idle-sixteen.webp",
-    "walk-sixteen.webp", "crouch-sixteen.webp", "launch-sixteen.webp",
-    "rise-sixteen.webp", "apex-sixteen.webp", "fall-sixteen.webp",
+    "walk-sixty-four.webp", "crouch-sixteen.webp", "launch-sixty-four.webp",
+    "rise-sixty-four.webp", "apex-sixty-four.webp", "fall-sixty-four.webp",
     "contact-sixteen.webp", "side-contact-sixteen.webp", "land-sixteen.webp",
     "top-contact.webp", "underside-contact.webp", "airborne-boost.webp",
-    "fall-pose.png", "fall-tuck.png",
+    "fall-pose.webp", "fall-tuck.webp",
 )
 runtime_assets.update(f"assets/characters/zima/{pose}" for pose in zima_poses)
 
 companion_poses = (
-    "apex-keys.webp", "apex.webp", "boost-contact.webp",
-    "contact.png", "crouch-keys.webp", "fall-keys.webp", "fall-tuck.webp",
-    "fall.png", "idle-sixteen.webp", "idle.png", "land.png",
-    "launch-keys.webp", "launch.webp", "recover.webp", "rise-keys.webp",
-    "rise.png", "side-contact.webp", "top-contact.webp", "turn.webp",
-    "underside-contact.webp", "walk-keys.webp", "walk-sixteen.webp", "walk.png",
+    "apex-sixty-four.webp", "apex.webp", "boost-contact.webp",
+    "contact.webp", "crouch-keys.webp", "fall-sixty-four.webp", "fall-tuck.webp",
+    "fall.webp", "ground-land-sixty-four.webp", "idle-sixteen.webp", "idle.webp", "land.webp",
+    "launch-sixty-four.webp", "launch.webp", "recover.webp", "rise-sixty-four.webp",
+    "rise.webp", "side-contact.webp", "top-contact.webp", "turn.webp",
+    "underside-contact.webp", "walk-sixty-four.webp", "walk.webp",
 )
 cats = ("zima", "earl-grey", "betty-davis", "gracie-bell")
 for cat in cats[1:]:
     runtime_assets.update(f"assets/characters/{cat}/{pose}" for pose in companion_poses)
+    runtime_assets.update(f"assets/characters/{cat}/{family}-sixteen.webp"
+                          for family in ("side-contact", "underside-contact", "boost-contact", "top-contact"))
 for cat in cats:
     runtime_assets.add(f"assets/characters/{cat}/kitten.webp")
     runtime_assets.add(f"assets/characters/{cat}/kitten-poses.webp")
     runtime_assets.add(f"assets/characters/{cat}/kitten-air-poses.webp")
+    runtime_assets.add(f"assets/characters/{cat}/kitten-walk-sixty-four.webp")
+    runtime_assets.update(f"assets/characters/{cat}/kitten-{family}-sixty-four.webp"
+                          for family in ("launch", "rise", "apex", "fall",
+                                         "side-contact", "underside-contact", "boost-contact",
+                                         "top-contact", "ground-land"))
 
 progression_art = (
     "fish", "crate", "cat-bed", "windstep-boots", "softstep-boots",
@@ -66,18 +73,18 @@ progression_art = (
 )
 runtime_assets.update(f"assets/progression/{name}.webp" for name in progression_art)
 for season in ("winter", "spring", "summer", "autumn"):
-    runtime_assets.update(f"assets/seasonal/{season}-painted-{part}.png"
+    runtime_assets.update(f"assets/seasonal/{season}-painted-{part}.webp"
                           for part in ("bg", "ground"))
     runtime_assets.update(f"assets/themes/{season}/{season}-{part}.webp"
                           for part in ("bridge", "high-terrain"))
-    runtime_assets.update(f"assets/themes/{season}/{season}-{part}-v1.png"
+    runtime_assets.update(f"assets/themes/{season}/{season}-{part}-v1.webp"
                           for part in ("continuous-world", "upper-sky", "starfield"))
     runtime_assets.update(f"assets/themes/{season}/{name}.webp"
                           for name in ("airborne-atlas", "objects-atlas", "sky", "upper-foothold"))
     if season == "winter":
         runtime_assets.update(f"assets/themes/winter/{name}.webp" for name in (
             "far-mountains", "ground-front", "mid-pines", "mid-village", "winter-snow-reeds"))
-        runtime_assets.add("assets/themes/winter/winter-mid-terrain-v2.png")
+        runtime_assets.add("assets/themes/winter/winter-mid-terrain-v2.webp")
     else:
         runtime_assets.update(f"assets/themes/{season}/{name}.webp"
                               for name in ("far", "ground", "mid", "near", f"{season}-mid-terrain"))
@@ -90,8 +97,10 @@ for season in ("winter", "spring", "summer", "autumn"):
 festival_routes = ("starlight-eve", "great-egg-hunt", "fireworks-fair", "moonlit-masquerade")
 new_world_routes = ("great-yarn-tangle", "turtleback-world", "cat-lockup-expedition", "moonlit-aquarium")
 festival_parts = ("world", "upper-sky", "starfield", "ground", "targets", "visitor", "foothold", "cat-bed")
-runtime_assets.update(f"assets/themes/{route}/{part}.png"
-                      for route in festival_routes for part in festival_parts)
+runtime_assets.update(f"assets/themes/{route}/{part}.webp"
+                      for route in festival_routes for part in ("world", "upper-sky", "starfield"))
+runtime_assets.update(f"assets/themes/{route}/{part}.webp"
+                      for route in festival_routes for part in ("ground", "targets", "visitor", "foothold", "cat-bed"))
 runtime_assets.update(f"assets/themes/{route}/{part}.webp"
                       for route in new_world_routes for part in festival_parts)
 runtime_assets.update(f"assets/themes/{route}/world-v2.webp"
@@ -101,6 +110,10 @@ runtime_assets.add("assets/achievements/atlas.webp")
 for size in (16, 32, 48, 128):
     runtime_assets.add(f"icons/icon{size}.png")
     runtime_assets.update(f"icons/cats/{cat}-{size}.png" for cat in cats)
+non_webp_art = sorted(name for name in runtime_assets
+                      if name.startswith("assets/") and not name.endswith(".webp"))
+if non_webp_art:
+    raise RuntimeError(f"Runtime art must be WebP: {non_webp_art}")
 files = [ROOT / name for name in sorted(runtime_assets)]
 
 for path in files:
@@ -171,14 +184,14 @@ with zipfile.ZipFile(TEMP_OUTPUT) as archive:
         for season in ("winter", "spring", "summer", "autumn")
         for stage in ("bridge", "high-terrain")
     ]
-    terrain_assets += ["assets/themes/winter/winter-mid-terrain-v2.png"]
+    terrain_assets += ["assets/themes/winter/winter-mid-terrain-v2.webp"]
     terrain_assets += [f"assets/themes/{season}/{season}-mid-terrain.webp"
                        for season in ("spring", "summer", "autumn")]
     missing_terrain = [ref for ref in terrain_assets if PREFIX + ref not in archive.namelist()]
     if missing_terrain:
         raise RuntimeError(f"Missing seasonal terrain assets: {missing_terrain}")
     continuous_assets = [
-        f"assets/themes/{season}/{season}-{panel}-v1.png"
+        f"assets/themes/{season}/{season}-{panel}-v1.webp"
         for season in ("winter", "spring", "summer", "autumn")
         for panel in ("continuous-world", "upper-sky", "starfield")
     ]
@@ -186,21 +199,34 @@ with zipfile.ZipFile(TEMP_OUTPUT) as archive:
     if missing_continuous:
         raise RuntimeError(f"Missing continuous-world assets: {missing_continuous}")
     dynamic_character_assets = [
-        f"assets/characters/{cat}/{pose}.png"
+        f"assets/characters/{cat}/{pose}.webp"
         for cat in ("earl-grey", "betty-davis", "gracie-bell")
         for pose in ("idle", "walk", "rise", "fall", "contact", "land")
     ]
     dynamic_character_assets += [
         f"assets/characters/{cat}/{pose}.webp"
         for cat in ("earl-grey", "betty-davis", "gracie-bell")
-        for pose in ("walk-keys", "walk-sixteen", "idle-sixteen", "launch", "apex", "fall-tuck", "recover",
+        for pose in ("walk-sixty-four", "idle-sixteen", "launch", "apex", "fall-tuck", "recover",
                      "side-contact", "top-contact", "underside-contact",
                      "boost-contact", "turn")
     ]
     dynamic_character_assets += [
         f"assets/characters/{cat}/{family}-keys.webp"
         for cat in ("earl-grey", "betty-davis", "gracie-bell")
-        for family in ("crouch", "launch", "rise", "apex", "fall")
+        for family in ("crouch",)
+    ]
+    dynamic_character_assets += [
+        f"assets/characters/{cat}/{family}-sixty-four.webp"
+        for cat in ("zima", "earl-grey", "betty-davis", "gracie-bell")
+        for family in ("launch", "rise", "apex", "fall")
+    ]
+    dynamic_character_assets += [
+        f"assets/characters/{cat}/ground-land-sixty-four.webp"
+        for cat in ("earl-grey", "betty-davis", "gracie-bell")
+    ]
+    dynamic_character_assets += [
+        f"assets/characters/{cat}/kitten-walk-sixty-four.webp"
+        for cat in cats
     ]
     missing_character_assets = [ref for ref in dynamic_character_assets if PREFIX + ref not in archive.namelist()]
     if missing_character_assets:
@@ -216,8 +242,10 @@ with zipfile.ZipFile(TEMP_OUTPUT) as archive:
     if missing_progression:
         raise RuntimeError(f"Missing progression art: {missing_progression}")
 
-    festival_assets = [f"assets/themes/{route}/{part}.png"
-                       for route in festival_routes for part in festival_parts]
+    festival_assets = [f"assets/themes/{route}/{part}.webp"
+                       for route in festival_routes for part in ("world", "upper-sky", "starfield")]
+    festival_assets += [f"assets/themes/{route}/{part}.webp"
+                        for route in festival_routes for part in ("ground", "targets", "visitor", "foothold", "cat-bed")]
     missing_festival = [ref for ref in festival_assets if PREFIX + ref not in archive.namelist()]
     if missing_festival:
         raise RuntimeError(f"Missing festival route art: {missing_festival}")

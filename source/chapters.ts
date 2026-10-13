@@ -69,7 +69,7 @@ const CHAPTER_BANDS: Record<ThemeName, [ChapterBand, ChapterBand, ChapterBand]> 
 
 type UpperRealmArt = { mid: HTMLImageElement; high: HTMLImageElement; bridge: HTMLImageElement; state: 'idle' | 'loading' | 'ready' | 'failed' };
 const UPPER_REALM_PATHS: Record<SeasonName, { mid: string; high: string }> = {
-  winter: { mid: 'assets/themes/winter/winter-mid-terrain-v2.png', high: 'assets/themes/winter/winter-high-terrain.webp' },
+  winter: { mid: 'assets/themes/winter/winter-mid-terrain-v2.webp', high: 'assets/themes/winter/winter-high-terrain.webp' },
   spring: { mid: 'assets/themes/spring/spring-mid-terrain.webp', high: 'assets/themes/spring/spring-high-terrain.webp' },
   summer: { mid: 'assets/themes/summer/summer-mid-terrain.webp', high: 'assets/themes/summer/summer-high-terrain.webp' },
   autumn: { mid: 'assets/themes/autumn/autumn-mid-terrain.webp', high: 'assets/themes/autumn/autumn-high-terrain.webp' },
@@ -79,10 +79,10 @@ const UPPER_FOOTHOLD_PATHS: Record<ThemeName, string> = {
   spring: 'assets/themes/spring/upper-foothold.webp',
   summer: 'assets/themes/summer/upper-foothold.webp',
   autumn: 'assets/themes/autumn/upper-foothold.webp',
-  'starlight-eve': 'assets/themes/starlight-eve/foothold.png',
-  'great-egg-hunt': 'assets/themes/great-egg-hunt/foothold.png',
-  'fireworks-fair': 'assets/themes/fireworks-fair/foothold.png',
-  'moonlit-masquerade': 'assets/themes/moonlit-masquerade/foothold.png',
+  'starlight-eve': 'assets/themes/starlight-eve/foothold.webp',
+  'great-egg-hunt': 'assets/themes/great-egg-hunt/foothold.webp',
+  'fireworks-fair': 'assets/themes/fireworks-fair/foothold.webp',
+  'moonlit-masquerade': 'assets/themes/moonlit-masquerade/foothold.webp',
   'great-yarn-tangle': 'assets/themes/great-yarn-tangle/foothold.webp',
   'turtleback-world': 'assets/themes/turtleback-world/foothold.webp',
   'cat-lockup-expedition': 'assets/themes/cat-lockup-expedition/foothold.webp',
@@ -96,20 +96,12 @@ const winterStarfield = new Image();
 let preparedWinterWorld: HTMLCanvasElement | null = null;
 let preparedWinterUpperSky: HTMLCanvasElement | null = null;
 let preparedWinterStarfield: HTMLCanvasElement | null = null;
-let winterSkyWisps: HTMLCanvasElement[] | null = null;
-const WINTER_PAINTING_WORLD_SPAN = 14000;
+const WINTER_PAINTING_WORLD_SPAN = WORLD_CATALOG.winter.panelSpan;
 
 type SeasonContinuousArt = {
   world: HTMLImageElement; upper: HTMLImageElement; starfield: HTMLImageElement;
   preparedWorld: HTMLCanvasElement | null; preparedUpper: HTMLCanvasElement | null;
-  preparedStarfield: HTMLCanvasElement | null; wisps: HTMLCanvasElement[] | null;
-};
-const SEASON_SKY_COLOR: Record<ThemeName, string> = {
-  winter: '#081e40', spring: '#3446a6', summer: '#76b7f5', autumn: '#231838',
-  'starlight-eve': '#111b40', 'great-egg-hunt': '#8495c9',
-  'fireworks-fair': '#142652', 'moonlit-masquerade': '#20152d',
-  'great-yarn-tangle': '#3a2e68', 'turtleback-world': '#0e2567',
-  'cat-lockup-expedition': '#273a7c', 'moonlit-aquarium': '#172455',
+  preparedStarfield: HTMLCanvasElement | null;
 };
 const seasonContinuousArt = {} as Record<Exclude<ThemeName, 'winter'>, SeasonContinuousArt>;
 for (const theme of ['spring', 'summer', 'autumn', 'starlight-eve', 'great-egg-hunt', 'fireworks-fair', 'moonlit-masquerade', 'great-yarn-tangle', 'turtleback-world', 'cat-lockup-expedition', 'moonlit-aquarium'] as Exclude<ThemeName, 'winter'>[]) {
@@ -118,7 +110,7 @@ for (const theme of ['spring', 'summer', 'autumn', 'starlight-eve', 'great-egg-h
   const starfield = new Image();
   seasonContinuousArt[theme] = {
     world, upper, starfield, preparedWorld: null, preparedUpper: null,
-    preparedStarfield: null, wisps: null,
+    preparedStarfield: null,
   };
 }
 
@@ -135,12 +127,12 @@ function loadContinuousSeason(theme: ThemeName): void {
   const { world, upper, starfield } = art;
   art.world.src = theme === 'great-yarn-tangle' || theme === 'turtleback-world'
     ? `assets/themes/${theme}/world-v2.webp`
-    : isFestival(theme) ? `assets/themes/${theme}/world.${isNewWorld(theme) ? 'webp' : 'png'}` : `assets/themes/${theme}/${theme}-continuous-world-v1.png`;
-  art.upper.src = isFestival(theme) ? `assets/themes/${theme}/upper-sky.${isNewWorld(theme) ? 'webp' : 'png'}` : `assets/themes/${theme}/${theme}-upper-sky-v1.png`;
-  art.starfield.src = isFestival(theme) ? `assets/themes/${theme}/starfield.${isNewWorld(theme) ? 'webp' : 'png'}` : `assets/themes/${theme}/${theme}-starfield-v1.png`;
+    : isUnlockableWorld(theme) ? `assets/themes/${theme}/world.webp` : `assets/themes/${theme}/${theme}-continuous-world-v1.webp`;
+  art.upper.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/upper-sky.webp` : `assets/themes/${theme}/${theme}-upper-sky-v1.webp`;
+  art.starfield.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/starfield.webp` : `assets/themes/${theme}/${theme}-starfield-v1.webp`;
   void Promise.all([world, upper, starfield].map(image => image.decode())).then(() => {
     if (art.world !== world || art.upper !== upper || art.starfield !== starfield) return;
-    if (isFestival(theme) && theme !== selectedTheme) {
+    if (isUnlockableWorld(theme) && theme !== selectedTheme) {
       art.world = new Image(); art.upper = new Image(); art.starfield = new Image();
       continuousState[theme] = 'idle';
       return;
@@ -148,7 +140,7 @@ function loadContinuousSeason(theme: ThemeName): void {
     continuousState[theme] = 'ready';
   }).catch(error => {
     if (art.world !== world || art.upper !== upper || art.starfield !== starfield) return;
-    if (isFestival(theme) && theme !== selectedTheme) {
+    if (isUnlockableWorld(theme) && theme !== selectedTheme) {
       art.world = new Image(); art.upper = new Image(); art.starfield = new Image();
       continuousState[theme] = 'idle';
       return;
@@ -160,11 +152,9 @@ function loadContinuousSeason(theme: ThemeName): void {
 function releasePreparedSeason(theme: ThemeName): void {
   if (theme === 'winter') {
     preparedWinterWorld = null; preparedWinterUpperSky = null; preparedWinterStarfield = null;
-    winterSkyWisps = null;
   } else {
     const art = seasonContinuousArt[theme];
     art.preparedWorld = art.preparedUpper = art.preparedStarfield = null;
-    art.wisps = null;
   }
   if (preparedUpperTerrain?.theme === theme) preparedUpperTerrain = null;
 }
@@ -225,7 +215,7 @@ function drawWinterContinuousWorld(): void {
     if (!preparedWinterUpperSky) preparedWinterUpperSky = prepareWinterSkyPanel(winterUpperSky);
     // Its bottom overlaps the first painting's aurora. Both panels have fixed
     // world positions, so climbing and descending show the same composition.
-    const upperBottom = height + (backdropCameraY - 12000) * pixelsPerWorld;
+    const upperBottom = height + (backdropCameraY - WORLD_CATALOG.winter.upperAnchor) * pixelsPerWorld;
     if (upperBottom > 0 && upperBottom - imageHeight < height) {
       ctx.drawImage(preparedWinterUpperSky, (width - imageWidth) * 0.6,
         upperBottom - imageHeight, imageWidth, imageHeight);
@@ -237,7 +227,7 @@ function drawWinterContinuousWorld(): void {
   drawWinterHighSky(pixelsPerWorld);
   if (winterStarfield.complete && winterStarfield.naturalWidth > 0) {
     if (!preparedWinterStarfield) preparedWinterStarfield = prepareWinterSkyPanel(winterStarfield);
-    const starfieldBottom = height + (backdropCameraY - 23000) * pixelsPerWorld;
+    const starfieldBottom = height + (backdropCameraY - WORLD_CATALOG.winter.starAnchor) * pixelsPerWorld;
     if (starfieldBottom > 0 && starfieldBottom - imageHeight < height) {
       ctx.drawImage(preparedWinterStarfield, (width - imageWidth) * 0.6,
         starfieldBottom - imageHeight, imageWidth, imageHeight);
@@ -251,28 +241,59 @@ function winterSkyHash(value: number): number {
   return (n >>> 0) / 0x100000000;
 }
 
-function prepareSkyWisp(image: HTMLImageElement, sx: number, sy: number, seed: number): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 360;
-  const paint = canvas.getContext('2d')!;
-  paint.drawImage(image, sx, sy, 360, 360, 0, 0, 360, 360);
-  const pixels = paint.getImageData(0, 0, 360, 360);
-  for (let y = 0; y < 360; y++) for (let x = 0; x < 360; x++) {
-    const dx = (x - 180) / 180, dy = (y - 180) / 180;
-    const angle = Math.atan2(dy, dx);
-    const edge = 0.70 + 0.10 * Math.sin(angle * 3 + seed) + 0.08 * Math.sin(angle * 5 - seed * 1.7)
-      + 0.05 * Math.sin(angle * 9 + seed * 0.6);
-    const distance = Math.hypot(dx * 0.82, dy * 1.12);
-    const feather = Math.max(0, Math.min(1, (edge - distance) / 0.38));
-    pixels.data[(y * 360 + x) * 4 + 3] *= feather * feather * (3 - 2 * feather);
+// Above the last painting, use continuous atmospheric ribbons instead of
+// reusing rectangular crops of landmarks from the starfield. The ribbons have
+// stable world positions and irregular edges, so their reveal is identical on
+// ascent and descent without making a detached building or island appear.
+function drawHighSkyVeils(theme: ThemeName, pixelsPerWorld: number): void {
+  const colors = WORLD_CATALOG[theme].veilColors;
+  const offset = THEME_ORDER.indexOf(theme) * 211 + 17;
+  const visibleWorldSpan = height / pixelsPerWorld;
+  const first = Math.max(0, Math.floor((backdropCameraY - 34000 - 3600) / 1700));
+  const last = Math.floor((backdropCameraY + visibleWorldSpan + 3600 - 34000) / 1700);
+  for (let index = first; index <= last; index++) {
+    const seed = index * 137 + offset;
+    const worldY = 34000 + index * 1700 + (winterSkyHash(seed) - 0.5) * 1000;
+    const y = height + (backdropCameraY - worldY) * pixelsPerWorld;
+    const x = width * (0.12 + winterSkyHash(seed + 2) * 0.76);
+    const span = Math.max(260, width * (0.28 + winterSkyHash(seed + 3) * 0.20));
+    const tall = 105 + winterSkyHash(seed + 5) * 125;
+    const arrival = chapterEase((worldY - 32000) / 4800);
+    if (arrival <= 0 || y < -tall * 2 || y > height + tall * 2) continue;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((winterSkyHash(seed + 7) - 0.5) * 0.55);
+    ctx.globalAlpha = arrival * (0.42 + winterSkyHash(seed + 11) * 0.18);
+    const color = colors[index % colors.length];
+    // An uneven chain of soft light clouds has no reusable outline or hard
+    // edge. Adjacent lobes overlap into one quiet nebula-like passage.
+    for (let lobe = 0; lobe < 11; lobe++) {
+      const along = (lobe / 10 - 0.5) * span;
+      const drift = Math.sin(lobe * 1.33 + seed) * tall * 0.32;
+      const lx = along + (winterSkyHash(seed + lobe * 29) - 0.5) * span * 0.08;
+      const ly = drift + (winterSkyHash(seed + lobe * 31) - 0.5) * tall * 0.55;
+      const rx = span * (0.13 + winterSkyHash(seed + lobe * 37) * 0.10);
+      const ry = tall * (0.38 + winterSkyHash(seed + lobe * 41) * 0.35);
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.scale(rx, ry);
+      const haze = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1);
+      haze.addColorStop(0, `rgba(${color},0.25)`);
+      haze.addColorStop(0.45, `rgba(${color},0.12)`);
+      haze.addColorStop(1, `rgba(${color},0)`);
+      ctx.fillStyle = haze;
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    }
+    for (let point = 0; point < 11; point++) {
+      const px = (winterSkyHash(seed + point * 13) - 0.5) * span;
+      const py = (winterSkyHash(seed + point * 17 + 4) - 0.5) * tall * 1.5;
+      const radius = 0.6 + winterSkyHash(seed + point * 19 + 9) * 1.4;
+      ctx.fillStyle = `rgba(${color},${0.14 + winterSkyHash(seed + point * 23) * 0.22})`;
+      ctx.beginPath(); ctx.arc(px, py, radius, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
   }
-  paint.putImageData(pixels, 0, 0);
-  return canvas;
-}
-
-function prepareWinterSkyWisps(): HTMLCanvasElement[] {
-  const crops = [[0, 160], [660, 360], [0, 960], [660, 1030]];
-  return crops.map(([sourceX, sourceY], index) => prepareSkyWisp(winterStarfield, sourceX, sourceY, index + 1));
 }
 
 function drawWinterHighSky(pixelsPerWorld: number): void {
@@ -283,23 +304,7 @@ function drawWinterHighSky(pixelsPerWorld: number): void {
   const visibleWorldSpan = height / pixelsPerWorld;
   const skyY = (worldY: number): number => height + (backdropCameraY - worldY) * pixelsPerWorld;
   const arrival = (worldY: number): number => chapterEase((worldY - 33000) / 4000);
-  if (winterStarfield.complete && winterStarfield.naturalWidth > 0) {
-    if (!winterSkyWisps) winterSkyWisps = prepareWinterSkyWisps();
-    const wispFirst = Math.max(0, Math.floor((backdropCameraY - 34000 - 3000) / 2200));
-    const wispLast = Math.floor((backdropCameraY + visibleWorldSpan + 3000 - 34000) / 2200);
-    for (let index = wispFirst; index <= wispLast; index++) {
-      const worldY = 34000 + index * 2200 + (winterSkyHash(index * 73 + 3) - 0.5) * 1300;
-      const y = skyY(worldY);
-      const x = width * (0.08 + winterSkyHash(index * 83 + 5) * 0.84);
-      const size = Math.max(340, width * (0.32 + winterSkyHash(index * 89 + 1) * 0.22));
-      ctx.save();
-      ctx.globalAlpha = arrival(worldY) * (0.42 + winterSkyHash(index * 97 + 4) * 0.22);
-      ctx.translate(x, y);
-      ctx.rotate((winterSkyHash(index * 101 + 7) - 0.5) * 0.7);
-      ctx.drawImage(winterSkyWisps[index % winterSkyWisps.length], -size / 2, -size * 0.35, size, size * 0.70);
-      ctx.restore();
-    }
-  }
+  drawHighSkyVeils('winter', pixelsPerWorld);
   const hazeFirst = Math.max(0, Math.floor((backdropCameraY - 33000 - 3000) / 3000));
   const hazeLast = Math.floor((backdropCameraY + visibleWorldSpan + 3000 - 33000) / 3000);
   for (let index = hazeFirst; index <= hazeLast; index++) {
@@ -377,17 +382,11 @@ function prepareSeasonWorld(image: HTMLImageElement, tighterFade = false): HTMLC
   return canvas;
 }
 
-function prepareSeasonWisps(image: HTMLImageElement): HTMLCanvasElement[] {
-  return [[0, 150], [664, 340], [0, 950], [664, 1070]]
-    .map(([sx, sy], index) => prepareSkyWisp(image, sx, sy, index + 5));
-}
-
 function drawSeasonHighSky(theme: Exclude<ThemeName, 'winter'>, pixelsPerWorld: number): void {
-  const art = seasonContinuousArt[theme];
-  if (!art.wisps) art.wisps = prepareSeasonWisps(art.starfield);
   const visibleWorldSpan = height / pixelsPerWorld;
   const skyY = (worldY: number): number => height + (backdropCameraY - worldY) * pixelsPerWorld;
   const arrival = (worldY: number): number => chapterEase((worldY - 33000) / 4000);
+  drawHighSkyVeils(theme, pixelsPerWorld);
   const season = baseSeason(theme);
   const offset = THEME_ORDER.indexOf(theme) * 37 + 11;
   const colors = theme === 'great-yarn-tangle' ? ['255,191,174', '244,166,217', '255,214,158']
@@ -397,19 +396,6 @@ function drawSeasonHighSky(theme: Exclude<ThemeName, 'winter'>, pixelsPerWorld: 
     : season === 'spring' ? ['255,203,237', '192,225,255', '211,198,255']
     : season === 'summer' ? ['255,240,177', '211,236,255', '255,223,139']
     : ['255,181,107', '235,161,180', '255,217,150'];
-  const firstWisp = Math.max(0, Math.floor((backdropCameraY - 37000) / 2200));
-  const lastWisp = Math.floor((backdropCameraY + visibleWorldSpan - 31000) / 2200);
-  for (let index = firstWisp; index <= lastWisp; index++) {
-    const worldY = 34000 + index * 2200 + (winterSkyHash(index * 73 + offset) - 0.5) * 1300;
-    const x = width * (0.08 + winterSkyHash(index * 79 + offset) * 0.84);
-    const size = Math.max(340, width * (0.32 + winterSkyHash(index * 89 + offset) * 0.22));
-    ctx.save();
-    ctx.globalAlpha = arrival(worldY) * (0.42 + winterSkyHash(index * 97 + offset) * 0.22);
-    ctx.translate(x, skyY(worldY));
-    ctx.rotate((winterSkyHash(index * 101 + offset) - 0.5) * 0.7);
-    ctx.drawImage(art.wisps[index % art.wisps.length], -size / 2, -size * 0.35, size, size * 0.70);
-    ctx.restore();
-  }
   const first = Math.max(0, Math.floor((backdropCameraY - 34000) / 1450));
   const last = Math.floor((backdropCameraY + visibleWorldSpan - 32000) / 1450);
   for (let index = first; index <= last; index++) {
@@ -488,7 +474,7 @@ function drawSeasonContinuousWorld(theme: Exclude<ThemeName, 'winter'>): void {
     height * 1.4 / art.world.naturalHeight);
   const imageWidth = art.world.naturalWidth * scale;
   const imageHeight = art.world.naturalHeight * scale;
-  const pixelsPerWorld = imageHeight / WINTER_PAINTING_WORLD_SPAN;
+  const pixelsPerWorld = imageHeight / WORLD_CATALOG[theme].panelSpan;
   const x = (width - imageWidth) * 0.6;
   const drawPanel = (image: HTMLCanvasElement, anchor: number): void => {
     const bottom = height + (backdropCameraY - anchor) * pixelsPerWorld;
@@ -497,18 +483,18 @@ function drawSeasonContinuousWorld(theme: Exclude<ThemeName, 'winter'>): void {
     }
   };
   drawPanel(art.preparedWorld, 0);
-  drawPanel(art.preparedUpper, 12000);
+  drawPanel(art.preparedUpper, WORLD_CATALOG[theme].upperAnchor);
   // The final painting's feathered top reveals these later motifs gradually.
   drawSeasonHighSky(theme, pixelsPerWorld);
-  if (isFestival(theme)) {
+  if (isUnlockableWorld(theme)) {
     // Preserve the painting's proportions; high-sky wisps and motifs carry
     // the climb after it fades, instead of stretching round art into ovals.
     const starHeight = imageHeight;
-    const bottom = height + (backdropCameraY - 25000) * pixelsPerWorld;
+    const bottom = height + (backdropCameraY - WORLD_CATALOG[theme].starAnchor) * pixelsPerWorld;
     if (bottom > 0 && bottom - starHeight < height) {
       ctx.drawImage(art.preparedStarfield, x, bottom - starHeight, imageWidth, starHeight);
     }
-  } else drawPanel(art.preparedStarfield, 23000);
+  } else drawPanel(art.preparedStarfield, WORLD_CATALOG[theme].starAnchor);
 }
 
 function prepareUpperTerrainImage(image: HTMLImageElement, fadeStart: number): HTMLCanvasElement {
@@ -573,7 +559,7 @@ function loadUpperRealm(theme: ThemeName): void {
     void Promise.all([mid.decode(), high.decode(), bridge.decode()]).then(() => {
       if (upperRealmArt[theme] !== art) return;
       // Decoding finishes before any of these images are copied to a canvas.
-      if (isFestival(theme) && theme !== selectedTheme) {
+      if (isUnlockableWorld(theme) && theme !== selectedTheme) {
         upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
         delete upperFootholdArt[theme];
         return;
@@ -582,7 +568,7 @@ function loadUpperRealm(theme: ThemeName): void {
       if (theme === selectedTheme) prepareUpperTerrain(theme);
     }).catch(error => {
       if (upperRealmArt[theme] !== art) return;
-      if (isFestival(theme) && theme !== selectedTheme) {
+      if (isUnlockableWorld(theme) && theme !== selectedTheme) {
         upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
         delete upperFootholdArt[theme];
         return;
@@ -595,7 +581,7 @@ function loadUpperRealm(theme: ThemeName): void {
   high.onload = check;
   const fail = (): void => {
     if (upperRealmArt[theme] !== art) return;
-    if (isFestival(theme) && theme !== selectedTheme) {
+    if (isUnlockableWorld(theme) && theme !== selectedTheme) {
       upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
       delete upperFootholdArt[theme];
       return;

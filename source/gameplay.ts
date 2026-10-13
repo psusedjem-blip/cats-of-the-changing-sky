@@ -297,7 +297,7 @@ function registerBellHit(bell: Bell, fromBelow: boolean): void {
     cat.vy = Math.min(1680, automaticBoost);
     if (firstContact && progress.enchantment === 'bellwake') cat.vy = Math.min(1680, cat.vy * 1.05);
     setAnimState('undersideContact');
-    contactAnimHold = 0.12;
+    contactAnimHold = 0.06;
   } else {
     cat.y = top;
     const targetBounce = nextBell ? jumpVelocityFor(top, bell.x, nextBell) : PHYS.bounce;
@@ -417,7 +417,7 @@ function checkMoths(): void {
       const targetBounce = nextBell ? jumpVelocityFor(cat.y, cat.x, nextBell) : 1380;
       cat.vy = Math.min(1710, Math.max(1510, targetBounce + 250, cat.vy + 620));
       setAnimState('boostContact');
-      contactAnimHold = 0.16;
+      contactAnimHold = 0.06;
       cameraShake = 0.18;
       message = '';
       messageTimer = 0;

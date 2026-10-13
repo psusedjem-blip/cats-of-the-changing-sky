@@ -2,6 +2,90 @@
 
 A self-contained seasonal climbing game featuring Zima, Earl Grey, Betty Davis, and Gracie Bell. Formerly Zima's Skybells.
 
+## Version 3.39.0 — continuous worlds and character motion
+
+- Replaced detached repeating upper-sky fragments with continuous per-world color veils and reviewed all twelve painted worlds through Expedition summits.
+- Consolidated world data and extracted game systems so the main source coordinates a single bundled build. The current TypeScript build and Chrome/Firefox package checks pass.
+- Added transparent 64-cell kitten apex, side/underside/boost/top contact, and ground-landing motion for all four cats, built from the approved playable pose keys. Added 16-cell side/underside/boost/top contact motion for Earl Grey, Betty Davis, and Gracie Bell. These are interpolated motion frames, not 64 independently painted poses.
+- Shortened underside-bell and airborne-visitor contact pose holds to 0.06 seconds. Long-run airborne catches passed across four cats, four seasons, and three modes. Loaded Chrome checks sampled new event motion at 60 and 120 Hz.
+
+## Version 3.38.13 — new-world ground contact
+
+- Raised the painted walking surfaces in The Great Yarn Tangle, Turtleback World, Cat Lockup Expedition, and Moonlit Aquarium so adult and kitten paws meet the terrain during ground movement. Character physics and collision positions are unchanged.
+- Checked all four adult cats and their kitten forms at the start of each world, plus a smaller viewport. This is a local test build; it has not been pushed or signed for Firefox.
+
+## Version 3.38.12 — WebP game art
+
+- Converted the remaining packaged PNG game art to lossless WebP, including companion poses, Zima's fall poses, seasonal and festival targets, visitors, footholds, ground layers, and props. Converted the four README kitten stills too. Alpha and visible colors were checked against their PNG sources; the PNGs remain as editable source art.
+- Updated game, README, and packaging paths. New runtime art must be WebP; manifest and toolbar icons remain PNG for browser compatibility. This is a local test build and does not change animation frame counts or gameplay.
+
+## Version 3.38.11 — animation package headroom
+
+- Repacked the seasonal and festival world, upper-sky, and starfield layers as pixel-identical lossless WebP. The original PNGs remain available as art sources. This frees package space for the remaining character motion without changing background colors, transparency, dimensions, or composition.
+- Retains the 64-cell ground recovery for Earl Grey, Betty Davis, and Gracie Bell from 3.38.10. This is a local test build; the full 64-pose target remains in progress.
+
+## Version 3.38.10 — companion ground recovery
+
+- Earl Grey, Betty Davis, and Gracie Bell now have 64-cell ground landing recoveries built from their registered crouch-to-stand art. Their visible paws stay on the ground line as they stand, and the sprites match the existing idle scale at the handoff.
+- Checked all three sheets for blank, repeated, and clipped cells, then compared fall, recovery, and idle at game size. A Zima kitten fall experiment stayed in art review because four source keys do not yet give it convincing limb motion.
+- This is a local test build. Bell contact and kitten airborne sequences still need their full art passes; intermediate recovery cells are generated in-betweens, not 64 independently painted poses.
+
+## Version 3.38.9 — bell contact handoff
+
+- End the landing pose when a bell's 45 ms physical hold ends. All eight playable forms now switch to their launch animation as the bounce begins, instead of rising while locked in a contact pose.
+- Confirmed the handoff in the loaded game. This remains a local test build; the 64-pose landing/contact and kitten airborne art passes are still in progress.
+
+## Version 3.38.8 — adult launch and apex review
+
+- Expanded launch and apex to 64 visible cells for each adult cat, using the approved Zima likeness and the other cats' registered art masters with generated in-between poses. Launch, rise, apex, and fall now select frames from vertical velocity.
+- Rebuilt the adult rise sheets around the launch-to-apex path. A short transition from each launch's last frame removes the crouch reset at the launch-to-rise handoff. Earl's fall begins with the nose-down pose that follows his apex.
+- Reviewed game-size launch, rise, apex, and fall handoffs for all four adults, including frame bounds and neighboring-cell checks. This remains a local test build. Adult landing and contact motions, plus kitten airborne motions, still need their 64-frame art passes.
+
+## Version 3.38.7 — adult rise and fall review
+
+- Added 64-cell rise and fall atlases for all four adult cats. Zima keeps his approved face; Earl, Betty, and Gracie use their registered painted source poses. Intermediate frames smooth the sequence but are not independently painted poses.
+- Mapped adult ascent and descent frames to vertical velocity. Adult and kitten falls now hold their last pose at terminal speed instead of looping back to their first pose. Betty and Gracie no longer alternate to a small fall-tuck painting while their new fall atlases play. Earl's rise follows the continuous first half of his source sequence, avoiding a visible crouch reset.
+- Checked all eight sheets for blank cells, cut edges, and repeated neighboring cells, then rendered their first, middle, and last poses in the loaded game. This remains a local test build. Launch, apex, landing, contacts, and kitten airborne motions still need their 64-frame passes.
+
+## Version 3.38.6 — 64-step ground walks
+
+- Expanded the ground walk to 64 frames for all four adult cats and all four kitten forms. Earl, Betty, and Gracie use 64 poses from their registered adult art masters. Zima's adult and all kitten walks use in-between frames derived from their approved likeness sheets, without changing their faces or outfits.
+- Repacked the walk atlases at a size suited to their in-game display. The older 16- and 32-frame sheets remain as art references but are excluded from the local test ZIP.
+- Composited adjacent adult poses before drawing them over the world so their bodies stay opaque during transitions. The 64-frame kitten walks use each prepared frame directly rather than blending it again at render time.
+- This is a local test build. The 64-frame target is complete for ground walking only; launch, ascent, apex, fall, landing, and contacts still need their own art and motion pass. Frame count does not guarantee a 64 FPS display or natural movement on every device.
+
+## Version 3.38.5 — kitten walk opacity fix
+
+- Blend neighboring kitten poses on a transparent canvas before drawing the result over the world. The kitten now stays opaque through a transition instead of briefly showing scenery through its body.
+- Give each kitten walk pose more travel distance, reducing the rapid stepping seen at normal ground speed. Checked all 16 steps for all four kittens in the running game.
+- This is a local test build for review. It has not been pushed or signed for Firefox.
+
+## Version 3.38.4 — local adult walk review
+
+- Added 32-step ground walks for all four adults and 16-step walks for their kitten forms. Zima uses the face approved in the new likeness reference; the other adults preserve their existing faces and painted key poses. The kitten strips preserve their current character designs. Intermediate steps were reviewed at sprite size, with visibly damaged predictions replaced by brief pose holds.
+- Kept the complete ground-walk cycle length while doubling the number of displayed steps. This is a local test build for continuous-play review; it does not change airborne poses or promise a 60/120 unique-painting frame rate.
+- The new strips replace the older adult and kitten walk files in packaged builds. The prior files remain in the repository as art references.
+
+## Version 3.38.3 — adult art correction preview
+
+- Removed the 3.38.2 adult 32-pose walking and expanded airborne sheets from the playable build after visual review found face drift and cropped features. Adults use their earlier 16-pose walk and established airborne art while replacement poses are reviewed.
+- Kept the smoother motion timing and the new eight-pose kitten walks. This local test build supersedes 3.38.2; the rejected adult sheets are excluded from its packages.
+
+## Version 3.38.2 — superseded local animation preview
+
+- Added 32 painted walking poses for each adult cat, selected from the existing source boards. Zima also has 32-pose rise and fall strips; Earl Grey, Betty Davis, and Gracie Bell now use eight crouch, launch, and apex poses plus sixteen rise and fall poses.
+- Added a separate eight-pose walking sheet for each playable kitten. Each frame is isolated at draw time so surrounding atlas debris does not flash in game.
+- Kept the 3.38.1 motion timing and adjacent-pose blends. More authored poses make the walk and airborne transitions less repetitive; display refresh still depends on the browser and device.
+- Updated the Firefox and local test packages to include the new runtime art. This remains a local test build pending continuous-play visual review.
+
+## Version 3.38.1 — smoother motion preview
+
+- Split simulation updates into steps no longer than 1/120 second while drawing on each browser animation frame. This makes physics, camera, scenery, and particle motion more consistent across 60 Hz and 120 Hz displays.
+- Slowed the overly fast walk cycles for adults and kittens and blended the last part of adjacent sprite poses to soften visible changes during walk, launch, rise, fall, and idle motion.
+- Added a render resolution setting and a measured displayed frame rate in Settings. Performance mode reduces canvas pixel density; hardware acceleration remains a browser setting.
+
+This is a local test build. The existing pose sheets still contain 4–16 authored poses per motion, so this update does not provide 60 or 120 unique illustrated poses each second. Actual display rate depends on the browser, monitor, and machine. A broader motion-art pass and loaded-extension acceptance are still needed before release.
+
 ## Version 3.38.0 — world art, high sky, and score clarity
 
 - Repainted the Yarn Tangle and Turtleback ascents. Yarn forms and buttons are rounder; Turtleback shows the turtle's head and front limbs below the world it carries.

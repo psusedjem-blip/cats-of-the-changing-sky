@@ -533,6 +533,15 @@ function scheduleAquariumBar(bar: number, when: number): number {
   return length;
 }
 
+const WORLD_MUSIC_SCORE: Record<ThemeName, (bar: number, when: number) => number> = {
+  winter: scheduleWinterBar, spring: scheduleSpringBar,
+  summer: scheduleSummerBar, autumn: scheduleAutumnBar,
+  'starlight-eve': scheduleStarlightEveBar, 'great-egg-hunt': scheduleGreatEggHuntBar,
+  'fireworks-fair': scheduleFireworksFairBar, 'moonlit-masquerade': scheduleMoonlitMasqueradeBar,
+  'great-yarn-tangle': scheduleYarnTangleBar, 'turtleback-world': scheduleTurtlebackBar,
+  'cat-lockup-expedition': scheduleCatLockupBar, 'moonlit-aquarium': scheduleAquariumBar,
+};
+
 function updateMusic(context: MusicContext): void {
   if (!audioCtx || audioCtx.state !== 'running' || muted) return;
   const now = audioCtx.currentTime;
@@ -541,21 +550,9 @@ function updateMusic(context: MusicContext): void {
     musicLift += (Math.max(0, Math.min(1, context.altitude / 8200)) - musicLift) * 0.16;
     musicDescending = context.verticalVelocity < -220 && (context.state === 'falling'
       || (context.state === 'playing' && context.descentDistance > context.viewportHeight * 0.7));
-    let len = 2.0;
-    if (context.theme === 'winter') len = scheduleWinterBar(musicBar, musicNext);
-    else if (context.theme === 'spring') len = scheduleSpringBar(musicBar, musicNext);
-    else if (context.theme === 'summer') len = scheduleSummerBar(musicBar, musicNext);
-    else if (context.theme === 'autumn') len = scheduleAutumnBar(musicBar, musicNext);
-    else if (context.theme === 'starlight-eve') len = scheduleStarlightEveBar(musicBar, musicNext);
-    else if (context.theme === 'great-egg-hunt') len = scheduleGreatEggHuntBar(musicBar, musicNext);
-    else if (context.theme === 'fireworks-fair') len = scheduleFireworksFairBar(musicBar, musicNext);
-    else if (context.theme === 'moonlit-masquerade') len = scheduleMoonlitMasqueradeBar(musicBar, musicNext);
-    else if (context.theme === 'great-yarn-tangle') len = scheduleYarnTangleBar(musicBar, musicNext);
-    else if (context.theme === 'turtleback-world') len = scheduleTurtlebackBar(musicBar, musicNext);
-    else if (context.theme === 'cat-lockup-expedition') len = scheduleCatLockupBar(musicBar, musicNext);
-    else len = scheduleAquariumBar(musicBar, musicNext);
+    const len = WORLD_MUSIC_SCORE[context.theme](musicBar, musicNext);
     const chapter = context.chapter;
-    if (!isFestival(context.theme)) scheduleChapterOrnaments(musicBar, musicNext, len, chapter, context.theme);
+    if (WORLD_CATALOG[context.theme].chapterOrnaments) scheduleChapterOrnaments(musicBar, musicNext, len, chapter, context.theme);
     if (chapter !== musicChapterBand) {
       const chapterNote: Record<ThemeName, number> = {
         winter: 74, spring: 79, summer: 81, autumn: 76,

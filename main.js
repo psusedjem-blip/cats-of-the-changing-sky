@@ -1,4 +1,2196 @@
 "use strict";
+const WORLD_CATALOG = {
+    winter: { order: 0, kind: 'season', chapterOrnaments: true, season: 'winter', sceneTemplate: 'winter', groundHeight: .46, groundSurface: 0.75, veilColors: ['86,181,196', '78,115,186', '127,92,183'], skyColor: '#081e40', upperAnchor: 12000, starAnchor: 23000, panelSpan: 14000, label: 'Winter', subtitle: 'Moonlit snow and ringing bells', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#9fe8da', card: '#173c56' },
+    spring: { order: 2, kind: 'season', chapterOrnaments: true, season: 'spring', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.70, veilColors: ['209,157,221', '118,183,225', '238,189,215'], skyColor: '#3446a6', upperAnchor: 12000, starAnchor: 23000, panelSpan: 14000, label: 'Spring', subtitle: 'Rain, blossoms, and dragonflies', normal: 'Raindrop', medium: 'Blossom', strong: 'Glow Bloom', airborne: 'Dragonfly', accent: '#ff96cf', card: '#2b5f60' },
+    summer: { order: 4, kind: 'season', chapterOrnaments: true, season: 'summer', sceneTemplate: 'summer', groundHeight: .46, groundSurface: 0.69, veilColors: ['238,228,168', '172,212,247', '227,192,214'], skyColor: '#76b7f5', upperAnchor: 12000, starAnchor: 23000, panelSpan: 14000, label: 'Summer', subtitle: 'Sunflowers, swallows, and warm fields', normal: 'Sunflower', medium: 'Golden Bloom', strong: 'Radiant Flower', airborne: 'Swallow', accent: '#ffd36d', card: '#5c7c2f' },
+    autumn: { order: 6, kind: 'season', chapterOrnaments: true, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .46, groundSurface: 0.70, veilColors: ['182,103,151', '130,103,182', '220,134,112'], skyColor: '#231838', upperAnchor: 12000, starAnchor: 23000, panelSpan: 14000, label: 'Autumn', subtitle: 'Pumpkins, crows, and harvest fields', normal: 'Pumpkin', medium: 'Harvest Gourd', strong: "Jack-o'-Lantern", airborne: 'Crow', accent: '#ffb062', card: '#75411c' },
+    'starlight-eve': { order: 1, kind: 'festival', chapterOrnaments: false, season: 'winter', sceneTemplate: 'winter', groundHeight: .46, groundSurface: 0.75, veilColors: ['88,153,216', '155,122,209', '94,207,199'], skyColor: '#111b40', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 30, label: 'Starlight Eve', subtitle: 'An alpine harbor beneath an astronomical lighthouse', normal: 'Star Bell', medium: 'Moon Bell', strong: 'Astral Bell', airborne: 'Snowy Owl', accent: '#b9dfff', card: '#26365b' },
+    'great-egg-hunt': { order: 3, kind: 'festival', chapterOrnaments: false, season: 'spring', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.70, veilColors: ['241,183,211', '198,199,243', '231,218,167'], skyColor: '#8495c9', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 45, label: 'Great Egg Hunt', subtitle: 'Terraced gardens and a cliffside conservatory', normal: 'Painted Egg', medium: 'Bloom Egg', strong: 'Golden Egg', airborne: 'Garden Butterfly', accent: '#f6a3b4', card: '#53705a' },
+    'fireworks-fair': { order: 5, kind: 'festival', chapterOrnaments: false, season: 'summer', sceneTemplate: 'summer', groundHeight: .46, groundSurface: 0.69, veilColors: ['220,118,167', '91,153,222', '247,188,108'], skyColor: '#142652', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 60, label: 'Fireworks Fair', subtitle: 'A coastal pier under a summer festival sky', normal: 'Pinwheel', medium: 'Festival Wheel', strong: 'Radiant Wheel', airborne: 'Flying Fish', accent: '#ffc778', card: '#345a83' },
+    'moonlit-masquerade': { order: 7, kind: 'festival', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .90, groundSurface: 0.70, veilColors: ['159,90,172', '100,117,187', '211,127,164'], skyColor: '#20152d', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 75, label: 'Moonlit Masquerade', subtitle: 'Treehouses and lanterns above an autumn forest', normal: 'Lantern', medium: 'Moon Lantern', strong: 'Ghost Lantern', airborne: 'Friendly Bat', accent: '#e4a5d6', card: '#51395d' },
+    'great-yarn-tangle': { order: 8, kind: 'world', chapterOrnaments: false, season: 'spring', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.18, veilColors: ['211,128,177', '149,114,213', '238,173,151'], skyColor: '#3a2e68', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 90, label: 'The Great Yarn Tangle', subtitle: 'A knitted world rising to a starry loom', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Dragonfly', accent: '#f3b6a6', card: '#874b68' },
+    'turtleback-world': { order: 9, kind: 'world', chapterOrnaments: false, season: 'summer', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.09, veilColors: ['100,165,214', '91,197,170', '171,165,226'], skyColor: '#0e2567', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 105, label: 'Turtleback World', subtitle: 'A tiny landscape on a giant turtle', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Swallow', accent: '#b6d39a', card: '#4e7a65' },
+    'cat-lockup-expedition': { order: 10, kind: 'world', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .46, groundSurface: 0.34, veilColors: ['179,128,207', '231,146,112', '117,151,209'], skyColor: '#273a7c', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 120, label: 'Cat Lockup Expedition', subtitle: 'A warm rescue climb through old stone towers', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Crow', accent: '#ffd195', card: '#405479' },
+    'moonlit-aquarium': { order: 11, kind: 'world', chapterOrnaments: false, season: 'winter', sceneTemplate: 'winter', groundHeight: .46, groundSurface: 0.40, veilColors: ['74,178,207', '127,134,225', '125,208,190'], skyColor: '#172455', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 135, label: 'Moonlit Aquarium', subtitle: 'An ocean within a moonlit room', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#a7e5ee', card: '#2c587c' },
+};
+const THEME_ORDER = Object.keys(WORLD_CATALOG).sort((a, b) => WORLD_CATALOG[a].order - WORLD_CATALOG[b].order);
+const NEW_WORLD_ORDER = THEME_ORDER.filter((theme) => WORLD_CATALOG[theme].kind === 'world');
+const UNLOCKABLE_WORLD_ORDER = THEME_ORDER.filter((theme) => WORLD_CATALOG[theme].unlockCost !== undefined);
+function isNewWorld(theme) { return WORLD_CATALOG[theme].kind === 'world'; }
+function isUnlockableWorld(theme) {
+    return Object.prototype.hasOwnProperty.call(WORLD_CATALOG, theme)
+        && WORLD_CATALOG[theme].unlockCost !== undefined;
+}
+function baseSeason(theme) { return WORLD_CATALOG[theme].season; }
+const THEME_META = WORLD_CATALOG;
+const WORLD_SKY_COLOR = Object.fromEntries(THEME_ORDER.map(theme => [theme, WORLD_CATALOG[theme].skyColor]));
+const SCENE_LAYER_LAYOUT = {
+    winter: { far: [0.15, 0.76], mid: [0.36, 0.62], near: [0.18, 0.70] },
+    spring: { far: [0.15, 0.75], mid: [0.32, 0.65], near: [0.00, 0.90] },
+    summer: { far: [0.15, 0.75], mid: [0.34, 0.64], near: [0.10, 0.80] },
+    autumn: { far: [0.15, 0.75], mid: [0.18, 0.78], near: [0.00, 0.90] },
+};
+const SCENE_LAYOUT = Object.fromEntries(THEME_ORDER.map(theme => [theme, {
+        ...SCENE_LAYER_LAYOUT[WORLD_CATALOG[theme].sceneTemplate],
+        groundSurface: WORLD_CATALOG[theme].groundSurface,
+    }]));
+function validateWorldCatalog() {
+    const orders = new Set();
+    for (const theme of THEME_ORDER) {
+        const world = WORLD_CATALOG[theme];
+        if (orders.has(world.order) || !world.label || world.upperAnchor <= 0
+            || world.starAnchor <= world.upperAnchor || world.panelSpan <= 0
+            || world.groundSurface <= 0 || world.groundSurface >= 1
+            || (world.kind === 'season') !== (world.unlockCost === undefined)) {
+            throw new Error(`Invalid world catalog entry: ${theme}`);
+        }
+        orders.add(world.order);
+    }
+}
+validateWorldCatalog();
+// Playable character image loading and tint caches.
+const spriteImage = new Image();
+spriteImage.src = 'assets/characters/zima/animation-clean-atlas.webp';
+const zimaIdleKeysImage = new Image();
+zimaIdleKeysImage.src = 'assets/characters/zima/idle-four-keys.webp';
+const zimaIdleSixteenImage = new Image();
+zimaIdleSixteenImage.src = 'assets/characters/zima/idle-sixteen.webp';
+const zimaWalkSixtyFourImage = new Image();
+zimaWalkSixtyFourImage.src = 'assets/characters/zima/walk-sixty-four.webp';
+const zimaMotionImages = {
+    crouch: new Image(), launch: new Image(), rise: new Image(), apex: new Image(),
+    fall: new Image(), contact: new Image(), sideContact: new Image(), land: new Image(),
+};
+for (const [family, image] of Object.entries(zimaMotionImages)) {
+    const asset = family === 'sideContact' ? 'side-contact' : family;
+    image.src = `assets/characters/zima/${asset}-${family === 'launch' || family === 'rise'
+        || family === 'apex' || family === 'fall' ? 'sixty-four' : 'sixteen'}.webp`;
+}
+const turnPoseImage = new Image();
+turnPoseImage.src = 'assets/characters/zima/turn-pose.webp';
+const zimaTurnFrontImage = new Image();
+zimaTurnFrontImage.src = 'assets/characters/zima/turn-front.webp';
+const zimaTurnMiddleImage = new Image();
+zimaTurnMiddleImage.src = 'assets/characters/zima/turn-middle.webp';
+const topContactImage = new Image();
+topContactImage.src = 'assets/characters/zima/top-contact.webp';
+const undersideContactImage = new Image();
+undersideContactImage.src = 'assets/characters/zima/underside-contact.webp';
+const airborneBoostImage = new Image();
+airborneBoostImage.src = 'assets/characters/zima/airborne-boost.webp';
+const fallPoseImage = new Image();
+fallPoseImage.src = 'assets/characters/zima/fall-pose.webp';
+const fallTuckImage = new Image();
+fallTuckImage.src = 'assets/characters/zima/fall-tuck.webp';
+// Preserve the scarf's painted highlights and folds while changing only its
+// blue cloth pixels. Keep one season's derived canvases in memory at a time.
+const SCARF_COLORS = {
+    spring: [218, 126, 164],
+    summer: [65, 165, 153],
+    autumn: [151, 68, 112],
+};
+const scarfArtCache = new Map();
+const MAX_SCARF_TINT_CELLS = 72;
+function seasonalScarfArt(image, key, frame) {
+    if (baseSeason(selectedTheme) === 'winter' || !image.naturalWidth)
+        return image;
+    const cached = scarfArtCache.get(key);
+    if (cached) {
+        scarfArtCache.delete(key);
+        scarfArtCache.set(key, cached);
+        return cached;
+    }
+    const result = document.createElement('canvas');
+    const sourceWidth = frame?.sw ?? image.naturalWidth;
+    const sourceHeight = frame?.sh ?? image.naturalHeight;
+    const scale = Math.min(1, 480 / sourceWidth, 400 / sourceHeight);
+    result.width = Math.round(sourceWidth * scale);
+    result.height = Math.round(sourceHeight * scale);
+    const paint = result.getContext('2d', { willReadFrequently: true });
+    if (frame)
+        paint.drawImage(image, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, result.width, result.height);
+    else
+        paint.drawImage(image, 0, 0, result.width, result.height);
+    const pixels = paint.getImageData(0, 0, result.width, result.height);
+    const data = pixels.data;
+    const color = SCARF_COLORS[baseSeason(selectedTheme)];
+    const limit = key.startsWith('fall') ? 0.73 : frame ? 0.78 : 0.80;
+    const rowStride = result.width * 4;
+    for (let y = 0; y < result.height; y++) {
+        for (let x = 0; x < result.width; x++) {
+            const localX = x / result.width;
+            if (localX > limit)
+                continue; // leave Zima's blue eyes alone
+            const i = y * rowStride + x * 4;
+            const red = data[i], green = data[i + 1], blue = data[i + 2];
+            if (data[i + 3] < 8 || blue - red < 20 || blue - green < 4)
+                continue;
+            const cloth = Math.min(1, (blue - red - 16) / 28, (blue - green) / 18);
+            if (cloth <= 0)
+                continue;
+            const shade = Math.min(1.45, Math.max(0.28, (red * 0.21 + green * 0.72 + blue * 0.07) / 104));
+            for (let channel = 0; channel < 3; channel++) {
+                const tinted = Math.min(255, color[channel] * shade);
+                data[i + channel] = Math.round(data[i + channel] * (1 - cloth) + tinted * cloth);
+            }
+        }
+    }
+    paint.putImageData(pixels, 0, 0);
+    scarfArtCache.set(key, result);
+    if (scarfArtCache.size > MAX_SCARF_TINT_CELLS) {
+        const oldest = scarfArtCache.keys().next();
+        if (!oldest.done)
+            scarfArtCache.delete(oldest.value);
+    }
+    return result;
+}
+const CHARACTER_ORDER = ['zima', 'earl-grey', 'betty-davis', 'gracie-bell'];
+const CHARACTER_META = {
+    zima: { name: 'Zima', hint: 'Bright adventurer', portrait: 'assets/characters/zima/turn-pose.webp' },
+    'earl-grey': { name: 'Earl Grey', hint: 'Sturdy explorer', portrait: 'assets/characters/earl-grey/idle.webp' },
+    'betty-davis': { name: 'Betty Davis', hint: 'Petite wanderer', portrait: 'assets/characters/betty-davis/idle.webp' },
+    'gracie-bell': { name: 'Gracie Bell', hint: 'Graceful climber', portrait: 'assets/characters/gracie-bell/idle.webp' },
+};
+const kittenArt = {};
+const kittenPoseArt = {};
+const kittenAirArt = {};
+const kittenWalkArt = {};
+const KITTEN_AIR_FAMILIES = ['launch', 'rise', 'apex', 'fall',
+    'side-contact', 'underside-contact', 'boost-contact', 'top-contact', 'ground-land'];
+const kittenMotionArt = {};
+function loadKittenMotionArt(character) {
+    if (kittenMotionArt[character])
+        return;
+    kittenMotionArt[character] = Object.fromEntries(KITTEN_AIR_FAMILIES.map(family => {
+        const image = new Image();
+        image.src = `assets/characters/${character}/kitten-${family}-sixty-four.webp`;
+        return [family, image];
+    }));
+}
+for (const character of CHARACTER_ORDER) {
+    const image = new Image();
+    image.src = `assets/characters/${character}/kitten.webp`;
+    kittenArt[character] = image;
+    const poses = new Image();
+    poses.src = `assets/characters/${character}/kitten-poses.webp`;
+    kittenPoseArt[character] = poses;
+    const air = new Image();
+    air.src = `assets/characters/${character}/kitten-air-poses.webp`;
+    kittenAirArt[character] = air;
+    const walk = new Image();
+    walk.src = `assets/characters/${character}/kitten-walk-sixty-four.webp`;
+    kittenWalkArt[character] = walk;
+}
+const COMPANION_IDS = ['earl-grey', 'betty-davis', 'gracie-bell'];
+const COMPANION_POSES = ['idle', 'walk', 'rise', 'fall', 'contact', 'land'];
+const companionArt = {};
+const companionWalkSixtyFour = {};
+const companionIdleSixteen = {};
+for (const character of COMPANION_IDS) {
+    companionWalkSixtyFour[character] = new Image();
+    companionWalkSixtyFour[character].src = `assets/characters/${character}/walk-sixty-four.webp`;
+    companionIdleSixteen[character] = new Image();
+    companionIdleSixteen[character].src = `assets/characters/${character}/idle-sixteen.webp`;
+}
+const companionMotionKeys = {};
+for (const character of COMPANION_IDS) {
+    const images = {};
+    for (const family of ['crouch', 'launch', 'rise', 'apex', 'fall', 'groundLand']) {
+        images[family] = new Image();
+        images[family].src = `assets/characters/${character}/${family === 'launch' || family === 'rise'
+            || family === 'apex' || family === 'fall' || family === 'groundLand'
+            ? `${family === 'groundLand' ? 'ground-land' : family}-sixty-four` : `${family}-keys`}.webp`;
+    }
+    companionMotionKeys[character] = images;
+}
+const COMPANION_CONTACT_FAMILIES = [
+    'side-contact', 'underside-contact', 'boost-contact', 'top-contact'
+];
+const companionContactArt = {};
+for (const character of COMPANION_IDS) {
+    companionContactArt[character] = Object.fromEntries(COMPANION_CONTACT_FAMILIES.map(family => {
+        const image = new Image();
+        image.src = `assets/characters/${character}/${family}-sixteen.webp`;
+        return [family, image];
+    }));
+}
+const earlEventArt = {
+    launch: new Image(), apex: new Image(), fallTuck: new Image(), recover: new Image(),
+    sideContact: new Image(), topContact: new Image(), undersideContact: new Image(),
+    boostContact: new Image(), turn: new Image(),
+};
+earlEventArt.launch.src = 'assets/characters/earl-grey/launch.webp';
+earlEventArt.apex.src = 'assets/characters/earl-grey/apex.webp';
+earlEventArt.fallTuck.src = 'assets/characters/earl-grey/fall-tuck.webp';
+earlEventArt.recover.src = 'assets/characters/earl-grey/recover.webp';
+earlEventArt.sideContact.src = 'assets/characters/earl-grey/side-contact.webp';
+earlEventArt.topContact.src = 'assets/characters/earl-grey/top-contact.webp';
+earlEventArt.undersideContact.src = 'assets/characters/earl-grey/underside-contact.webp';
+earlEventArt.boostContact.src = 'assets/characters/earl-grey/boost-contact.webp';
+earlEventArt.turn.src = 'assets/characters/earl-grey/turn.webp';
+function companionEventImages(character) {
+    const names = {
+        launch: 'launch', apex: 'apex', fallTuck: 'fall-tuck', recover: 'recover',
+        sideContact: 'side-contact', topContact: 'top-contact',
+        undersideContact: 'underside-contact', boostContact: 'boost-contact', turn: 'turn',
+    };
+    const images = {};
+    for (const key of Object.keys(names)) {
+        images[key] = new Image();
+        images[key].src = `assets/characters/${character}/${names[key]}.webp`;
+    }
+    return images;
+}
+const companionEventArt = {
+    'earl-grey': earlEventArt,
+    'betty-davis': companionEventImages('betty-davis'),
+    'gracie-bell': companionEventImages('gracie-bell'),
+};
+const companionArtState = { 'earl-grey': 'loading', 'betty-davis': 'loading', 'gracie-bell': 'loading' };
+const companionTintCache = new Map();
+const COMPANION_CLOTH = {
+    'earl-grey': { winter: [106, 132, 178], spring: [181, 119, 153], summer: [104, 152, 113], autumn: [163, 94, 69] },
+    'betty-davis': { winter: [138, 169, 193], spring: [177, 118, 168], summer: [203, 165, 104], autumn: [167, 104, 132] },
+    'gracie-bell': { winter: [111, 151, 183], spring: [185, 139, 171], summer: [81, 164, 157], autumn: [193, 147, 83] },
+};
+const GRACIE_RIBBON_BOUNDS = {
+    idle: [420, 145, 580, 260], walk: [425, 145, 585, 265],
+    rise: [375, 115, 510, 205], fall: [390, 185, 495, 340],
+    contact: [410, 120, 565, 255], land: [410, 145, 580, 275],
+};
+function seasonalCompanionArt(character, pose, sourceOverride) {
+    const source = sourceOverride ?? companionArt[character][pose];
+    if ((baseSeason(selectedTheme) === 'autumn' && character === 'gracie-bell') || (baseSeason(selectedTheme) === 'spring' && character === 'betty-davis'))
+        return source;
+    const key = `${character}:${pose}:${selectedTheme}:${sourceOverride?.src ?? 'base'}`;
+    const cached = companionTintCache.get(key);
+    if (cached)
+        return cached;
+    const result = document.createElement('canvas');
+    result.width = source.naturalWidth;
+    result.height = source.naturalHeight;
+    const paint = result.getContext('2d', { willReadFrequently: true });
+    paint.drawImage(source, 0, 0);
+    const pixels = paint.getImageData(0, 0, result.width, result.height);
+    const data = pixels.data;
+    const target = COMPANION_CLOTH[character][baseSeason(selectedTheme)];
+    for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 16)
+            continue;
+        if (character === 'gracie-bell') {
+            const x = (i / 4) % result.width, y = Math.floor(i / 4 / result.width);
+            const motionAtlas = sourceOverride && result.height === 356 && result.width % 500 === 0;
+            const compactWalkAtlas = sourceOverride && (pose === 'walk' || pose === 'rise' || pose === 'fall')
+                && result.width === 2000 && result.height === 1424;
+            const compactContactAtlas = sourceOverride && pose === 'contact'
+                && result.width === 640 && result.height === 456;
+            const [left, top, right, bottom] = compactContactAtlas ? [55, 20, 140, 95]
+                : compactWalkAtlas ? [110, 42, 215, 135]
+                    : motionAtlas ? [220, 85, 430, 270] : GRACIE_RIBBON_BOUNDS[pose];
+            const localX = compactContactAtlas ? x % 160 : compactWalkAtlas ? x % 250 : motionAtlas ? x % 500 : x;
+            const localY = compactContactAtlas ? y % 114 : compactWalkAtlas ? y % 178 : y;
+            if (localX < left || localX > right || localY < top || localY > bottom)
+                continue;
+        }
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const high = Math.max(r, g, b), low = Math.min(r, g, b), span = high - low;
+        if (high < 28 || span < 10)
+            continue;
+        const saturation = span / high;
+        let hue = high === r ? 60 * ((g - b) / span % 6) : high === g ? 60 * ((b - r) / span + 2) : 60 * ((r - g) / span + 4);
+        if (hue < 0)
+            hue += 360;
+        const cloth = character === 'earl-grey' ? hue >= 45 && hue <= 100 && saturation > 0.16
+            : character === 'betty-davis' ? hue >= 275 && hue <= 345 && saturation > 0.10
+                : hue >= 25 && hue <= 50 && saturation > 0.48 && high > 75;
+        if (!cloth)
+            continue;
+        const shade = Math.max(0.30, Math.min(1.4, (r * 0.21 + g * 0.72 + b * 0.07) / 120));
+        for (let channel = 0; channel < 3; channel++)
+            data[i + channel] = Math.min(255, Math.round(target[channel] * shade));
+    }
+    paint.putImageData(pixels, 0, 0);
+    companionTintCache.set(key, result);
+    return result;
+}
+for (const character of COMPANION_IDS) {
+    const poses = {};
+    companionArt[character] = poses;
+    let loaded = 0;
+    for (const pose of COMPANION_POSES) {
+        const image = new Image();
+        image.onload = () => { if (++loaded === COMPANION_POSES.length)
+            companionArtState[character] = 'ready'; };
+        image.onerror = () => { companionArtState[character] = 'failed'; console.error(`${character} ${pose} art failed to load.`); };
+        image.src = `assets/characters/${character}/${pose}.webp`;
+        poses[pose] = image;
+    }
+}
+// Score parsing, migration, ranking, and persistence for the single-bundle runtime.
+function parseStoredScore(value) {
+    if (typeof value === 'string' && /^\d+$/.test(value))
+        return { score: BigInt(value), approximate: false };
+    if (typeof value === 'string' && /^\d+(?:\.\d+)?e\+?\d+$/i.test(value)) {
+        const parsed = parseStoredScore(Number(value));
+        return parsed ? { score: parsed.score, approximate: true } : null;
+    }
+    if (typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0) {
+        const decimal = value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 0 });
+        return { score: BigInt(decimal), approximate: !Number.isSafeInteger(value) };
+    }
+    return null;
+}
+let scoreHistory = (() => {
+    try {
+        const saved = JSON.parse(localStorage.getItem('zima-skybells-scores') || '[]');
+        return Array.isArray(saved) ? saved.flatMap(r => {
+            if (!r || typeof r !== 'object')
+                return [];
+            const parsed = parseStoredScore(r?.score);
+            if (!parsed || !Number.isSafeInteger(r.bounces) || !Number.isSafeInteger(r.multiplier) ||
+                !THEME_ORDER.includes(r.theme) || (r.mode !== 'classic' && r.mode !== 'zen' && r.mode !== 'expedition'))
+                return [];
+            return [{ score: parsed.score, approximate: Boolean(r.approximate) || parsed.approximate,
+                    equipped: r.equipped === true,
+                    bounces: r.bounces, multiplier: r.multiplier,
+                    retries: Number.isSafeInteger(r.retries) ? r.retries : undefined, theme: r.theme, mode: r.mode,
+                    cat: CHARACTER_ORDER.includes(r.cat) ? r.cat : 'zima', kitten: r.kitten === true,
+                    at: Number.isFinite(r.at) ? r.at : 0 }];
+        }) : [];
+    }
+    catch {
+        return [];
+    }
+})();
+const legacyBest = parseStoredScore(localStorage.getItem('zima-skybells-legacy-best') || localStorage.getItem('zima-skybells-best'));
+if (legacyBest) {
+    legacyBest.approximate ||= localStorage.getItem('zima-skybells-legacy-best-approx') === '1';
+    localStorage.setItem('zima-skybells-legacy-best', legacyBest.score.toString());
+    localStorage.setItem('zima-skybells-legacy-best-approx', legacyBest.approximate ? '1' : '0');
+}
+const GAME_MODES = ['classic', 'zen', 'expedition'];
+const bestByMode = { classic: 0n, zen: 0n, expedition: 0n };
+const bestApproximateByMode = { classic: false, zen: false, expedition: false };
+for (const mode of GAME_MODES) {
+    const saved = parseStoredScore(localStorage.getItem(`zima-skybells-best-${mode}`));
+    if (saved) {
+        bestByMode[mode] = saved.score;
+        bestApproximateByMode[mode] = saved.approximate || localStorage.getItem(`zima-skybells-best-${mode}-approx`) === '1';
+    }
+}
+for (const run of scoreHistory) {
+    if (!run.equipped && (run.score > bestByMode[run.mode] ||
+        (run.score === bestByMode[run.mode] && bestApproximateByMode[run.mode] && !run.approximate))) {
+        bestByMode[run.mode] = run.score;
+        bestApproximateByMode[run.mode] = run.approximate === true;
+    }
+}
+for (const mode of GAME_MODES) {
+    localStorage.setItem(`zima-skybells-best-${mode}`, bestByMode[mode].toString());
+    localStorage.setItem(`zima-skybells-best-${mode}-approx`, bestApproximateByMode[mode] ? '1' : '0');
+}
+function bestForMode(mode = selectedMode) { return bestByMode[mode]; }
+function bestEquippedForMode(mode = selectedMode) {
+    return scoreHistory.filter(run => run.mode === mode && run.equipped)
+        .reduce((best, run) => run.score > best ? run.score : best, 0n);
+}
+function bestIsApproximate(mode = selectedMode) {
+    return bestApproximateByMode[mode];
+}
+function formatScore(value) { return value.toLocaleString('en-US'); }
+function tierPoints(kind) { return kind === 'crystal' ? 30 : kind === 'silver' ? 20 : 10; }
+function awardPoints(base) {
+    const basePoints = BigInt(base);
+    scoreBase += basePoints;
+    scoreMultiplierBonus += basePoints * BigInt(multiplier - 1);
+    score = scoreBase + scoreMultiplierBonus;
+    observeAchievement('score', Number(score > BigInt(Number.MAX_SAFE_INTEGER) ? BigInt(Number.MAX_SAFE_INTEGER) : score));
+}
+function recordScore() {
+    if (runDebugged || score <= 0n || bellCount <= 0)
+        return;
+    if (selectedMode === 'expedition' && state !== 'expeditionComplete')
+        return;
+    if (!runEquipped) {
+        if (score > bestByMode[selectedMode] ||
+            (score === bestByMode[selectedMode] && bestApproximateByMode[selectedMode])) {
+            bestByMode[selectedMode] = score;
+            bestApproximateByMode[selectedMode] = false;
+        }
+        localStorage.setItem(`zima-skybells-best-${selectedMode}`, bestByMode[selectedMode].toString());
+        localStorage.setItem(`zima-skybells-best-${selectedMode}-approx`, bestApproximateByMode[selectedMode] ? '1' : '0');
+    }
+    scoreHistory.push({ score, equipped: runEquipped, bounces: bellCount, multiplier,
+        retries: selectedMode === 'expedition' ? expeditionRetries : undefined,
+        theme: selectedTheme, mode: selectedMode, cat: selectedCharacter, kitten: selectedForm === 'kitten', at: Date.now() });
+    scoreHistory.sort((a, b) => a.score === b.score ? b.at - a.at : a.score > b.score ? -1 : 1);
+    const recordCounts = new Map();
+    scoreHistory = scoreHistory.filter(run => {
+        const track = `${run.mode}:${run.equipped ? 'equipped' : 'standard'}`;
+        const count = recordCounts.get(track) ?? 0;
+        recordCounts.set(track, count + 1);
+        return count < 40;
+    });
+    localStorage.setItem('zima-skybells-scores', JSON.stringify(scoreHistory.map(run => ({ ...run, score: run.score.toString() }))));
+}
+// Browser input binding for the single-bundle runtime.
+function bindGameInput() {
+    window.addEventListener('resize', resize);
+    canvas.addEventListener('pointermove', e => { mouseX = e.clientX; pointerActive = true; inputMode = 'mouse'; });
+    canvas.addEventListener('pointerleave', () => { pointerActive = false; if (inputMode === 'mouse')
+        inputMode = 'none'; });
+    canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (scoreboardOpen) {
+            const tab = scoreboardModeRects.find(item => pointInRect(e.clientX, e.clientY, item.rect));
+            if (tab) {
+                scoreboardMode = tab.mode;
+                scoreboardPage = 0;
+                return;
+            }
+            if (pointInRect(e.clientX, e.clientY, scoreboardPrevRect)) {
+                scoreboardPage = Math.max(0, scoreboardPage - 1);
+                return;
+            }
+            if (pointInRect(e.clientX, e.clientY, scoreboardNextRect)) {
+                scoreboardPage = Math.min(scoreboardPageCount - 1, scoreboardPage + 1);
+                return;
+            }
+            scoreboardOpen = false;
+            return;
+        }
+        mouseX = e.clientX;
+        if (state !== 'title' && pointInRect(e.clientX, e.clientY, menuRect)) {
+            if (state === 'gameover' || state === 'expeditionComplete')
+                returnToTitle();
+            else
+                openProgressDialog('settings-overlay');
+            return;
+        }
+        if (state === 'title') {
+            const x = e.clientX;
+            const y = e.clientY;
+            for (const card of themeCardRects) {
+                if (pointInRect(x, y, card.rect)) {
+                    chooseTheme(card.theme);
+                    return;
+                }
+            }
+            for (const card of modeCardRects) {
+                if (pointInRect(x, y, card.rect)) {
+                    setGameMode(card.mode);
+                    return;
+                }
+            }
+            if (pointInRect(x, y, titleStartRect)) {
+                activate();
+                return;
+            }
+        }
+        if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint')
+            queueLaunch();
+        else
+            activate();
+    });
+    window.addEventListener('keydown', e => {
+        const inUi = e.target?.closest?.('.ui-overlay');
+        if (LOCAL_TEST_BUILD && e.ctrlKey && e.altKey && e.code === 'KeyT') {
+            e.preventDefault();
+            devMode = !devMode;
+            if (!devMode) {
+                devFlight = false;
+                devFish = 0;
+                restoreTestPurchases();
+            }
+            if (!devMode && state === 'title' && !festivalUnlocked(selectedTheme))
+                setTheme(baseSeason(selectedTheme));
+            if (!devMode && selectedForm === 'kitten' && !kittenUnlocked(selectedCharacter))
+                setCharacter(selectedCharacter, 'adult');
+            if (state !== 'title')
+                runDebugged = true;
+            lastMenuUi = '';
+            refreshProgressUi();
+            const feedback = document.querySelector('#unlock-feedback');
+            if (feedback)
+                feedback.textContent = devMode ? 'Local test mode on. Festival locks are bypassed.' : 'Local test mode off.';
+            return;
+        }
+        if (e.code === 'Escape') {
+            e.preventDefault();
+            if (document.querySelector('.dialog-overlay:not([hidden])'))
+                closeProgressDialogs();
+            else if (scoreboardOpen)
+                closeScoreboard();
+            else
+                returnToTitle();
+            return;
+        }
+        if (scoreboardOpen && e.code === 'Tab' && boardOverlay) {
+            const controls = Array.from(boardOverlay.querySelectorAll('button:not(:disabled), [tabindex="0"]'));
+            if (controls.length) {
+                const first = controls[0];
+                const last = controls[controls.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                    return;
+                }
+                if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                    return;
+                }
+            }
+        }
+        if (inUi && e.code !== 'KeyL')
+            return;
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space'].includes(e.code))
+            e.preventDefault();
+        if (e.code === 'KeyL') {
+            if (scoreboardOpen)
+                closeScoreboard();
+            else
+                openScoreboard();
+            return;
+        }
+        if (scoreboardOpen) {
+            if (e.code === 'ArrowDown' || e.code === 'PageDown')
+                scoreboardPage = Math.min(scoreboardPageCount - 1, scoreboardPage + 1);
+            if (e.code === 'ArrowUp' || e.code === 'PageUp')
+                scoreboardPage = Math.max(0, scoreboardPage - 1);
+            if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+                const index = GAME_MODES.indexOf(scoreboardMode);
+                scoreboardMode = GAME_MODES[(index + (e.code === 'ArrowRight' ? 1 : GAME_MODES.length - 1)) % GAME_MODES.length];
+                scoreboardPage = 0;
+            }
+            return;
+        }
+        keys.add(e.code);
+        if (LOCAL_TEST_BUILD && devMode && e.code === 'KeyF') {
+            e.preventDefault();
+            devFlight = !devFlight;
+            runDebugged = true;
+            bounceHold = 0;
+            pendingBounce = 0;
+            if (devFlight && state === 'falling')
+                state = 'playing';
+            return;
+        }
+        if (e.code === 'KeyP') {
+            togglePause();
+            return;
+        }
+        if (e.code === 'KeyM') {
+            toggleMute(paused);
+            return;
+        }
+        if (e.code === 'KeyR') {
+            if (state === 'playing' || state === 'falling' || state === 'zenGrounded')
+                recordScore();
+            resetGame();
+            return;
+        }
+        if (state === 'title') {
+            let idx = THEME_ORDER.indexOf(selectedTheme);
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
+                const step = e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : 1;
+                do {
+                    idx = (idx + step + THEME_ORDER.length) % THEME_ORDER.length;
+                } while (!festivalUnlocked(THEME_ORDER[idx]));
+                setTheme(THEME_ORDER[idx]);
+                return;
+            }
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowDown' || e.code === 'KeyS') {
+                const index = GAME_MODES.indexOf(selectedMode);
+                const delta = e.code === 'ArrowUp' || e.code === 'KeyW' ? GAME_MODES.length - 1 : 1;
+                setGameMode(GAME_MODES[(index + delta) % GAME_MODES.length]);
+                return;
+            }
+            if (['Space', 'Enter'].includes(e.code)) {
+                activate();
+                return;
+            }
+        }
+        if (paused)
+            return;
+        if (['Space', 'Enter'].includes(e.code)) {
+            activate();
+        }
+    });
+    window.addEventListener('keyup', e => {
+        keys.delete(e.code);
+        if (!keys.has('ArrowLeft') && !keys.has('ArrowRight') && !keys.has('KeyA') && !keys.has('KeyD')) {
+            if (inputMode === 'keyboard')
+                inputMode = 'none';
+        }
+    });
+}
+const SCENE_ASSET_PATHS = {
+    winter: { sky: 'assets/themes/winter/sky.webp', far: 'assets/themes/winter/far-mountains.webp', mid: 'assets/themes/winter/mid-village.webp', near: 'assets/themes/winter/mid-pines.webp', ground: 'assets/themes/winter/ground-front.webp' },
+    spring: { sky: 'assets/themes/spring/sky.webp', far: 'assets/themes/spring/far.webp', mid: 'assets/themes/spring/mid.webp', near: 'assets/themes/spring/near.webp', ground: 'assets/themes/spring/ground.webp' },
+    summer: { sky: 'assets/themes/summer/sky.webp', far: 'assets/themes/summer/far.webp', mid: 'assets/themes/summer/mid.webp', near: 'assets/themes/summer/near.webp', ground: 'assets/themes/summer/ground.webp', prop: 'assets/themes/summer/windmill-prop.webp' },
+    autumn: { sky: 'assets/themes/autumn/sky.webp', far: 'assets/themes/autumn/far.webp', mid: 'assets/themes/autumn/mid.webp', near: 'assets/themes/autumn/near.webp', ground: 'assets/themes/autumn/ground.webp', prop: 'assets/themes/autumn/scarecrow-prop.webp' },
+    'starlight-eve': { sky: 'assets/themes/winter/sky.webp', far: 'assets/themes/winter/far-mountains.webp', mid: 'assets/themes/winter/mid-village.webp', near: 'assets/themes/winter/mid-pines.webp', ground: 'assets/themes/starlight-eve/ground.webp' },
+    'great-egg-hunt': { sky: 'assets/themes/spring/sky.webp', far: 'assets/themes/spring/far.webp', mid: 'assets/themes/spring/mid.webp', near: 'assets/themes/spring/near.webp', ground: 'assets/themes/great-egg-hunt/ground.webp' },
+    'fireworks-fair': { sky: 'assets/themes/summer/sky.webp', far: 'assets/themes/summer/far.webp', mid: 'assets/themes/summer/mid.webp', near: 'assets/themes/summer/near.webp', ground: 'assets/themes/fireworks-fair/ground.webp' },
+    'moonlit-masquerade': { sky: 'assets/themes/autumn/sky.webp', far: 'assets/themes/autumn/far.webp', mid: 'assets/themes/autumn/mid.webp', near: 'assets/themes/autumn/near.webp', ground: 'assets/themes/moonlit-masquerade/ground.webp' },
+};
+for (const theme of NEW_WORLD_ORDER)
+    SCENE_ASSET_PATHS[theme] = {
+        ...SCENE_ASSET_PATHS[baseSeason(theme)], ground: `assets/themes/${theme}/ground.webp`, prop: undefined,
+    };
+const sceneAssets = {};
+const sceneAssetState = Object.fromEntries(THEME_ORDER.map(theme => [theme, 'idle']));
+let groundFrontCache = null;
+const winterReeds = new Image();
+winterReeds.src = 'assets/themes/winter/winter-snow-reeds.webp';
+const springFlowerBank = new Image();
+springFlowerBank.src = 'assets/themes/spring/spring-flower-bank.webp';
+function preloadImage(src) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error(`Could not load ${src}`));
+        image.src = src;
+    });
+}
+function softenLayerEdges(image, fadeTop, clearLowAlpha = false) {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const layerCtx = canvas.getContext('2d');
+    layerCtx.drawImage(image, 0, 0);
+    if (clearLowAlpha) {
+        // Spring's near painting carries a low-alpha wash through the play lane.
+        // Remove that wash while retaining the painted silhouettes and their soft edges.
+        const pixels = layerCtx.getImageData(0, 0, canvas.width, canvas.height);
+        for (let offset = 3; offset < pixels.data.length; offset += 4) {
+            const alpha = pixels.data[offset];
+            if (alpha <= 24)
+                pixels.data[offset] = 0;
+            else if (alpha < 64)
+                pixels.data[offset] = Math.round(alpha * (alpha - 24) / 40);
+        }
+        layerCtx.putImageData(pixels, 0, 0);
+    }
+    layerCtx.globalCompositeOperation = 'destination-in';
+    const fade = layerCtx.createLinearGradient(0, 0, 0, image.naturalHeight);
+    fade.addColorStop(0, fadeTop ? 'rgba(255,255,255,0)' : '#fff');
+    if (fadeTop)
+        fade.addColorStop(0.10, '#fff');
+    fade.addColorStop(0.73, '#fff');
+    fade.addColorStop(1, 'rgba(255,255,255,0)');
+    layerCtx.fillStyle = fade;
+    layerCtx.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas;
+}
+function softenSkyTop(image) {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const paint = canvas.getContext('2d');
+    paint.drawImage(image, 0, 0);
+    paint.globalCompositeOperation = 'destination-in';
+    const edge = paint.createLinearGradient(0, 0, 0, image.naturalHeight * 0.10);
+    edge.addColorStop(0, 'rgba(255,255,255,0)');
+    edge.addColorStop(1, '#fff');
+    paint.fillStyle = edge;
+    paint.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas;
+}
+function loadSceneAssets(theme) {
+    if (sceneAssetState[theme] !== 'idle')
+        return;
+    sceneAssetState[theme] = 'loading';
+    const paths = SCENE_ASSET_PATHS[theme];
+    const layout = SCENE_LAYOUT[theme];
+    const layers = Promise.all([paths.sky, paths.far, paths.mid, paths.near, paths.ground].map(preloadImage));
+    const propAsset = paths.prop ? preloadImage(paths.prop).catch(error => { console.warn(`${theme} landmark art unavailable.`, error); return null; }) : Promise.resolve(null);
+    void Promise.all([layers, propAsset]).then(([[sky, far, mid, near, ground], prop]) => {
+        if (isUnlockableWorld(theme) && theme !== selectedTheme) {
+            sceneAssetState[theme] = 'idle';
+            return;
+        }
+        sceneAssets[theme] = {
+            sky: softenSkyTop(sky),
+            far: { image: far, depth: 0.05, top: layout.far[0], height: layout.far[1] },
+            mid: { image: mid, depth: 0.12, top: layout.mid[0], height: layout.mid[1] },
+            near: { image: softenLayerEdges(near, theme === 'spring' || theme === 'autumn', theme === 'spring'), depth: 0.38, top: layout.near[0], height: layout.near[1] },
+            ground,
+            prop,
+            groundSurface: layout.groundSurface,
+            groundHeight: WORLD_CATALOG[theme].groundHeight,
+        };
+        sceneAssetState[theme] = 'ready';
+    }).catch(error => {
+        if (isUnlockableWorld(theme) && theme !== selectedTheme) {
+            sceneAssetState[theme] = 'idle';
+            return;
+        }
+        console.error(`${theme} scene art preload failed; using existing scenery fallback.`, error);
+        sceneAssetState[theme] = 'failed';
+        ensureLegacyArt(theme);
+    });
+}
+function loadThemeImage(src) {
+    const img = new Image();
+    img.src = src;
+    return img;
+}
+const THEME_ART = {};
+function ensureLegacyArt(theme) {
+    if (THEME_ART[theme])
+        return;
+    THEME_ART[theme] = {
+        bg: loadThemeImage(`assets/seasonal/${baseSeason(theme)}-painted-bg.webp`),
+        ground: loadThemeImage(`assets/seasonal/${baseSeason(theme)}-painted-ground.webp`),
+    };
+}
+const OBJECT_BOUNDS = {
+    winter: [{ x: 95, y: 88, w: 513, h: 577 }, { x: 704, y: 88, w: 629, h: 580 }, { x: 1437, y: 76, w: 570, h: 616 }],
+    spring: [{ x: 138, y: 74, w: 391, h: 601 }, { x: 693, y: 87, w: 605, h: 584 }, { x: 1368, y: 63, w: 645, h: 606 }],
+    summer: [{ x: 25, y: 60, w: 630, h: 625 }, { x: 698, y: 77, w: 667, h: 609 }, { x: 1365, y: 40, w: 670, h: 680 }],
+    autumn: [{ x: 59, y: 74, w: 623, h: 603 }, { x: 682, y: 27, w: 582, h: 677 }, { x: 1376, y: 72, w: 618, h: 614 }],
+    'starlight-eve': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
+    'great-egg-hunt': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
+    'fireworks-fair': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
+    'moonlit-masquerade': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
+};
+for (const theme of NEW_WORLD_ORDER)
+    OBJECT_BOUNDS[theme] = [
+        { x: 0, y: 0, w: 724, h: 724 },
+        { x: 724, y: 0, w: 724, h: 724 },
+        { x: 1448, y: 0, w: 724, h: 724 },
+    ];
+const INTERACTION_ASSET_PATHS = {
+    winter: { objects: 'assets/themes/winter/objects-atlas.webp', airborne: 'assets/themes/winter/airborne-atlas.webp' },
+    spring: { objects: 'assets/themes/spring/objects-atlas.webp', airborne: 'assets/themes/spring/airborne-atlas.webp' },
+    summer: { objects: 'assets/themes/summer/objects-atlas.webp', airborne: 'assets/themes/summer/airborne-atlas.webp' },
+    autumn: { objects: 'assets/themes/autumn/objects-atlas.webp', airborne: 'assets/themes/autumn/airborne-atlas.webp' },
+    'starlight-eve': { objects: 'assets/themes/starlight-eve/targets.webp', airborne: 'assets/themes/starlight-eve/visitor.webp' },
+    'great-egg-hunt': { objects: 'assets/themes/great-egg-hunt/targets.webp', airborne: 'assets/themes/great-egg-hunt/visitor.webp' },
+    'fireworks-fair': { objects: 'assets/themes/fireworks-fair/targets.webp', airborne: 'assets/themes/fireworks-fair/visitor.webp' },
+    'moonlit-masquerade': { objects: 'assets/themes/moonlit-masquerade/targets.webp', airborne: 'assets/themes/moonlit-masquerade/visitor.webp' },
+};
+for (const theme of NEW_WORLD_ORDER)
+    INTERACTION_ASSET_PATHS[theme] = {
+        objects: `assets/themes/${theme}/targets.webp`, airborne: `assets/themes/${theme}/visitor.webp`,
+    };
+const interactionAssets = {};
+const interactionAssetState = Object.fromEntries(THEME_ORDER.map(theme => [theme, 'idle']));
+function loadInteractionAssets(theme) {
+    if (interactionAssetState[theme] !== 'idle')
+        return;
+    interactionAssetState[theme] = 'loading';
+    const paths = INTERACTION_ASSET_PATHS[theme];
+    void Promise.all([preloadImage(paths.objects), preloadImage(paths.airborne)]).then(([objects, airborne]) => {
+        if (isUnlockableWorld(theme) && theme !== selectedTheme) {
+            interactionAssetState[theme] = 'idle';
+            return;
+        }
+        interactionAssets[theme] = { objects, airborne };
+        interactionAssetState[theme] = 'ready';
+    }).catch(error => {
+        if (isUnlockableWorld(theme) && theme !== selectedTheme) {
+            interactionAssetState[theme] = 'idle';
+            return;
+        }
+        console.error(`${theme} object art preload failed; using vector fallbacks.`, error);
+        interactionAssetState[theme] = 'failed';
+    });
+}
+// World selection, run lifecycle, and playable-art readiness.
+function loadSelectedThemeArt(theme) {
+    loadSceneAssets(theme);
+    loadInteractionAssets(theme);
+    loadContinuousSeason(theme);
+    loadUpperRealm(theme);
+    loadFestivalBed(theme);
+    if (selectedForm === 'kitten')
+        loadKittenMotionArt(selectedCharacter);
+}
+function selectedArtLoading() {
+    const adultMotionLoading = selectedCharacter === 'zima'
+        ? !spriteImage.complete || !zimaWalkSixtyFourImage.complete
+            || Object.values(zimaMotionImages).some(image => !image.complete)
+        : companionArtState[selectedCharacter] === 'loading'
+            || !companionWalkSixtyFour[selectedCharacter].complete
+            || Object.values(companionMotionKeys[selectedCharacter]).some(image => !image.complete)
+            || Object.values(companionContactArt[selectedCharacter]).some(image => !image.complete);
+    return interactionAssetState[selectedTheme] === 'loading' || sceneAssetState[selectedTheme] === 'loading'
+        || continuousState[selectedTheme] === 'loading'
+        || upperRealmArt[selectedTheme].state === 'loading'
+        || (selectedForm === 'kitten' ? !kittenArt[selectedCharacter].complete || !kittenPoseArt[selectedCharacter].complete
+            || !kittenAirArt[selectedCharacter].complete || !kittenWalkArt[selectedCharacter].complete
+            || KITTEN_AIR_FAMILIES.some(family => !kittenMotionArt[selectedCharacter]?.[family].complete)
+            : adultMotionLoading);
+}
+function releaseFestivalAssets(theme) {
+    if (!isUnlockableWorld(theme))
+        return;
+    // Keep only the active festival's large paintings decoded during long play.
+    if (continuousState[theme] !== 'loading' && continuousState[theme] !== 'idle') {
+        const art = seasonContinuousArt[theme];
+        art.world = new Image();
+        art.upper = new Image();
+        art.starfield = new Image();
+        continuousState[theme] = 'idle';
+    }
+    if (sceneAssetState[theme] !== 'loading') {
+        delete sceneAssets[theme];
+        sceneAssetState[theme] = 'idle';
+    }
+    if (interactionAssetState[theme] !== 'loading') {
+        delete interactionAssets[theme];
+        interactionAssetState[theme] = 'idle';
+    }
+    if (upperRealmArt[theme].state !== 'loading') {
+        upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
+        delete upperFootholdArt[theme];
+    }
+    delete THEME_ART[theme];
+    delete festivalBedArt[theme];
+}
+function setTheme(theme) {
+    if (!festivalUnlocked(theme))
+        return;
+    if (selectedTheme !== theme) {
+        releasePreparedSeason(selectedTheme);
+        releaseFestivalAssets(selectedTheme);
+    }
+    selectedTheme = theme;
+    loadSelectedThemeArt(theme);
+    refreshProgressUi();
+    scarfArtCache.clear();
+    companionTintCache.clear();
+    localStorage.setItem('zima-skybells-theme', theme);
+    rebuildBackdrop();
+    prepareUpperTerrain(theme);
+    resetMusicForTheme();
+}
+function chooseTheme(theme) {
+    if (isUnlockableWorld(theme) && !festivalUnlocked(theme)) {
+        if (!unlockFestival(theme)) {
+            const feedback = document.querySelector('#unlock-feedback');
+            if (feedback)
+                feedback.textContent = `${THEME_META[theme].label} needs ${WORLD_CATALOG[theme].unlockCost} fish. You have ${progress.fish}.`;
+            return;
+        }
+        const feedback = document.querySelector('#unlock-feedback');
+        if (feedback)
+            feedback.textContent = `${THEME_META[theme].label} unlocked!`;
+    }
+    setTheme(theme);
+}
+function setGameMode(mode) {
+    selectedMode = mode;
+    localStorage.setItem('zima-skybells-mode', mode);
+}
+function setCharacter(character, form) {
+    if (form === 'kitten' && !kittenUnlocked(character)) {
+        if (!unlockKitten(character)) {
+            const feedback = document.querySelector('#unlock-feedback');
+            if (feedback)
+                feedback.textContent = `Kitten ${CHARACTER_META[character].name} needs ${KITTEN_COST[character]} fish. You have ${progress.fish}.`;
+            return;
+        }
+        const feedback = document.querySelector('#unlock-feedback');
+        if (feedback)
+            feedback.textContent = `Kitten ${CHARACTER_META[character].name} unlocked!`;
+    }
+    if (selectedCharacter !== character) {
+        scarfArtCache.clear();
+        companionTintCache.clear();
+    }
+    selectedCharacter = character;
+    selectedForm = form;
+    if (form === 'kitten') {
+        for (const loaded of CHARACTER_ORDER)
+            if (loaded !== character)
+                delete kittenMotionArt[loaded];
+        loadKittenMotionArt(character);
+    }
+    localStorage.setItem('zima-skybells-character', character);
+    localStorage.setItem('zima-skybells-form', form);
+}
+function returnToTitle() {
+    if (state === 'playing' || state === 'falling' || state === 'zenGrounded')
+        recordScore();
+    state = 'title';
+    paused = false;
+    syncMasterAudio(paused);
+    scoreboardOpen = false;
+    keys.clear();
+    inputMode = 'none';
+    launchBuffer = 0;
+    bounceHold = 0;
+    pendingBounce = 0;
+    contactAnimHold = 0;
+    cameraY = 0;
+    backdropCameraY = 0;
+    descentBlend = 0;
+    score = 0n;
+    scoreBase = 0n;
+    scoreMultiplierBonus = 0n;
+    bellCount = 0;
+    mothCount = 0;
+    multiplier = 1;
+    expeditionStage = 0;
+    expeditionCheckpointY = 0;
+    expeditionFootholdY = 0;
+    expeditionFootholdX = 0;
+    expeditionRetries = 0;
+    expeditionEndingAt = 0;
+    message = '';
+    messageTimer = 0;
+    cat.x = width / 2;
+    cat.prevX = cat.x;
+    cat.y = GROUND_Y;
+    cat.prevY = GROUND_Y;
+    cat.vx = 0;
+    cat.vy = 0;
+    groundMarks = [];
+    groundTravel = 0;
+    nextGroundStep = 38;
+    setAnimState('idle');
+    if (!festivalUnlocked(selectedTheme))
+        setTheme(baseSeason(selectedTheme));
+}
+function setReadyState() {
+    state = 'ready';
+    score = 0n;
+    scoreBase = 0n;
+    scoreMultiplierBonus = 0n;
+    bellCount = 0;
+    mothCount = 0;
+    multiplier = 1;
+    expeditionStage = 0;
+    expeditionCheckpointY = 0;
+    expeditionFootholdY = 0;
+    expeditionFootholdX = 0;
+    expeditionRetries = 0;
+    expeditionEndingAt = 0;
+    animState = 'idle';
+    animStateTime = 0;
+    contactAnimHold = 0;
+    cameraShake = 0;
+    nextBonusBell = 18;
+    bounceHold = 0;
+    fieldDrop = 0;
+    bounceChain = 0;
+    pendingBounce = 0;
+    paused = false;
+    syncMasterAudio(paused);
+    highestY = 0;
+    descentPeakY = GROUND_Y;
+    descentBlend = 0;
+    cameraY = 0;
+    backdropCameraY = 0;
+    message = '';
+    messageTimer = 0;
+    launchBuffer = 0;
+    cat.x = width / 2;
+    cat.prevX = cat.x;
+    cat.y = GROUND_Y;
+    cat.prevY = cat.y;
+    cat.vx = 0;
+    cat.vy = 0;
+    cat.facing = 1;
+    turnFrom = 1;
+    turnTime = TURN_DURATION;
+    cat.landedFlash = 0;
+    bells = [];
+    moths = [];
+    sparks = [];
+    groundMarks = [];
+    groundTravel = 0;
+    nextGroundStep = 38;
+    groundStepSide = 1;
+    generateInitialPath();
+}
+function resetGame() {
+    gameSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    startProgressRun();
+    setReadyState();
+}
+function launchRun() {
+    if (state !== 'ready' && state !== 'zenGrounded' && state !== 'expeditionCheckpoint')
+        return;
+    incrementAchievement('launches');
+    if (state === 'ready') {
+        incrementAchievement('runs');
+        const worldTrack = {
+            winter: 'winter', spring: 'spring', summer: 'summer', autumn: 'autumn',
+            'great-yarn-tangle': 'yarn', 'turtleback-world': 'turtle',
+            'cat-lockup-expedition': 'lockup', 'moonlit-aquarium': 'aquarium',
+        };
+        if (worldTrack[selectedTheme])
+            incrementAchievement(worldTrack[selectedTheme]);
+        noteAchievementChoice('cats', selectedCharacter);
+        noteAchievementChoice('modes', `${selectedTheme}:${selectedMode}`);
+    }
+    beginLaunchProgress();
+    state = 'playing';
+    const firstBell = bells.find(b => !b.touched && bellTop(b) > cat.y + 70);
+    cat.vy = firstBell ? jumpVelocityFor(cat.y, cat.x, firstBell) : PHYS.firstBounce;
+    if (runCampBoost)
+        cat.vy = Math.min(1600, cat.vy + 80);
+    cat.prevY = cat.y;
+    descentPeakY = cat.y;
+    setAnimState('launch');
+    ensureAudio();
+    resumeAudioContext();
+    ping(523.25, 0.05, 0.10, 'sine');
+}
+function queueLaunch() {
+    if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint') {
+        launchBuffer = 0.12;
+    }
+}
+function activate() {
+    if (state === 'title' || state === 'gameover' || state === 'expeditionComplete') {
+        if (selectedArtLoading())
+            return;
+        resetGame();
+        return;
+    }
+    if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint') {
+        queueLaunch();
+        return;
+    }
+    ensureAudio();
+    resumeAudioContext();
+}
+// Menu, carousel, scoreboard, and their DOM wiring.
+function openScoreboard() {
+    if (document.querySelector('.dialog-overlay:not([hidden])'))
+        return;
+    scoreboardMode = selectedMode;
+    scoreboardPage = 0;
+    scoreboardOpen = true;
+    syncDomUi();
+    document.querySelector('#close-scores')?.focus();
+}
+function closeScoreboard() {
+    scoreboardOpen = false;
+    syncDomUi();
+    if (state === 'title')
+        document.querySelector('#open-scores')?.focus();
+    else
+        canvas.focus();
+}
+let lastMenuUi = '';
+let lastBoardUi = '';
+let lastHotbarContext = '';
+let worldCarouselStart = 0;
+const WORLDS_PER_PAGE = 3;
+function syncWorldCarousel() {
+    const cards = Array.from(document.querySelectorAll('#season-options [data-season]'));
+    cards.forEach((card, index) => { card.hidden = index < worldCarouselStart || index >= worldCarouselStart + WORLDS_PER_PAGE; });
+    const prev = document.querySelector('#world-prev');
+    const next = document.querySelector('#world-next');
+    if (prev)
+        prev.disabled = worldCarouselStart === 0;
+    if (next)
+        next.disabled = worldCarouselStart >= THEME_ORDER.length - WORLDS_PER_PAGE;
+}
+function syncDomUi() {
+    const devControls = document.querySelector('#dev-controls');
+    if (devControls)
+        devControls.hidden = !(LOCAL_TEST_BUILD && devMode);
+    const devStatus = document.querySelector('#dev-status');
+    if (devStatus) {
+        devStatus.hidden = !(LOCAL_TEST_BUILD && devMode);
+        devStatus.textContent = `LOCAL TEST · ${devFlight ? 'FLIGHT ON (W/S)' : 'F: FLIGHT'} · ${devFish} test fish`;
+    }
+    const inventory = document.querySelector('#powerup-bar');
+    if (inventory)
+        inventory.hidden = state === 'title';
+    const inventoryStatus = document.querySelector('#powerup-status');
+    if (inventoryStatus)
+        inventoryStatus.hidden = state === 'title';
+    const hotbarContext = `${state}|${selectedMode}`;
+    if (hotbarContext !== lastHotbarContext) {
+        lastHotbarContext = hotbarContext;
+        refreshProgressUi();
+    }
+    if (menuOverlay) {
+        menuOverlay.hidden = state !== 'title' || scoreboardOpen;
+        const signature = `${selectedTheme}|${selectedMode}|${selectedCharacter}|${selectedForm}|${bestForMode()}|${selectedArtLoading()}|${progress.fish}|${progress.unlockedFestivals.join(',')}|${progress.unlockedKittens.join(',')}|${devMode}`;
+        if (signature !== lastMenuUi) {
+            lastMenuUi = signature;
+            menuOverlay.style.setProperty('--accent', themeMeta().accent);
+            menuOverlay.querySelectorAll('[data-season]').forEach(button => {
+                const theme = button.dataset.season;
+                const locked = !festivalUnlocked(theme);
+                button.setAttribute('aria-pressed', String(theme === selectedTheme));
+                button.classList.toggle('locked', locked);
+                button.setAttribute('aria-label', locked ? `${THEME_META[theme].label}. Unlock for ${WORLD_CATALOG[theme].unlockCost} fish.` : THEME_META[theme].label);
+                const price = button.querySelector('.world-price');
+                if (price)
+                    price.textContent = locked ? `${WORLD_CATALOG[theme].unlockCost} fish` : 'Unlocked';
+            });
+            menuOverlay.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === selectedMode)));
+            menuOverlay.querySelectorAll('[data-character]').forEach(button => {
+                const character = button.dataset.character;
+                const kitten = button.dataset.form === 'kitten';
+                const locked = kitten && !kittenUnlocked(character);
+                button.setAttribute('aria-pressed', String(character === selectedCharacter && (kitten ? 'kitten' : 'adult') === selectedForm));
+                button.classList.toggle('locked', locked);
+                const hint = button.querySelector('small');
+                if (hint && kitten)
+                    hint.textContent = locked ? `${KITTEN_COST[character]} fish` : 'Unlocked';
+            });
+            const desc = menuOverlay.querySelector('#menu-description');
+            if (desc)
+                desc.textContent = `${selectedForm === 'kitten' ? 'Kitten ' : ''}${CHARACTER_META[selectedCharacter].name} explores ${themeMeta().subtitle.toLowerCase()}. ${selectedMode === 'expedition' ? 'Reach the summit through two base camps.' : selectedMode === 'zen' ? 'Land safely and launch again with your score.' : 'Keep the chain alive for your best climb.'}`;
+            const best = menuOverlay.querySelector('#menu-best');
+            if (best)
+                best.textContent = `${selectedMode.toUpperCase()} best: ${formatScore(bestForMode())}`;
+            const start = menuOverlay.querySelector('#start-game');
+            if (start) {
+                const unavailable = selectedForm === 'kitten' ? (kittenArt[selectedCharacter].complete && !kittenArt[selectedCharacter].naturalWidth)
+                    || (kittenPoseArt[selectedCharacter].complete && !kittenPoseArt[selectedCharacter].naturalWidth)
+                    || (kittenAirArt[selectedCharacter].complete && !kittenAirArt[selectedCharacter].naturalWidth)
+                    || (kittenWalkArt[selectedCharacter].complete && !kittenWalkArt[selectedCharacter].naturalWidth)
+                    || KITTEN_AIR_FAMILIES.some(family => {
+                        const image = kittenMotionArt[selectedCharacter]?.[family];
+                        return !!image?.complete && !image.naturalWidth;
+                    })
+                    : selectedCharacter !== 'zima' && companionArtState[selectedCharacter] === 'failed';
+                start.disabled = selectedArtLoading() || unavailable || (selectedForm === 'kitten'
+                    && (!kittenArt[selectedCharacter].naturalWidth || !kittenPoseArt[selectedCharacter].naturalWidth
+                        || !kittenAirArt[selectedCharacter].naturalWidth || !kittenWalkArt[selectedCharacter].naturalWidth
+                        || KITTEN_AIR_FAMILIES.some(family => !kittenMotionArt[selectedCharacter]?.[family].naturalWidth)));
+                start.textContent = unavailable ? 'Cat art unavailable' : selectedArtLoading() ? 'Loading art…' : 'Start climb';
+            }
+        }
+    }
+    if (boardOverlay) {
+        boardOverlay.hidden = !scoreboardOpen;
+        const signature = `${scoreboardOpen}|${scoreboardMode}|${score}|${scoreHistory.length}|${bestForMode(scoreboardMode)}`;
+        if (scoreboardOpen && signature !== lastBoardUi) {
+            lastBoardUi = signature;
+            boardOverlay.style.setProperty('--accent', themeMeta().accent);
+            boardOverlay.querySelectorAll('[data-board-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.boardMode === scoreboardMode)));
+            const summary = boardOverlay.querySelector('#board-summary');
+            if (summary) {
+                summary.replaceChildren();
+                const line = (label, value) => {
+                    const p = document.createElement('p');
+                    const strong = document.createElement('strong');
+                    strong.textContent = `${label}: `;
+                    p.append(strong, document.createTextNode(value));
+                    summary.append(p);
+                };
+                line('Standard best', `${formatScore(bestForMode(scoreboardMode))}${bestIsApproximate(scoreboardMode) ? ' (approximate legacy value)' : ''}`);
+                line('Equipped best', formatScore(bestEquippedForMode(scoreboardMode)));
+                if (scoreboardMode === selectedMode)
+                    line('Current', formatScore(score));
+                if (legacyBest?.score)
+                    line('Legacy best, mode unknown', `${formatScore(legacyBest.score)}${legacyBest.approximate ? ' (approximate)' : ''}`);
+            }
+            const list = boardOverlay.querySelector('#board-records');
+            if (list) {
+                list.replaceChildren();
+                const rows = scoreHistory.filter(run => run.mode === scoreboardMode);
+                if (!rows.length) {
+                    const empty = document.createElement('li');
+                    empty.textContent = 'Finish a run to add a score for this mode.';
+                    list.append(empty);
+                }
+                rows.forEach((run, index) => {
+                    const item = document.createElement('li');
+                    const meta = document.createElement('span');
+                    meta.className = 'record-meta';
+                    meta.textContent = `#${index + 1} · ${run.equipped ? 'EQUIPPED' : 'STANDARD'} · ${run.kitten ? 'Kitten ' : ''}${CHARACTER_META[run.cat].name} · ${run.theme.toUpperCase()} · ${run.bounces} bounces · x${run.multiplier}${run.retries !== undefined ? ` · ${run.retries} retries` : ''}${run.approximate ? ' · approximate' : ''}`;
+                    const value = document.createElement('span');
+                    value.className = 'record-score';
+                    value.textContent = formatScore(run.score);
+                    item.append(meta, value);
+                    list.append(item);
+                });
+            }
+        }
+    }
+}
+function initializeMenuUi() {
+    if (menuOverlay) {
+        const musicSlider = menuOverlay.querySelector('#music-level');
+        const effectsSlider = menuOverlay.querySelector('#effects-level');
+        if (musicSlider) {
+            musicSlider.value = String(Math.round(musicLevel * 100));
+            musicSlider.addEventListener('input', () => {
+                setMusicLevel(Number(musicSlider.value) / 100);
+            });
+        }
+        if (effectsSlider) {
+            effectsSlider.value = String(Math.round(effectsLevel * 100));
+            effectsSlider.addEventListener('input', () => {
+                setEffectsLevel(Number(effectsSlider.value) / 100);
+            });
+        }
+        const characterOptions = menuOverlay.querySelector('#character-options');
+        for (const character of CHARACTER_ORDER) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.character = character;
+            button.dataset.form = 'adult';
+            button.setAttribute('aria-pressed', String(character === selectedCharacter && selectedForm === 'adult'));
+            button.setAttribute('aria-label', `Play as ${CHARACTER_META[character].name}`);
+            const portrait = document.createElement('img');
+            portrait.src = CHARACTER_META[character].portrait;
+            portrait.alt = '';
+            const name = document.createElement('span');
+            name.textContent = CHARACTER_META[character].name;
+            const hint = document.createElement('small');
+            hint.textContent = CHARACTER_META[character].hint;
+            button.append(portrait, name, hint);
+            button.addEventListener('click', () => setCharacter(character, 'adult'));
+            characterOptions?.append(button);
+        }
+        for (const character of CHARACTER_ORDER) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.character = character;
+            button.dataset.form = 'kitten';
+            button.setAttribute('aria-pressed', String(character === selectedCharacter && selectedForm === 'kitten'));
+            button.setAttribute('aria-label', `Play as kitten ${CHARACTER_META[character].name}. ${KITTEN_COST[character]} fish to unlock.`);
+            const portrait = document.createElement('img');
+            portrait.src = `assets/characters/${character}/kitten.webp`;
+            portrait.alt = '';
+            const name = document.createElement('span');
+            name.textContent = `Kitten ${CHARACTER_META[character].name}`;
+            const hint = document.createElement('small');
+            hint.textContent = `${KITTEN_COST[character]} fish`;
+            button.append(portrait, name, hint);
+            button.addEventListener('click', () => setCharacter(character, 'kitten'));
+            characterOptions?.append(button);
+        }
+        const seasonOptions = menuOverlay.querySelector('#season-options');
+        for (const theme of THEME_ORDER) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.season = theme;
+            button.setAttribute('aria-pressed', String(theme === selectedTheme));
+            const thumb = document.createElement('span');
+            thumb.className = 'world-thumb';
+            const image = document.createElement('img');
+            image.src = theme === 'great-yarn-tangle' || theme === 'turtleback-world'
+                ? `assets/themes/${theme}/world-v2.webp`
+                : theme === 'winter' ? 'assets/themes/winter/winter-continuous-world-v1.webp' : isUnlockableWorld(theme)
+                    ? `assets/themes/${theme}/world.webp` : `assets/themes/${theme}/${theme}-continuous-world-v1.webp`;
+            image.alt = '';
+            image.loading = 'lazy';
+            const price = document.createElement('span');
+            price.className = 'world-price';
+            thumb.append(image, price);
+            const name = document.createElement('span');
+            name.className = 'world-name';
+            name.textContent = THEME_META[theme].label;
+            button.append(thumb, name);
+            button.addEventListener('click', () => chooseTheme(theme));
+            seasonOptions?.append(button);
+        }
+        worldCarouselStart = Math.min(Math.max(0, THEME_ORDER.indexOf(selectedTheme) - 1), Math.max(0, THEME_ORDER.length - WORLDS_PER_PAGE));
+        syncWorldCarousel();
+        menuOverlay.querySelector('#world-prev')?.addEventListener('click', () => {
+            worldCarouselStart = Math.max(0, worldCarouselStart - 1);
+            syncWorldCarousel();
+        });
+        menuOverlay.querySelector('#world-next')?.addEventListener('click', () => {
+            worldCarouselStart = Math.min(THEME_ORDER.length - WORLDS_PER_PAGE, worldCarouselStart + 1);
+            syncWorldCarousel();
+        });
+        const modeOptions = menuOverlay.querySelector('#mode-options');
+        const modeHints = { classic: 'Endless climb', zen: 'Safe landings', expedition: 'Summit quest' };
+        for (const mode of GAME_MODES) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.mode = mode;
+            button.setAttribute('aria-pressed', String(mode === selectedMode));
+            const name = document.createElement('span');
+            name.textContent = mode.toUpperCase();
+            const hint = document.createElement('small');
+            hint.textContent = modeHints[mode];
+            button.append(name, hint);
+            button.addEventListener('click', () => setGameMode(mode));
+            modeOptions?.append(button);
+        }
+        menuOverlay.querySelector('#start-game')?.addEventListener('click', activate);
+        menuOverlay.querySelector('#open-scores')?.addEventListener('click', openScoreboard);
+    }
+    if (boardOverlay) {
+        const tabs = boardOverlay.querySelector('#board-modes');
+        for (const mode of GAME_MODES) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.boardMode = mode;
+            button.textContent = mode.toUpperCase();
+            button.addEventListener('click', () => { scoreboardMode = mode; scoreboardPage = 0; });
+            tabs?.append(button);
+        }
+        boardOverlay.querySelector('#close-scores')?.addEventListener('click', closeScoreboard);
+    }
+}
+// Theme effects, footsteps, and particles.
+function addSparkBurst(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+        const ang = rand(0, TAU);
+        const speed = rand(40, 150);
+        sparks.push({
+            x, y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed + rand(10, 40),
+            ttl: rand(0.35, 0.6),
+            life: 0,
+            size: rand(2, 5),
+            color,
+            kind: 'spark',
+            spin: rand(-4, 4),
+        });
+    }
+}
+function addSeasonBurst(x, y, intensity = 1) {
+    const count = Math.round(8 * intensity);
+    for (let i = 0; i < count; i++) {
+        const ang = rand(-0.15 * Math.PI, 1.15 * Math.PI);
+        const speed = rand(55, 170) * intensity;
+        let kind = 'spark';
+        let color = '#ffffff';
+        if (isUnlockableWorld(selectedTheme)) {
+            kind = selectedTheme;
+            color = themeMeta().accent;
+        }
+        else if (baseSeason(selectedTheme) === 'winter') {
+            kind = 'snow';
+            color = i % 3 === 0 ? '#d8f5ff' : '#ffffff';
+        }
+        else if (baseSeason(selectedTheme) === 'spring') {
+            kind = i % 3 === 0 ? 'droplet' : 'petal';
+            color = kind === 'droplet' ? '#8ddcff' : (i % 2 ? '#ffd0e8' : '#ffffff');
+        }
+        else if (baseSeason(selectedTheme) === 'summer') {
+            kind = 'pollen';
+            color = i % 3 === 0 ? '#fff7b8' : '#ffd75c';
+        }
+        else {
+            kind = 'leaf';
+            color = ['#d94f2e', '#ef8b35', '#f1b548', '#9d5b2b'][i % 4];
+        }
+        sparks.push({
+            x, y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed + rand(25, 75),
+            ttl: rand(0.45, 0.95),
+            life: 0,
+            size: rand(2.5, 6.5),
+            color,
+            kind,
+            spin: rand(-6, 6),
+        });
+    }
+}
+function emitGroundStep() {
+    const side = groundStepSide;
+    groundStepSide *= -1;
+    const x = cat.x + side * 17;
+    groundMarks.push({ x, age: 0, life: baseSeason(selectedTheme) === 'winter' ? 4 : 2.6, side, theme: selectedTheme });
+    if (groundMarks.length > 40)
+        groundMarks.shift();
+    const kind = isUnlockableWorld(selectedTheme) ? selectedTheme : baseSeason(selectedTheme) === 'winter' ? 'snow' : baseSeason(selectedTheme) === 'spring' ? 'droplet' : baseSeason(selectedTheme) === 'summer' ? 'pollen' : 'leaf';
+    const color = baseSeason(selectedTheme) === 'winter' ? '#eaf7ff' : baseSeason(selectedTheme) === 'spring' ? '#a9e6bb' : baseSeason(selectedTheme) === 'summer' ? '#ffe39a' : '#eaa151';
+    for (let i = 0; i < 3; i++)
+        sparks.push({
+            x, y: GROUND_Y + 3, vx: rand(-36, 36), vy: rand(15, 58),
+            ttl: rand(0.35, 0.7), life: 0, size: rand(1.3, 3), color, kind, spin: rand(-3, 3),
+        });
+}
+function updateGroundTravel(distance) {
+    if (distance < 0.25)
+        return;
+    groundTravel += distance;
+    while (groundTravel >= nextGroundStep) {
+        emitGroundStep();
+        nextGroundStep += 38;
+    }
+}
+function updateEffects(dt) {
+    for (const mark of groundMarks)
+        mark.age += dt;
+    groundMarks = groundMarks.filter(mark => mark.age < mark.life);
+    for (const s of sparks) {
+        s.ttl -= dt;
+        s.life += dt;
+        s.x += s.vx * dt;
+        s.y -= s.vy * dt;
+        const gravity = s.kind === 'snow' || s.kind === 'pollen' ? 70 : s.kind === 'leaf' || s.kind === 'petal' ? 120 : 200;
+        s.vy -= gravity * dt;
+        if (s.kind === 'leaf' || s.kind === 'petal' || s.kind === 'snow')
+            s.vx += Math.sin((s.life * 8) + s.spin) * 14 * dt;
+    }
+    sparks = sparks.filter(s => s.ttl > 0);
+}
+function drawFestivalParticle(theme, radius, phase) {
+    const r = Math.max(2, radius);
+    ctx.lineWidth = Math.max(0.9, r * 0.22);
+    if (theme === 'starlight-eve') {
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.8);
+        ctx.lineTo(r * 0.28, -r * 0.25);
+        ctx.lineTo(r * 1.5, 0);
+        ctx.lineTo(r * 0.28, r * 0.25);
+        ctx.lineTo(0, r * 1.8);
+        ctx.lineTo(-r * 0.28, r * 0.25);
+        ctx.lineTo(-r * 1.5, 0);
+        ctx.lineTo(-r * 0.28, -r * 0.25);
+        ctx.closePath();
+        ctx.fill();
+    }
+    else if (theme === 'great-egg-hunt') {
+        ctx.rotate(Math.sin(phase) * 0.4);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.35);
+        ctx.bezierCurveTo(r * 1.4, -r, r * 1.2, r * 1.2, 0, r * 1.3);
+        ctx.bezierCurveTo(-r * 1.2, r * 1.2, -r * 1.4, -r, 0, -r * 1.35);
+        ctx.fill();
+        ctx.fillStyle = '#f8b6c9';
+        ctx.beginPath();
+        ctx.arc(-r * 0.3, r * 0.1, r * 0.2, 0, TAU);
+        ctx.fill();
+    }
+    else if (theme === 'fireworks-fair') {
+        for (let ray = 0; ray < 7; ray++) {
+            const angle = ray * TAU / 7 + phase * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(angle) * r * 0.55, Math.sin(angle) * r * 0.55);
+            ctx.lineTo(Math.cos(angle) * r * 1.8, Math.sin(angle) * r * 1.8);
+            ctx.stroke();
+        }
+    }
+    else if (theme === 'moonlit-masquerade') {
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.6, -r * 0.45);
+        ctx.quadraticCurveTo(0, -r * 1.2, r * 1.6, -r * 0.45);
+        ctx.quadraticCurveTo(r * 0.8, r * 1.1, 0, r * 0.55);
+        ctx.quadraticCurveTo(-r * 0.8, r * 1.1, -r * 1.6, -r * 0.45);
+        ctx.fill();
+        ctx.fillStyle = '#4c3a66';
+        for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.ellipse(side * r * 0.65, 0, r * 0.26, r * 0.16, 0, 0, TAU);
+            ctx.fill();
+        }
+    }
+    else if (theme === 'great-yarn-tangle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.3, -r * 0.35);
+        ctx.quadraticCurveTo(0, -r * 1.2, r * 1.2, r * 0.3);
+        ctx.moveTo(-r, r * 0.45);
+        ctx.quadraticCurveTo(0, -r * 0.1, r * 1.4, r * 0.7);
+        ctx.stroke();
+    }
+    else if (theme === 'turtleback-world') {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.moveTo(0, -r);
+        ctx.lineTo(0, r);
+        ctx.stroke();
+    }
+    else if (theme === 'cat-lockup-expedition') {
+        ctx.beginPath();
+        ctx.arc(-r * 0.55, -r * 0.7, r * 0.55, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.2, -r * 0.3);
+        ctx.lineTo(r * 0.9, r * 0.95);
+        ctx.lineTo(r * 1.3, r * 0.55);
+        ctx.moveTo(r * 0.9, r * 0.95);
+        ctx.lineTo(r * 0.55, r * 1.35);
+        ctx.stroke();
+    }
+    else {
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.25, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-r * 0.4, -r * 0.4, r * 0.24, 0, TAU);
+        ctx.fill();
+    }
+}
+function drawEffects() {
+    ctx.save();
+    for (const s of sparks) {
+        const alpha = Math.max(0, Math.min(1, s.ttl / 0.35));
+        const sy = worldToScreenY(s.y);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.strokeStyle = s.color;
+        ctx.translate(s.x, sy);
+        ctx.rotate(s.life * s.spin);
+        if (isUnlockableWorld(s.kind)) {
+            drawFestivalParticle(s.kind, s.size, s.life);
+        }
+        else if (s.kind === 'snow') {
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < 3; i++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.beginPath();
+                ctx.moveTo(-s.size, 0);
+                ctx.lineTo(s.size, 0);
+                ctx.stroke();
+            }
+        }
+        else if (s.kind === 'petal') {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, s.size * 1.25, s.size * 0.62, 0.25, 0, TAU);
+            ctx.fill();
+        }
+        else if (s.kind === 'droplet') {
+            ctx.beginPath();
+            ctx.moveTo(0, -s.size * 1.4);
+            ctx.bezierCurveTo(s.size, -s.size * 0.3, s.size, s.size, 0, s.size * 1.25);
+            ctx.bezierCurveTo(-s.size, s.size, -s.size, -s.size * 0.3, 0, -s.size * 1.4);
+            ctx.fill();
+        }
+        else if (s.kind === 'pollen') {
+            ctx.beginPath();
+            ctx.arc(0, 0, s.size * 0.72, 0, TAU);
+            ctx.fill();
+            ctx.globalAlpha *= 0.35;
+            ctx.beginPath();
+            ctx.arc(0, 0, s.size * 1.8, 0, TAU);
+            ctx.fill();
+        }
+        else if (s.kind === 'leaf') {
+            ctx.beginPath();
+            ctx.moveTo(0, -s.size * 1.4);
+            ctx.quadraticCurveTo(s.size * 1.1, -s.size * 0.2, 0, s.size * 1.4);
+            ctx.quadraticCurveTo(-s.size * 1.1, -s.size * 0.2, 0, -s.size * 1.4);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(100,55,22,.45)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(0, -s.size);
+            ctx.lineTo(0, s.size);
+            ctx.stroke();
+        }
+        else {
+            ctx.beginPath();
+            ctx.arc(0, 0, s.size, 0, TAU);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+    ctx.restore();
+}
+function drawSnow() {
+    ctx.save();
+    for (const s of snow) {
+        ctx.globalAlpha = s.alpha;
+        if (isUnlockableWorld(selectedTheme)) {
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(selectedTheme === 'fireworks-fair' ? 0 : Math.sin(s.phase) * 0.22);
+            ctx.fillStyle = selectedTheme === 'great-egg-hunt' ? '#fff0bd'
+                : selectedTheme === 'moonlit-masquerade' ? '#efc79a'
+                    : selectedTheme === 'great-yarn-tangle' ? '#e7a49e'
+                        : selectedTheme === 'turtleback-world' ? '#e0e99c'
+                            : selectedTheme === 'cat-lockup-expedition' ? '#ffdc8d'
+                                : selectedTheme === 'moonlit-aquarium' ? '#c2edff' : themeMeta().accent;
+            ctx.strokeStyle = selectedTheme === 'moonlit-aquarium' ? '#c2edff' : ctx.fillStyle;
+            drawFestivalParticle(selectedTheme, s.r * (selectedTheme === 'cat-lockup-expedition' ? 2 : 1.4), s.phase);
+            ctx.restore();
+        }
+        else if (baseSeason(selectedTheme) === 'winter') {
+            ctx.fillStyle = '#effbff';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, TAU);
+            ctx.fill();
+        }
+        else if (baseSeason(selectedTheme) === 'spring') {
+            ctx.strokeStyle = 'rgba(205,232,255,.70)';
+            ctx.lineWidth = Math.max(1, s.r * 0.8);
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x - s.drift * 0.16, s.y + s.speed * 0.12);
+            ctx.stroke();
+            if ((s.phase * 10) % 9 < 1.8) {
+                ctx.fillStyle = 'rgba(255,221,238,.55)';
+                ctx.beginPath();
+                ctx.arc(s.x + 2, s.y + 1, Math.max(1.5, s.r * 0.7), 0, TAU);
+                ctx.fill();
+            }
+        }
+        else if (baseSeason(selectedTheme) === 'summer') {
+            ctx.fillStyle = 'rgba(255,245,165,.72)';
+            ctx.beginPath();
+            ctx.ellipse(s.x, s.y, s.r * 1.3, s.r * 0.7, s.phase, 0, TAU);
+            ctx.fill();
+        }
+        else {
+            ctx.fillStyle = ['#f5b14c', '#c84d2d', '#d8a53e', '#9f6b2e'][Math.floor((s.phase / TAU) * 4) % 4];
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y - s.r * 1.6);
+            ctx.quadraticCurveTo(s.x + s.r * 1.6, s.y - s.r * 0.4, s.x + s.r, s.y + s.r * 1.5);
+            ctx.quadraticCurveTo(s.x, s.y + s.r * 0.9, s.x - s.r, s.y + s.r * 1.5);
+            ctx.quadraticCurveTo(s.x - s.r * 1.6, s.y - s.r * 0.4, s.x, s.y - s.r * 1.6);
+            ctx.fill();
+        }
+    }
+    ctx.restore();
+    if (selectedTheme === 'fireworks-fair' && cameraY > 7000) {
+        const age = elapsed % 5.7;
+        if (age < 1.2) {
+            const burst = Math.floor(elapsed / 5.7);
+            const x = width * (0.28 + winterSkyHash(burst * 29) * 0.44);
+            const y = height * (0.24 + winterSkyHash(burst * 47) * 0.22);
+            const radius = 18 + age * 31;
+            ctx.save();
+            ctx.globalAlpha = Math.min(0.50, age * 1.4) * (1 - age / 1.2);
+            ctx.strokeStyle = burst % 2 ? '#ffcf87' : '#c8deff';
+            ctx.lineWidth = 2;
+            for (let ray = 0; ray < 10; ray++) {
+                const angle = ray * TAU / 10;
+                ctx.beginPath();
+                ctx.moveTo(x + Math.cos(angle) * radius * 0.5, y + Math.sin(angle) * radius * 0.5);
+                ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+    }
+}
+// Ambient weather and airborne visitor motion.
+function updateSnow(dt) {
+    for (const s of snow) {
+        s.phase += dt * (baseSeason(selectedTheme) === 'summer' ? 1.3 : 0.6);
+        s.y += s.speed * dt;
+        s.x += Math.sin(s.phase) * s.drift * dt;
+        if (baseSeason(selectedTheme) === 'spring')
+            s.x -= 20 * dt;
+        if (baseSeason(selectedTheme) === 'autumn')
+            s.x += Math.sin(s.phase * 1.6) * 18 * dt;
+        if ((s.speed < 0 ? s.y < -12 : s.y > height + 12) || s.x < -20 || s.x > width + 20) {
+            s.y = s.speed < 0 ? height + 12 : -12;
+            s.x = Math.random() * width;
+        }
+    }
+    if (state === 'playing' || state === 'falling') {
+        for (const m of moths) {
+            if (!m.alive)
+                continue;
+            const sy = worldToScreenY(mothWorldY(m));
+            // Choose an intercept altitude once, before the bird enters. Keeping it
+            // fixed in world space lets a falling cat meet it by steering; a lane
+            // tied to cameraY follows the cat and appears to dodge contact.
+            if (m.flightWorldY === undefined) {
+                if (sy < height * 0.10 || sy > height * 0.90)
+                    continue;
+                // Enter from the closer edge, giving the player time to steer toward
+                // a visible crossing instead of watching the target pass far away.
+                const direction = cat.x <= width * 0.5 ? 1 : -1;
+                const speed = Math.abs(m.vx);
+                m.vx = speed * direction;
+                m.x = direction > 0 ? -speed * 0.25 - 70 : width + speed * 0.25 + 70;
+                m.prevX = m.x;
+                const timeToCatX = Math.min(1.1, Math.abs(cat.x - m.x) / speed);
+                const fallEndVelocity = Math.max(-descentSpeedLimit(cat.y), cat.vy + PHYS.gravity * timeToCatX);
+                const projectedTravel = cat.vy >= 0
+                    ? Math.min(900, cat.vy) * timeToCatX * 0.7
+                    : (cat.vy + fallEndVelocity) * 0.5 * timeToCatX;
+                m.flightWorldY = Math.max(GROUND_Y + 80, cat.y + cat.h * 0.48 + projectedTravel);
+            }
+            m.y = m.flightWorldY + fieldDrop;
+            m.prevX = m.x;
+            m.phase += dt * 7;
+            m.x += m.vx * dt;
+            const warningDistance = Math.abs(m.vx) * 0.45;
+            const entering = m.vx > 0 ? m.x >= -warningDistance : m.x <= width + warningDistance;
+            if (!m.warned && entering) {
+                m.warned = true;
+                const cueScreenY = Math.max(148, Math.min(height - 80, worldToScreenY(mothWorldY(m))));
+                const cueWorldY = cameraY + height - 84 - cueScreenY;
+                addSparkBurst(m.vx > 0 ? 85 : width - 85, cueWorldY, 10, themeMeta().accent);
+                ping(620, 0.014, 0.11, 'sine');
+            }
+            if ((m.vx > 0 && m.x > width + 110) || (m.vx < 0 && m.x < -110))
+                m.alive = false;
+        }
+    }
+}
+// Scene composition and the world drawing order.
+function draw() {
+    // Ascending scenery advances with the camera. On a reversal it holds until
+    // the camera has moved far enough to represent a real descent, then follows
+    // continuously. The allowed gap tapers to zero at ground level.
+    // Bell arcs can retreat by more than one screen before the next contact.
+    // Keep the landscape steady through those arcs; a real downward traversal
+    // eventually exceeds this gap and then moves the whole backdrop together.
+    const descentGap = Math.min(height * 2.0, cameraY * 0.50);
+    backdropCameraY = Math.max(cameraY, Math.min(backdropCameraY, cameraY + descentGap));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (cameraShake > 0) {
+        const mag = cameraShake * 22;
+        ctx.translate(Math.sin(elapsed * 73) * mag, Math.cos(elapsed * 91) * mag * 0.55);
+    }
+    const scene = sceneAssets[selectedTheme];
+    if (scene) {
+        if (continuousSeasonReady(selectedTheme)) {
+            ctx.fillStyle = WORLD_SKY_COLOR[selectedTheme];
+            ctx.fillRect(0, 0, width, height);
+            if (selectedTheme === 'winter')
+                drawWinterContinuousWorld();
+            else
+                drawSeasonContinuousWorld(selectedTheme);
+            drawSceneGround(scene);
+            drawSceneProp(scene);
+        }
+        else {
+            drawSceneBackdrop(scene);
+            drawClimbChapters();
+            // Keep the previous painted planes available if an extended asset fails.
+            drawSceneLayer(scene.far, 1 - chapterEase((backdropCameraY - 2450) / 1200));
+            drawSceneLayer(scene.mid);
+            drawNearSceneLayer(scene.near);
+            drawSceneGround(scene);
+            drawSceneProp(scene);
+        }
+    }
+    else {
+        // Failed scenery loads keep a painted local fallback, not a different
+        // geometric landscape that breaks the game's visual language.
+        ctx.fillStyle = baseSeason(selectedTheme) === 'winter' ? '#071b35' : baseSeason(selectedTheme) === 'spring' ? '#a6c9e4' : baseSeason(selectedTheme) === 'summer' ? '#75bce8' : '#5c3043';
+        ctx.fillRect(0, 0, width, height);
+        drawPaintedBackdrop();
+        drawPaintedGround(worldToScreenY(GROUND_Y));
+        drawClimbChapters();
+    }
+    if (state === 'title') {
+        drawGroundCatScene();
+        if (scene)
+            drawSceneFront(scene);
+        if (!menuOverlay)
+            drawTitle();
+    }
+    else {
+        drawGroundMarks();
+        if (selectedMode === 'expedition') {
+            if (expeditionFootholdY > GROUND_Y)
+                drawUpperFoothold(expeditionFootholdX, worldToScreenY(expeditionFootholdY));
+            if (state === 'expeditionComplete')
+                drawUpperFoothold(cat.x, worldToScreenY(cat.y));
+        }
+        drawWorld();
+        if (scene)
+            drawSceneFront(scene);
+        if (state !== 'gameover' && state !== 'expeditionComplete')
+            drawHUD();
+        if (state === 'ready')
+            drawReady();
+        if (state === 'zenGrounded')
+            drawZenGrounded();
+        if (state === 'expeditionCheckpoint')
+            drawExpeditionCheckpoint();
+        if (paused)
+            drawPaused();
+        if (state === 'gameover')
+            drawGameOver();
+        if (state === 'expeditionComplete')
+            drawExpeditionComplete();
+    }
+    drawSnow();
+    if (scoreboardOpen && !boardOverlay)
+        drawScoreboard();
+}
+function drawWorld() {
+    for (let index = firstBellAtOrAbove(cameraY - 200); index < bells.length; index++) {
+        const bell = bells[index];
+        if (bellWorldY(bell) > cameraY + height + 100)
+            break;
+        const y = worldToScreenY(bellWorldY(bell));
+        if (y < -80 || y > height + 100)
+            continue;
+        drawBell(bell.x, y, bell, elapsed);
+    }
+    for (const moth of moths) {
+        if (!moth.alive)
+            continue;
+        const y = worldToScreenY(mothWorldY(moth));
+        const outside = moth.vx > 0 ? -moth.x : moth.x - width;
+        const warningDistance = Math.abs(moth.vx) * 0.45;
+        const art = interactionAssets[selectedTheme];
+        if (art && moth.warned && outside > 0 && outside < warningDistance && y < height + 80) {
+            ctx.save();
+            ctx.globalAlpha = 0.42 * outside / warningDistance;
+            drawAirborneSprite(moth.vx > 0 ? 85 : width - 85, Math.max(148, y), moth.phase, moth.vx, moth.kind, art.airborne, 66);
+            ctx.restore();
+        }
+        if (y < -80 || y > height + 80)
+            continue;
+        drawMoth(moth.x, y + Math.sin(moth.phase) * 6, moth.phase, moth.vx, moth.kind);
+    }
+    drawCrates();
+    drawEffects();
+    if (cameraY < 90 && !sceneAssets[selectedTheme])
+        drawLaunchPad(cat.x, worldToScreenY(GROUND_Y) + 2);
+    drawProgressEffects();
+    drawCat(cat.x, worldToScreenY(cat.y), cat.vx, cat.vy);
+}
+function drawGroundCatScene() {
+    if (!sceneAssets[selectedTheme])
+        drawLaunchPad(width / 2, worldToScreenY(GROUND_Y) + 2);
+    drawCat(width / 2, worldToScreenY(GROUND_Y), 0, 0);
+}
+function drawLaunchPad(x, y) {
+    ctx.save();
+    const gx = x;
+    const gy = y + 2;
+    if (baseSeason(selectedTheme) === 'winter') {
+        const g = ctx.createRadialGradient(gx, gy + 2, 10, gx, gy + 2, 90);
+        g.addColorStop(0, 'rgba(252,254,255,.98)');
+        g.addColorStop(0.62, 'rgba(215,233,244,.92)');
+        g.addColorStop(1, 'rgba(150,188,208,.68)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 12, 94, 22, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        ctx.beginPath();
+        ctx.ellipse(gx - 24, gy + 9, 24, 6, -0.18, 0, TAU);
+        ctx.ellipse(gx + 24, gy + 13, 22, 5, 0.14, 0, TAU);
+        ctx.fill();
+    }
+    else if (baseSeason(selectedTheme) === 'spring') {
+        ctx.fillStyle = 'rgba(139,207,119,.95)';
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 12, 94, 23, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(171,225,246,.52)';
+        ctx.beginPath();
+        ctx.ellipse(gx - 18, gy + 12, 32, 8, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#ffd1ea';
+        for (let i = 0; i < 8; i++) {
+            const px = gx - 48 + i * 13;
+            const py = gy + 2 + (i % 3) * 3;
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, TAU);
+            ctx.fill();
+        }
+    }
+    else if (baseSeason(selectedTheme) === 'summer') {
+        ctx.fillStyle = 'rgba(145,200,86,.96)';
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 14, 96, 22, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#f4d56d';
+        for (let i = 0; i < 6; i++) {
+            const px = gx - 42 + i * 17;
+            const py = gy + 5 + Math.sin(i) * 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, TAU);
+            ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(245,239,192,.30)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(gx, gy + 11, 72, Math.PI * 0.15, Math.PI * 0.9);
+        ctx.stroke();
+    }
+    else {
+        ctx.fillStyle = 'rgba(207,127,55,.94)';
+        ctx.beginPath();
+        ctx.ellipse(gx, gy + 14, 96, 22, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#d58b41';
+        for (let i = 0; i < 8; i++) {
+            const px = gx - 44 + i * 13;
+            const py = gy + 7 + (i % 2) * 2;
+            ctx.beginPath();
+            ctx.ellipse(px, py, 8, 3, Math.sin(i), 0, TAU);
+            ctx.fill();
+        }
+        ctx.fillStyle = '#7b5624';
+        ctx.beginPath();
+        ctx.arc(gx + 24, gy + 2, 7, 0, TAU);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+// Simulation tick, animation-state transitions, and pause/audio coordination.
+function setAnimState(next) {
+    if (animState === next)
+        return;
+    animState = next;
+    animStateTime = 0;
+}
+function updateAnimState(dt) {
+    animStateTime += dt;
+    if (state === 'title') {
+        setAnimState('idle');
+        return;
+    }
+    if (state === 'gameover' || state === 'zenGrounded' || state === 'expeditionCheckpoint' || state === 'expeditionComplete') {
+        if ((state === 'zenGrounded' || state === 'expeditionCheckpoint') && launchBuffer > 0) {
+            setAnimState('crouch');
+            return;
+        }
+        if (animState === 'groundLand' && animStateTime < 0.25)
+            return;
+        if ((state === 'zenGrounded' || state === 'expeditionCheckpoint') && Math.abs(cat.vx) > 38)
+            setAnimState('walk');
+        else
+            setAnimState('idle');
+        return;
+    }
+    if (contactAnimHold > 0) {
+        contactAnimHold = Math.max(0, contactAnimHold - dt);
+        return;
+    }
+    if (state === 'ready') {
+        if (launchBuffer > 0)
+            setAnimState('crouch');
+        else if (animState === 'walk' ? Math.abs(cat.vx) > 14 : Math.abs(cat.vx) > 38)
+            setAnimState('walk');
+        else
+            setAnimState('idle');
+        return;
+    }
+    if (cat.landedFlash > 0.01) {
+        setAnimState('land');
+        return;
+    }
+    if (cat.vy > 620)
+        setAnimState('launch');
+    else if (cat.vy > 170)
+        setAnimState('rise');
+    else if (cat.vy > -120)
+        setAnimState('apex');
+    else
+        setAnimState('fall');
+}
+function togglePause() {
+    if (state !== 'playing' && state !== 'ready')
+        return;
+    paused = !paused;
+    syncMasterAudio(paused);
+    if (!paused)
+        resumeMusicClock();
+}
+function currentMusicContext() {
+    return {
+        theme: selectedTheme,
+        altitude: cameraY,
+        verticalVelocity: cat.vy,
+        state,
+        descentDistance: descentPeakY - cat.y,
+        viewportHeight: height,
+        chapter: chapterBandAt(cameraY),
+    };
+}
+function update(dt) {
+    if (scoreboardOpen) {
+        if (!paused)
+            updateMusic(currentMusicContext());
+        return;
+    }
+    if (paused)
+        return;
+    updateProgressEffects(dt);
+    elapsed += dt;
+    updateSnow(dt);
+    updateMusic(currentMusicContext());
+    if (messageTimer > 0)
+        messageTimer -= dt;
+    if (cat.landedFlash > 0)
+        cat.landedFlash -= dt;
+    updateEffects(dt);
+    if (cameraShake > 0)
+        cameraShake = Math.max(0, cameraShake - dt);
+    if (state === 'playing') {
+        const fallSpeed = 86 + Math.min(110, bellCount * 0.65);
+        fieldDrop += fallSpeed * dt;
+    }
+    if (launchBuffer > 0) {
+        launchBuffer = Math.max(0, launchBuffer - dt);
+        if (launchBuffer === 0)
+            launchRun();
+    }
+    updateAnimState(dt);
+    if (state === 'title' || state === 'gameover' || state === 'expeditionComplete')
+        return;
+    cat.prevX = cat.x;
+    cat.prevY = cat.y;
+    let desired = 0;
+    const left = keys.has('ArrowLeft') || keys.has('KeyA');
+    const right = keys.has('ArrowRight') || keys.has('KeyD');
+    if (left || right)
+        inputMode = 'keyboard';
+    if (left !== right) {
+        desired = left ? -PHYS.maxSpeed : PHYS.maxSpeed;
+    }
+    else if (inputMode === 'mouse' && pointerActive) {
+        const dx = mouseX - cat.x;
+        desired = Math.max(-PHYS.maxSpeed, Math.min(PHYS.maxSpeed, dx * 6.5));
+        if (Math.abs(dx) < 18)
+            desired = 0;
+    }
+    if (progress.movement === 'windstep')
+        desired *= 1.08;
+    if (progress.movement === 'softstep' && (keys.has('ShiftLeft') || keys.has('ShiftRight')))
+        desired *= 0.45;
+    if (runEchoTime > 0)
+        desired *= 1.14;
+    cat.vx = desired;
+    if (Math.abs(cat.vx) > 42) {
+        const nextFacing = cat.vx >= 0 ? 1 : -1;
+        if (nextFacing !== cat.facing) {
+            turnFrom = turnTime < TURN_DURATION / 2 ? turnFrom : cat.facing;
+            cat.facing = nextFacing;
+            turnTime = turnFrom === nextFacing ? TURN_DURATION : 0;
+        }
+    }
+    turnTime = Math.min(TURN_DURATION, turnTime + dt);
+    if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint') {
+        cat.y = state === 'expeditionCheckpoint' ? expeditionCheckpointY : GROUND_Y;
+        cat.x += cat.vx * dt;
+        const halfW = CAT_EDGE_MARGIN;
+        if (cat.x < halfW)
+            cat.x = halfW;
+        if (cat.x > width - halfW)
+            cat.x = width - halfW;
+        if (cat.y === GROUND_Y)
+            updateGroundTravel(Math.abs(cat.x - cat.prevX));
+        return;
+    }
+    if (LOCAL_TEST_BUILD && devMode && devFlight) {
+        runDebugged = true;
+        state = 'playing';
+        const up = keys.has('KeyW') || keys.has('ArrowUp');
+        const down = keys.has('KeyS') || keys.has('ArrowDown');
+        cat.vy = (Number(up) - Number(down)) * 1500;
+        cat.x = Math.max(CAT_EDGE_MARGIN, Math.min(width - CAT_EDGE_MARGIN, cat.x + cat.vx * dt));
+        cat.y = Math.max(GROUND_Y, cat.y + cat.vy * dt);
+        highestY = Math.max(highestY, cat.y);
+        descentPeakY = Math.max(descentPeakY, cat.y);
+        cameraY += (Math.max(0, cat.y - height * 0.43) - cameraY) * Math.min(1, dt * 9);
+        extendPath();
+        return;
+    }
+    highestY = Math.max(highestY, cat.y);
+    if (state === 'playing')
+        updateAltitudeRewards();
+    if (state === 'playing' && cat.vy >= 0)
+        descentPeakY = cat.y;
+    if (bounceHold > 0) {
+        bounceHold = Math.max(0, bounceHold - dt);
+        cat.vy = 0;
+        cat.x += cat.vx * dt * 0.25;
+        if (bounceHold <= 0 && pendingBounce > 0) {
+            cat.vy = pendingBounce;
+            pendingBounce = 0;
+            cat.landedFlash = 0;
+            // The bounce is already moving upward. End the top-contact pose with
+            // the physical hold so the cat does not climb in a landing silhouette.
+            contactAnimHold = 0;
+            setAnimState('launch');
+        }
+        else {
+            const holdCamera = Math.max(0, cat.y - height * 0.43);
+            cameraY += (holdCamera - cameraY) * Math.min(1, dt * 7.0);
+            extendPath();
+            return;
+        }
+    }
+    const sustainedDescent = (state === 'falling' || state === 'playing'
+        && cat.vy < 0 && cat.y < descentPeakY - height * 0.43 - 150);
+    descentBlend = sustainedDescent ? Math.min(1, descentBlend + dt / 0.65)
+        : Math.max(0, descentBlend - dt * 4);
+    const fallCap = 1900 + (descentSpeedLimit(cat.y) - 1900) * chapterEase(descentBlend);
+    cat.vy = Math.max(-fallCap * (runSoftfallTime > 0 ? 0.92 : 1), cat.vy + PHYS.gravity * dt);
+    cat.x += cat.vx * dt;
+    cat.y += cat.vy * dt;
+    highestY = Math.max(highestY, cat.y);
+    const halfW = CAT_EDGE_MARGIN;
+    if (cat.x < halfW) {
+        cat.x = halfW;
+        cat.vx = 0;
+    }
+    if (cat.x > width - halfW) {
+        cat.x = width - halfW;
+        cat.vx = 0;
+    }
+    if (state === 'playing') {
+        checkBellContacts();
+        checkMoths();
+        updateCrates();
+        if (selectedMode === 'expedition') {
+            advanceExpedition();
+            if (state === 'expeditionComplete')
+                return;
+        }
+        const targetCamera = Math.max(0, cat.y - height * 0.43);
+        cameraY += (targetCamera - cameraY) * Math.min(1, dt * (sustainedDescent ? 7.5 : 7.0));
+        keepRisingCatVisible();
+        extendPath();
+        if (selectedMode === 'classic' && cat.y <= GROUND_Y) {
+            cat.y = GROUND_Y;
+            cat.vy = 0;
+            cameraY = 0;
+            if (!tryCatBedRescue())
+                finishGame();
+            return;
+        }
+        if (selectedMode === 'expedition' && cat.y <= expeditionCheckpointY) {
+            settleExpeditionCheckpoint();
+            return;
+        }
+        if (selectedMode !== 'zen' && cat.y < descentPeakY - height * 0.43 - 150 && cat.vy < 0)
+            beginLongFall();
+        if (cat.vy < 0)
+            keepFallingCatVisible();
+        if (selectedMode === 'zen' && cat.y <= GROUND_Y) {
+            settleZenGround();
+        }
+    }
+    else if (state === 'falling') {
+        const previousContacts = bellCount + mothCount;
+        checkBellContacts();
+        checkMoths();
+        updateCrates();
+        if (bellCount + mothCount > previousContacts) {
+            state = 'playing';
+            descentPeakY = cat.y;
+            message = '';
+            messageTimer = 0;
+            extendPath();
+            return;
+        }
+        const targetCamera = Math.max(0, cat.y - height * 0.43);
+        cameraY += (targetCamera - cameraY) * Math.min(1, dt * 7.5);
+        keepFallingCatVisible();
+        if (selectedMode === 'expedition' && cat.y <= expeditionCheckpointY) {
+            settleExpeditionCheckpoint();
+            return;
+        }
+        if (cat.y <= GROUND_Y) {
+            cat.y = GROUND_Y;
+            cat.vy = 0;
+            cameraY = 0;
+            if (!tryCatBedRescue())
+                finishGame();
+        }
+    }
+}
 // Seasonal upper realms use paintings derived from the existing scenery.
 // A climb reveals them slowly; no procedural terrain or prop silhouettes are drawn.
 const CHAPTER_START = 650;
@@ -66,7 +2258,7 @@ const CHAPTER_BANDS = {
     ],
 };
 const UPPER_REALM_PATHS = {
-    winter: { mid: 'assets/themes/winter/winter-mid-terrain-v2.png', high: 'assets/themes/winter/winter-high-terrain.webp' },
+    winter: { mid: 'assets/themes/winter/winter-mid-terrain-v2.webp', high: 'assets/themes/winter/winter-high-terrain.webp' },
     spring: { mid: 'assets/themes/spring/spring-mid-terrain.webp', high: 'assets/themes/spring/spring-high-terrain.webp' },
     summer: { mid: 'assets/themes/summer/summer-mid-terrain.webp', high: 'assets/themes/summer/summer-high-terrain.webp' },
     autumn: { mid: 'assets/themes/autumn/autumn-mid-terrain.webp', high: 'assets/themes/autumn/autumn-high-terrain.webp' },
@@ -76,10 +2268,10 @@ const UPPER_FOOTHOLD_PATHS = {
     spring: 'assets/themes/spring/upper-foothold.webp',
     summer: 'assets/themes/summer/upper-foothold.webp',
     autumn: 'assets/themes/autumn/upper-foothold.webp',
-    'starlight-eve': 'assets/themes/starlight-eve/foothold.png',
-    'great-egg-hunt': 'assets/themes/great-egg-hunt/foothold.png',
-    'fireworks-fair': 'assets/themes/fireworks-fair/foothold.png',
-    'moonlit-masquerade': 'assets/themes/moonlit-masquerade/foothold.png',
+    'starlight-eve': 'assets/themes/starlight-eve/foothold.webp',
+    'great-egg-hunt': 'assets/themes/great-egg-hunt/foothold.webp',
+    'fireworks-fair': 'assets/themes/fireworks-fair/foothold.webp',
+    'moonlit-masquerade': 'assets/themes/moonlit-masquerade/foothold.webp',
     'great-yarn-tangle': 'assets/themes/great-yarn-tangle/foothold.webp',
     'turtleback-world': 'assets/themes/turtleback-world/foothold.webp',
     'cat-lockup-expedition': 'assets/themes/cat-lockup-expedition/foothold.webp',
@@ -93,15 +2285,7 @@ const winterStarfield = new Image();
 let preparedWinterWorld = null;
 let preparedWinterUpperSky = null;
 let preparedWinterStarfield = null;
-let winterSkyWisps = null;
-const WINTER_PAINTING_WORLD_SPAN = 14000;
-const SEASON_SKY_COLOR = {
-    winter: '#081e40', spring: '#3446a6', summer: '#76b7f5', autumn: '#231838',
-    'starlight-eve': '#111b40', 'great-egg-hunt': '#8495c9',
-    'fireworks-fair': '#142652', 'moonlit-masquerade': '#20152d',
-    'great-yarn-tangle': '#3a2e68', 'turtleback-world': '#0e2567',
-    'cat-lockup-expedition': '#273a7c', 'moonlit-aquarium': '#172455',
-};
+const WINTER_PAINTING_WORLD_SPAN = WORLD_CATALOG.winter.panelSpan;
 const seasonContinuousArt = {};
 for (const theme of ['spring', 'summer', 'autumn', 'starlight-eve', 'great-egg-hunt', 'fireworks-fair', 'moonlit-masquerade', 'great-yarn-tangle', 'turtleback-world', 'cat-lockup-expedition', 'moonlit-aquarium']) {
     const world = new Image();
@@ -109,7 +2293,7 @@ for (const theme of ['spring', 'summer', 'autumn', 'starlight-eve', 'great-egg-h
     const starfield = new Image();
     seasonContinuousArt[theme] = {
         world, upper, starfield, preparedWorld: null, preparedUpper: null,
-        preparedStarfield: null, wisps: null,
+        preparedStarfield: null,
     };
 }
 const continuousState = {
@@ -126,13 +2310,13 @@ function loadContinuousSeason(theme) {
     const { world, upper, starfield } = art;
     art.world.src = theme === 'great-yarn-tangle' || theme === 'turtleback-world'
         ? `assets/themes/${theme}/world-v2.webp`
-        : isFestival(theme) ? `assets/themes/${theme}/world.${isNewWorld(theme) ? 'webp' : 'png'}` : `assets/themes/${theme}/${theme}-continuous-world-v1.png`;
-    art.upper.src = isFestival(theme) ? `assets/themes/${theme}/upper-sky.${isNewWorld(theme) ? 'webp' : 'png'}` : `assets/themes/${theme}/${theme}-upper-sky-v1.png`;
-    art.starfield.src = isFestival(theme) ? `assets/themes/${theme}/starfield.${isNewWorld(theme) ? 'webp' : 'png'}` : `assets/themes/${theme}/${theme}-starfield-v1.png`;
+        : isUnlockableWorld(theme) ? `assets/themes/${theme}/world.webp` : `assets/themes/${theme}/${theme}-continuous-world-v1.webp`;
+    art.upper.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/upper-sky.webp` : `assets/themes/${theme}/${theme}-upper-sky-v1.webp`;
+    art.starfield.src = isUnlockableWorld(theme) ? `assets/themes/${theme}/starfield.webp` : `assets/themes/${theme}/${theme}-starfield-v1.webp`;
     void Promise.all([world, upper, starfield].map(image => image.decode())).then(() => {
         if (art.world !== world || art.upper !== upper || art.starfield !== starfield)
             return;
-        if (isFestival(theme) && theme !== selectedTheme) {
+        if (isUnlockableWorld(theme) && theme !== selectedTheme) {
             art.world = new Image();
             art.upper = new Image();
             art.starfield = new Image();
@@ -143,7 +2327,7 @@ function loadContinuousSeason(theme) {
     }).catch(error => {
         if (art.world !== world || art.upper !== upper || art.starfield !== starfield)
             return;
-        if (isFestival(theme) && theme !== selectedTheme) {
+        if (isUnlockableWorld(theme) && theme !== selectedTheme) {
             art.world = new Image();
             art.upper = new Image();
             art.starfield = new Image();
@@ -159,12 +2343,10 @@ function releasePreparedSeason(theme) {
         preparedWinterWorld = null;
         preparedWinterUpperSky = null;
         preparedWinterStarfield = null;
-        winterSkyWisps = null;
     }
     else {
         const art = seasonContinuousArt[theme];
         art.preparedWorld = art.preparedUpper = art.preparedStarfield = null;
-        art.wisps = null;
     }
     if (preparedUpperTerrain?.theme === theme)
         preparedUpperTerrain = null;
@@ -223,7 +2405,7 @@ function drawWinterContinuousWorld() {
             preparedWinterUpperSky = prepareWinterSkyPanel(winterUpperSky);
         // Its bottom overlaps the first painting's aurora. Both panels have fixed
         // world positions, so climbing and descending show the same composition.
-        const upperBottom = height + (backdropCameraY - 12000) * pixelsPerWorld;
+        const upperBottom = height + (backdropCameraY - WORLD_CATALOG.winter.upperAnchor) * pixelsPerWorld;
         if (upperBottom > 0 && upperBottom - imageHeight < height) {
             ctx.drawImage(preparedWinterUpperSky, (width - imageWidth) * 0.6, upperBottom - imageHeight, imageWidth, imageHeight);
         }
@@ -235,7 +2417,7 @@ function drawWinterContinuousWorld() {
     if (winterStarfield.complete && winterStarfield.naturalWidth > 0) {
         if (!preparedWinterStarfield)
             preparedWinterStarfield = prepareWinterSkyPanel(winterStarfield);
-        const starfieldBottom = height + (backdropCameraY - 23000) * pixelsPerWorld;
+        const starfieldBottom = height + (backdropCameraY - WORLD_CATALOG.winter.starAnchor) * pixelsPerWorld;
         if (starfieldBottom > 0 && starfieldBottom - imageHeight < height) {
             ctx.drawImage(preparedWinterStarfield, (width - imageWidth) * 0.6, starfieldBottom - imageHeight, imageWidth, imageHeight);
         }
@@ -246,28 +2428,62 @@ function winterSkyHash(value) {
     n ^= n >>> 16;
     return (n >>> 0) / 0x100000000;
 }
-function prepareSkyWisp(image, sx, sy, seed) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 360;
-    const paint = canvas.getContext('2d');
-    paint.drawImage(image, sx, sy, 360, 360, 0, 0, 360, 360);
-    const pixels = paint.getImageData(0, 0, 360, 360);
-    for (let y = 0; y < 360; y++)
-        for (let x = 0; x < 360; x++) {
-            const dx = (x - 180) / 180, dy = (y - 180) / 180;
-            const angle = Math.atan2(dy, dx);
-            const edge = 0.70 + 0.10 * Math.sin(angle * 3 + seed) + 0.08 * Math.sin(angle * 5 - seed * 1.7)
-                + 0.05 * Math.sin(angle * 9 + seed * 0.6);
-            const distance = Math.hypot(dx * 0.82, dy * 1.12);
-            const feather = Math.max(0, Math.min(1, (edge - distance) / 0.38));
-            pixels.data[(y * 360 + x) * 4 + 3] *= feather * feather * (3 - 2 * feather);
+// Above the last painting, use continuous atmospheric ribbons instead of
+// reusing rectangular crops of landmarks from the starfield. The ribbons have
+// stable world positions and irregular edges, so their reveal is identical on
+// ascent and descent without making a detached building or island appear.
+function drawHighSkyVeils(theme, pixelsPerWorld) {
+    const colors = WORLD_CATALOG[theme].veilColors;
+    const offset = THEME_ORDER.indexOf(theme) * 211 + 17;
+    const visibleWorldSpan = height / pixelsPerWorld;
+    const first = Math.max(0, Math.floor((backdropCameraY - 34000 - 3600) / 1700));
+    const last = Math.floor((backdropCameraY + visibleWorldSpan + 3600 - 34000) / 1700);
+    for (let index = first; index <= last; index++) {
+        const seed = index * 137 + offset;
+        const worldY = 34000 + index * 1700 + (winterSkyHash(seed) - 0.5) * 1000;
+        const y = height + (backdropCameraY - worldY) * pixelsPerWorld;
+        const x = width * (0.12 + winterSkyHash(seed + 2) * 0.76);
+        const span = Math.max(260, width * (0.28 + winterSkyHash(seed + 3) * 0.20));
+        const tall = 105 + winterSkyHash(seed + 5) * 125;
+        const arrival = chapterEase((worldY - 32000) / 4800);
+        if (arrival <= 0 || y < -tall * 2 || y > height + tall * 2)
+            continue;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((winterSkyHash(seed + 7) - 0.5) * 0.55);
+        ctx.globalAlpha = arrival * (0.42 + winterSkyHash(seed + 11) * 0.18);
+        const color = colors[index % colors.length];
+        // An uneven chain of soft light clouds has no reusable outline or hard
+        // edge. Adjacent lobes overlap into one quiet nebula-like passage.
+        for (let lobe = 0; lobe < 11; lobe++) {
+            const along = (lobe / 10 - 0.5) * span;
+            const drift = Math.sin(lobe * 1.33 + seed) * tall * 0.32;
+            const lx = along + (winterSkyHash(seed + lobe * 29) - 0.5) * span * 0.08;
+            const ly = drift + (winterSkyHash(seed + lobe * 31) - 0.5) * tall * 0.55;
+            const rx = span * (0.13 + winterSkyHash(seed + lobe * 37) * 0.10);
+            const ry = tall * (0.38 + winterSkyHash(seed + lobe * 41) * 0.35);
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.scale(rx, ry);
+            const haze = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1);
+            haze.addColorStop(0, `rgba(${color},0.25)`);
+            haze.addColorStop(0.45, `rgba(${color},0.12)`);
+            haze.addColorStop(1, `rgba(${color},0)`);
+            ctx.fillStyle = haze;
+            ctx.fillRect(-1, -1, 2, 2);
+            ctx.restore();
         }
-    paint.putImageData(pixels, 0, 0);
-    return canvas;
-}
-function prepareWinterSkyWisps() {
-    const crops = [[0, 160], [660, 360], [0, 960], [660, 1030]];
-    return crops.map(([sourceX, sourceY], index) => prepareSkyWisp(winterStarfield, sourceX, sourceY, index + 1));
+        for (let point = 0; point < 11; point++) {
+            const px = (winterSkyHash(seed + point * 13) - 0.5) * span;
+            const py = (winterSkyHash(seed + point * 17 + 4) - 0.5) * tall * 1.5;
+            const radius = 0.6 + winterSkyHash(seed + point * 19 + 9) * 1.4;
+            ctx.fillStyle = `rgba(${color},${0.14 + winterSkyHash(seed + point * 23) * 0.22})`;
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, TAU);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
 }
 function drawWinterHighSky(pixelsPerWorld) {
     // Beyond the authored panorama, motifs occupy unique world altitudes rather
@@ -277,24 +2493,7 @@ function drawWinterHighSky(pixelsPerWorld) {
     const visibleWorldSpan = height / pixelsPerWorld;
     const skyY = (worldY) => height + (backdropCameraY - worldY) * pixelsPerWorld;
     const arrival = (worldY) => chapterEase((worldY - 33000) / 4000);
-    if (winterStarfield.complete && winterStarfield.naturalWidth > 0) {
-        if (!winterSkyWisps)
-            winterSkyWisps = prepareWinterSkyWisps();
-        const wispFirst = Math.max(0, Math.floor((backdropCameraY - 34000 - 3000) / 2200));
-        const wispLast = Math.floor((backdropCameraY + visibleWorldSpan + 3000 - 34000) / 2200);
-        for (let index = wispFirst; index <= wispLast; index++) {
-            const worldY = 34000 + index * 2200 + (winterSkyHash(index * 73 + 3) - 0.5) * 1300;
-            const y = skyY(worldY);
-            const x = width * (0.08 + winterSkyHash(index * 83 + 5) * 0.84);
-            const size = Math.max(340, width * (0.32 + winterSkyHash(index * 89 + 1) * 0.22));
-            ctx.save();
-            ctx.globalAlpha = arrival(worldY) * (0.42 + winterSkyHash(index * 97 + 4) * 0.22);
-            ctx.translate(x, y);
-            ctx.rotate((winterSkyHash(index * 101 + 7) - 0.5) * 0.7);
-            ctx.drawImage(winterSkyWisps[index % winterSkyWisps.length], -size / 2, -size * 0.35, size, size * 0.70);
-            ctx.restore();
-        }
-    }
+    drawHighSkyVeils('winter', pixelsPerWorld);
     const hazeFirst = Math.max(0, Math.floor((backdropCameraY - 33000 - 3000) / 3000));
     const hazeLast = Math.floor((backdropCameraY + visibleWorldSpan + 3000 - 33000) / 3000);
     for (let index = hazeFirst; index <= hazeLast; index++) {
@@ -371,17 +2570,11 @@ function prepareSeasonWorld(image, tighterFade = false) {
     paint.fillRect(0, 0, canvas.width, canvas.height);
     return canvas;
 }
-function prepareSeasonWisps(image) {
-    return [[0, 150], [664, 340], [0, 950], [664, 1070]]
-        .map(([sx, sy], index) => prepareSkyWisp(image, sx, sy, index + 5));
-}
 function drawSeasonHighSky(theme, pixelsPerWorld) {
-    const art = seasonContinuousArt[theme];
-    if (!art.wisps)
-        art.wisps = prepareSeasonWisps(art.starfield);
     const visibleWorldSpan = height / pixelsPerWorld;
     const skyY = (worldY) => height + (backdropCameraY - worldY) * pixelsPerWorld;
     const arrival = (worldY) => chapterEase((worldY - 33000) / 4000);
+    drawHighSkyVeils(theme, pixelsPerWorld);
     const season = baseSeason(theme);
     const offset = THEME_ORDER.indexOf(theme) * 37 + 11;
     const colors = theme === 'great-yarn-tangle' ? ['255,191,174', '244,166,217', '255,214,158']
@@ -391,19 +2584,6 @@ function drawSeasonHighSky(theme, pixelsPerWorld) {
                     : season === 'spring' ? ['255,203,237', '192,225,255', '211,198,255']
                         : season === 'summer' ? ['255,240,177', '211,236,255', '255,223,139']
                             : ['255,181,107', '235,161,180', '255,217,150'];
-    const firstWisp = Math.max(0, Math.floor((backdropCameraY - 37000) / 2200));
-    const lastWisp = Math.floor((backdropCameraY + visibleWorldSpan - 31000) / 2200);
-    for (let index = firstWisp; index <= lastWisp; index++) {
-        const worldY = 34000 + index * 2200 + (winterSkyHash(index * 73 + offset) - 0.5) * 1300;
-        const x = width * (0.08 + winterSkyHash(index * 79 + offset) * 0.84);
-        const size = Math.max(340, width * (0.32 + winterSkyHash(index * 89 + offset) * 0.22));
-        ctx.save();
-        ctx.globalAlpha = arrival(worldY) * (0.42 + winterSkyHash(index * 97 + offset) * 0.22);
-        ctx.translate(x, skyY(worldY));
-        ctx.rotate((winterSkyHash(index * 101 + offset) - 0.5) * 0.7);
-        ctx.drawImage(art.wisps[index % art.wisps.length], -size / 2, -size * 0.35, size, size * 0.70);
-        ctx.restore();
-    }
     const first = Math.max(0, Math.floor((backdropCameraY - 34000) / 1450));
     const last = Math.floor((backdropCameraY + visibleWorldSpan - 32000) / 1450);
     for (let index = first; index <= last; index++) {
@@ -501,7 +2681,7 @@ function drawSeasonContinuousWorld(theme) {
     const scale = Math.max(width / art.world.naturalWidth, height * 1.4 / art.world.naturalHeight);
     const imageWidth = art.world.naturalWidth * scale;
     const imageHeight = art.world.naturalHeight * scale;
-    const pixelsPerWorld = imageHeight / WINTER_PAINTING_WORLD_SPAN;
+    const pixelsPerWorld = imageHeight / WORLD_CATALOG[theme].panelSpan;
     const x = (width - imageWidth) * 0.6;
     const drawPanel = (image, anchor) => {
         const bottom = height + (backdropCameraY - anchor) * pixelsPerWorld;
@@ -510,20 +2690,20 @@ function drawSeasonContinuousWorld(theme) {
         }
     };
     drawPanel(art.preparedWorld, 0);
-    drawPanel(art.preparedUpper, 12000);
+    drawPanel(art.preparedUpper, WORLD_CATALOG[theme].upperAnchor);
     // The final painting's feathered top reveals these later motifs gradually.
     drawSeasonHighSky(theme, pixelsPerWorld);
-    if (isFestival(theme)) {
+    if (isUnlockableWorld(theme)) {
         // Preserve the painting's proportions; high-sky wisps and motifs carry
         // the climb after it fades, instead of stretching round art into ovals.
         const starHeight = imageHeight;
-        const bottom = height + (backdropCameraY - 25000) * pixelsPerWorld;
+        const bottom = height + (backdropCameraY - WORLD_CATALOG[theme].starAnchor) * pixelsPerWorld;
         if (bottom > 0 && bottom - starHeight < height) {
             ctx.drawImage(art.preparedStarfield, x, bottom - starHeight, imageWidth, starHeight);
         }
     }
     else
-        drawPanel(art.preparedStarfield, 23000);
+        drawPanel(art.preparedStarfield, WORLD_CATALOG[theme].starAnchor);
 }
 function prepareUpperTerrainImage(image, fadeStart) {
     const canvas = document.createElement('canvas');
@@ -590,7 +2770,7 @@ function loadUpperRealm(theme) {
             if (upperRealmArt[theme] !== art)
                 return;
             // Decoding finishes before any of these images are copied to a canvas.
-            if (isFestival(theme) && theme !== selectedTheme) {
+            if (isUnlockableWorld(theme) && theme !== selectedTheme) {
                 upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
                 delete upperFootholdArt[theme];
                 return;
@@ -601,7 +2781,7 @@ function loadUpperRealm(theme) {
         }).catch(error => {
             if (upperRealmArt[theme] !== art)
                 return;
-            if (isFestival(theme) && theme !== selectedTheme) {
+            if (isUnlockableWorld(theme) && theme !== selectedTheme) {
                 upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
                 delete upperFootholdArt[theme];
                 return;
@@ -615,7 +2795,7 @@ function loadUpperRealm(theme) {
     const fail = () => {
         if (upperRealmArt[theme] !== art)
             return;
-        if (isFestival(theme) && theme !== selectedTheme) {
+        if (isUnlockableWorld(theme) && theme !== selectedTheme) {
             upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
             delete upperFootholdArt[theme];
             return;
@@ -749,7 +2929,7 @@ function restoreTestPurchases() {
     refreshProgressUi();
 }
 function festivalUnlocked(theme) {
-    return !isFestival(theme) || progress.unlockedFestivals.includes(theme) || (LOCAL_TEST_BUILD && devMode);
+    return !isUnlockableWorld(theme) || progress.unlockedFestivals.includes(theme) || (LOCAL_TEST_BUILD && devMode);
 }
 const KITTEN_COST = {
     zima: 60, 'earl-grey': 70, 'betty-davis': 80, 'gracie-bell': 90,
@@ -773,7 +2953,7 @@ function unlockFestival(theme) {
         return true;
     if (LOCAL_TEST_BUILD && devMode)
         return true;
-    const cost = FESTIVAL_COST[theme];
+    const cost = WORLD_CATALOG[theme].unlockCost;
     if (progress.fish < cost)
         return false;
     progress.fish -= cost;
@@ -1007,7 +3187,7 @@ const progressionImages = {};
 const themedBedArt = {};
 const festivalBedArt = {};
 function loadFestivalBed(theme) {
-    if (!isFestival(theme) || festivalBedArt[theme])
+    if (!isUnlockableWorld(theme) || festivalBedArt[theme])
         return;
     const image = new Image();
     image.src = `assets/themes/${theme}/cat-bed.${isNewWorld(theme) ? 'webp' : 'png'}`;
@@ -1081,7 +3261,7 @@ function updateProgressEffects(dt) {
 function drawProgressEffects() {
     const x = cat.x, y = worldToScreenY(cat.y);
     if (runBedFxTime > 0 && progressionImages.catBed?.naturalWidth) {
-        let bed = isFestival(selectedTheme) && festivalBedArt[selectedTheme]?.naturalWidth
+        let bed = isUnlockableWorld(selectedTheme) && festivalBedArt[selectedTheme]?.naturalWidth
             ? festivalBedArt[selectedTheme] : themedBedArt[selectedTheme];
         if (!bed) {
             bed = document.createElement('canvas');
@@ -1567,6 +3747,11 @@ async function importGameData(file) {
 }
 function initProgressionUi() {
     initToolbarIconOptions();
+    const renderSelect = document.querySelector('#render-quality');
+    if (renderSelect) {
+        renderSelect.value = renderQuality;
+        renderSelect.addEventListener('change', () => setRenderQuality(renderSelect.value === 'performance' ? 'performance' : 'auto'));
+    }
     document.getElementById('powerup-bar')?.addEventListener('keydown', event => {
         if (event.code === 'Space' || event.code === 'Enter')
             event.stopPropagation();
@@ -2227,6 +4412,14 @@ function scheduleAquariumBar(bar, when) {
         scheduleMallet(chord.tune[1], when + beat * 3.2, 0.75, 0.006);
     return length;
 }
+const WORLD_MUSIC_SCORE = {
+    winter: scheduleWinterBar, spring: scheduleSpringBar,
+    summer: scheduleSummerBar, autumn: scheduleAutumnBar,
+    'starlight-eve': scheduleStarlightEveBar, 'great-egg-hunt': scheduleGreatEggHuntBar,
+    'fireworks-fair': scheduleFireworksFairBar, 'moonlit-masquerade': scheduleMoonlitMasqueradeBar,
+    'great-yarn-tangle': scheduleYarnTangleBar, 'turtleback-world': scheduleTurtlebackBar,
+    'cat-lockup-expedition': scheduleCatLockupBar, 'moonlit-aquarium': scheduleAquariumBar,
+};
 function updateMusic(context) {
     if (!audioCtx || audioCtx.state !== 'running' || muted)
         return;
@@ -2237,33 +4430,9 @@ function updateMusic(context) {
         musicLift += (Math.max(0, Math.min(1, context.altitude / 8200)) - musicLift) * 0.16;
         musicDescending = context.verticalVelocity < -220 && (context.state === 'falling'
             || (context.state === 'playing' && context.descentDistance > context.viewportHeight * 0.7));
-        let len = 2.0;
-        if (context.theme === 'winter')
-            len = scheduleWinterBar(musicBar, musicNext);
-        else if (context.theme === 'spring')
-            len = scheduleSpringBar(musicBar, musicNext);
-        else if (context.theme === 'summer')
-            len = scheduleSummerBar(musicBar, musicNext);
-        else if (context.theme === 'autumn')
-            len = scheduleAutumnBar(musicBar, musicNext);
-        else if (context.theme === 'starlight-eve')
-            len = scheduleStarlightEveBar(musicBar, musicNext);
-        else if (context.theme === 'great-egg-hunt')
-            len = scheduleGreatEggHuntBar(musicBar, musicNext);
-        else if (context.theme === 'fireworks-fair')
-            len = scheduleFireworksFairBar(musicBar, musicNext);
-        else if (context.theme === 'moonlit-masquerade')
-            len = scheduleMoonlitMasqueradeBar(musicBar, musicNext);
-        else if (context.theme === 'great-yarn-tangle')
-            len = scheduleYarnTangleBar(musicBar, musicNext);
-        else if (context.theme === 'turtleback-world')
-            len = scheduleTurtlebackBar(musicBar, musicNext);
-        else if (context.theme === 'cat-lockup-expedition')
-            len = scheduleCatLockupBar(musicBar, musicNext);
-        else
-            len = scheduleAquariumBar(musicBar, musicNext);
+        const len = WORLD_MUSIC_SCORE[context.theme](musicBar, musicNext);
         const chapter = context.chapter;
-        if (!isFestival(context.theme))
+        if (WORLD_CATALOG[context.theme].chapterOrnaments)
             scheduleChapterOrnaments(musicBar, musicNext, len, chapter, context.theme);
         if (chapter !== musicChapterBand) {
             const chapterNote = {
@@ -2769,7 +4938,7 @@ function registerBellHit(bell, fromBelow) {
         if (firstContact && progress.enchantment === 'bellwake')
             cat.vy = Math.min(1680, cat.vy * 1.05);
         setAnimState('undersideContact');
-        contactAnimHold = 0.12;
+        contactAnimHold = 0.06;
     }
     else {
         cat.y = top;
@@ -2895,7 +5064,7 @@ function checkMoths() {
             const targetBounce = nextBell ? jumpVelocityFor(cat.y, cat.x, nextBell) : 1380;
             cat.vy = Math.min(1710, Math.max(1510, targetBounce + 250, cat.vy + 620));
             setAnimState('boostContact');
-            contactAnimHold = 0.16;
+            contactAnimHold = 0.06;
             cameraShake = 0.18;
             message = '';
             messageTimer = 0;
@@ -4155,6 +6324,25 @@ function drawMoth(x, y, phase, vx, kind) {
     ctx.restore();
 }
 // Part of the single main.js extension bundle.
+function walkPoseBlend(distance, spacing, count, continuous = false) {
+    const phase = distance / spacing;
+    const frame = Math.floor(phase) % count;
+    const fraction = phase - Math.floor(phase);
+    // The expanded sheets can advance by more than one cell in a rendered tick.
+    // Blend throughout each distance interval so their cadence stays smooth at
+    // ordinary walking speed while groundTravel keeps the feet tied to travel.
+    const blend = continuous ? fraction * fraction * (3 - 2 * fraction)
+        : Math.max(0, (fraction - 0.65) / 0.35);
+    return { frame, next: (frame + 1) % count, blend };
+}
+function spritePoseBlend(phase, count, loop) {
+    const bounded = Math.max(0, phase);
+    const whole = Math.floor(bounded);
+    const frame = loop ? whole % count : Math.min(count - 1, whole);
+    const next = loop ? (frame + 1) % count : Math.min(count - 1, frame + 1);
+    const fraction = bounded - whole;
+    return { frame, next, blend: next === frame ? 0 : Math.max(0, (fraction - 0.7) / 0.3) };
+}
 function currentAnimFrame() {
     const spec = animRanges[animState];
     if (animState === 'walk')
@@ -4180,15 +6368,37 @@ function drawOneAtlasFrame(frame) {
     const sourceHeight = art === spriteImage ? frame.sh : art.height;
     ctx.drawImage(art, sourceX, sourceY, sourceWidth, sourceHeight, -frame.sw * SPRITE_SCALE * frame.ax, -frame.sh * SPRITE_SCALE * frame.ay, frame.sw * SPRITE_SCALE, frame.sh * SPRITE_SCALE);
 }
-function drawZimaCutCell(image, index, cacheKey, facing, anchor = 340 / 356, paintedHeight = 89) {
-    const frame = { sx: index * 500, sy: 0, sw: 500, sh: 356, ax: 0.5, ay: anchor };
+function drawZimaCutCell(image, index, cacheKey, facing, anchor = 340 / 356, paintedHeight = 89, cellWidth = 500, cellHeight = 356, columns = 0, paint = ctx) {
+    const frame = { sx: columns ? index % columns * cellWidth : index * cellWidth,
+        sy: columns ? Math.floor(index / columns) * cellHeight : 0,
+        sw: cellWidth, sh: cellHeight, ax: 0.5, ay: anchor };
     const art = seasonalScarfArt(image, cacheKey, frame);
     const sourceX = art === image ? frame.sx : 0;
+    const sourceY = art === image ? frame.sy : 0;
     const sourceWidth = art === image ? frame.sw : art.width;
     const sourceHeight = art === image ? frame.sh : art.height;
     const paintedWidth = paintedHeight * frame.sw / frame.sh;
-    ctx.scale(facing, 1);
-    ctx.drawImage(art, sourceX, 0, sourceWidth, sourceHeight, -paintedWidth / 2, -paintedHeight * frame.ay, paintedWidth, paintedHeight);
+    paint.scale(facing, 1);
+    paint.drawImage(art, sourceX, sourceY, sourceWidth, sourceHeight, -paintedWidth / 2, -paintedHeight * frame.ay, paintedWidth, paintedHeight);
+}
+const zimaBlendCanvas = document.createElement('canvas');
+zimaBlendCanvas.width = 192;
+zimaBlendCanvas.height = 160;
+const zimaBlendPaint = zimaBlendCanvas.getContext('2d');
+function drawZimaWalkBlend(first, next, blend, facing) {
+    const drawFrame = (index, alpha, operation) => {
+        zimaBlendPaint.save();
+        zimaBlendPaint.globalCompositeOperation = operation;
+        zimaBlendPaint.globalAlpha = alpha;
+        zimaBlendPaint.translate(96, 120);
+        drawZimaCutCell(zimaWalkSixtyFourImage, index, `zima-walk:64:${index}`, facing, 340 / 356, 89, 250, 178, 8, zimaBlendPaint);
+        zimaBlendPaint.restore();
+    };
+    zimaBlendPaint.clearRect(0, 0, zimaBlendCanvas.width, zimaBlendCanvas.height);
+    drawFrame(first, 1 - blend, 'source-over');
+    if (blend > 0)
+        drawFrame(next, blend, 'lighter');
+    ctx.drawImage(zimaBlendCanvas, -96, -120);
 }
 const COMPANION_HEIGHT = {
     'earl-grey': 89,
@@ -4205,6 +6415,32 @@ const COMPANION_EVENT_ANCHOR = {
     'betty-davis': { launch: 0.91561, recover: 0.89873, topContact: 0.96211, turn: 0.95148 },
     'gracie-bell': { launch: 0.92, recover: 0.91543, topContact: 0.96842, turn: 0.95359 },
 };
+const companionBlendCanvas = document.createElement('canvas');
+companionBlendCanvas.width = 192;
+companionBlendCanvas.height = 160;
+const companionBlendPaint = companionBlendCanvas.getContext('2d');
+function drawCompanionPoseBlend(sheet, frame, next, blend, cellWidth, cellHeight, columns, paintedWidth, paintedHeight, anchor) {
+    const drawFrame = (paint, index, x, y) => {
+        paint.drawImage(sheet, index % columns * cellWidth, Math.floor(index / columns) * cellHeight, cellWidth, cellHeight, x, y, paintedWidth, paintedHeight);
+    };
+    if (blend <= 0) {
+        drawFrame(ctx, frame, -paintedWidth / 2, -paintedHeight * anchor);
+        return;
+    }
+    // Weighted additive composition preserves a solid shared silhouette while
+    // neighboring painted poses transition. Source-over fades the cat into the
+    // background halfway between frames.
+    companionBlendPaint.clearRect(0, 0, companionBlendCanvas.width, companionBlendCanvas.height);
+    companionBlendPaint.globalCompositeOperation = 'source-over';
+    companionBlendPaint.globalAlpha = 1 - blend;
+    drawFrame(companionBlendPaint, frame, 96 - paintedWidth / 2, 120 - paintedHeight * anchor);
+    companionBlendPaint.globalCompositeOperation = 'lighter';
+    companionBlendPaint.globalAlpha = blend;
+    drawFrame(companionBlendPaint, next, 96 - paintedWidth / 2, 120 - paintedHeight * anchor);
+    companionBlendPaint.globalAlpha = 1;
+    companionBlendPaint.globalCompositeOperation = 'source-over';
+    ctx.drawImage(companionBlendCanvas, -96, -120);
+}
 function drawCompanionSprite(character, x, y, facing, vx, vy) {
     const grounded = state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint'
         || animState === 'groundLand' || animState === 'land';
@@ -4221,14 +6457,9 @@ function drawCompanionSprite(character, x, y, facing, vx, vy) {
         pose = 'rise';
     else
         pose = animState === 'walk' ? 'walk' : 'idle';
-    const sixteenWalkImage = companionWalkSixteen[character];
-    const fourWalkImage = companionWalkKeys[character];
-    const useSixteenWalk = pose === 'walk' && sixteenWalkImage.complete
-        && sixteenWalkImage.naturalWidth === 8000 && sixteenWalkImage.naturalHeight === 356;
-    const useFourWalk = pose === 'walk' && fourWalkImage.complete
-        && fourWalkImage.naturalWidth === 2000 && fourWalkImage.naturalHeight === 356;
-    const useWalkKeys = useSixteenWalk || useFourWalk;
-    const walkKeysImage = useSixteenWalk ? sixteenWalkImage : fourWalkImage;
+    const walkKeysImage = companionWalkSixtyFour[character];
+    const useWalkKeys = pose === 'walk' && walkKeysImage.complete
+        && walkKeysImage.naturalWidth === 2000 && walkKeysImage.naturalHeight === 1424;
     const idleKeysImage = companionIdleSixteen[character];
     const useSixteenIdle = pose === 'idle' && idleKeysImage.complete
         && idleKeysImage.naturalWidth === 8000 && idleKeysImage.naturalHeight === 356;
@@ -4251,17 +6482,23 @@ function drawCompanionSprite(character, x, y, facing, vx, vy) {
         else if (animState === 'boostContact' && animStateTime < 0.085) {
             companionEvent = { image: eventImages.boostContact, tintPose: 'contact', anchor: 0.72 };
         }
-        else if (animState === 'launch' && animStateTime < 0.12) {
+        else if (animState === 'launch' && animStateTime < 0.12
+            && companionMotionKeys[character].launch.naturalHeight !== 1424) {
             companionEvent = { image: eventImages.launch, tintPose: 'rise',
                 anchor: eventAnchors.launch + (0.72 - eventAnchors.launch) * Math.min(1, animStateTime / 0.12) };
         }
-        else if (animState === 'apex' && animStateTime < 0.07) {
+        else if (animState === 'apex' && animStateTime < 0.07
+            && companionMotionKeys[character].apex.naturalHeight !== 1424) {
             companionEvent = { image: eventImages.apex, tintPose: 'rise', anchor: 0.72 };
         }
-        else if (animState === 'fall' && character !== 'earl-grey' && Math.floor(animStateTime * 6) % 2 === 1) {
+        else if (animState === 'fall' && character !== 'earl-grey'
+            && !(companionMotionKeys[character].fall.naturalWidth === 2000
+                && companionMotionKeys[character].fall.naturalHeight === 1424)
+            && Math.floor(animStateTime * 6) % 2 === 1) {
             companionEvent = { image: eventImages.fallTuck, tintPose: 'fall', anchor: 0.72 };
         }
-        else if (animState === 'groundLand' && animStateTime >= 0.11) {
+        else if (animState === 'groundLand' && animStateTime >= 0.11
+            && companionMotionKeys[character].groundLand.naturalHeight !== 1424) {
             companionEvent = { image: eventImages.recover, tintPose: 'land', anchor: eventAnchors.recover };
         }
         if (companionEvent && !companionEvent.image.naturalWidth)
@@ -4277,43 +6514,79 @@ function drawCompanionSprite(character, x, y, facing, vx, vy) {
     const tilt = grounded ? 0 : Math.max(-0.13, Math.min(0.13, vx / 2500)) + Math.max(-0.08, Math.min(0.08, -vy / 6500));
     const gait = grounded && pose === 'walk' && !useWalkKeys ? Math.sin(groundTravel / 38 * TAU) * 0.018 : 0;
     const motionFamily = (animState === 'crouch' || animState === 'launch' || animState === 'rise'
-        || animState === 'apex' || animState === 'fall') ? animState : null;
+        || animState === 'apex' || animState === 'fall' || animState === 'groundLand') ? animState : null;
     const motionImage = motionFamily ? companionMotionKeys[character][motionFamily] : null;
-    const useMotionKeys = !!motionImage && motionImage.complete && motionImage.naturalHeight === 356
-        && motionImage.naturalWidth === (motionFamily === 'rise' || motionFamily === 'fall' ? 4000 : 2000);
+    const contactFamily = animState === 'land' ? 'top-contact'
+        : animState === 'boostContact' ? 'boost-contact'
+            : animState === 'undersideContact' ? lastBellContactDirection === 'side'
+                ? 'side-contact' : 'underside-contact' : null;
+    const contactImage = contactFamily ? companionContactArt[character][contactFamily] : null;
+    const useContactMotion = !!contactImage?.complete && contactImage.naturalWidth === 640
+        && contactImage.naturalHeight === 456;
+    const useAirSixtyFour = (motionFamily === 'launch' || motionFamily === 'rise'
+        || motionFamily === 'apex' || motionFamily === 'fall' || motionFamily === 'groundLand')
+        && motionImage?.naturalWidth === 2000 && motionImage.naturalHeight === 1424;
+    const useMotionKeys = !!motionImage && motionImage.complete
+        && (useAirSixtyFour || motionImage.naturalHeight === 356
+            && motionImage.naturalWidth === (motionFamily === 'rise' || motionFamily === 'fall' ? 4000 : 2000));
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(tilt);
     const drawFacing = grounded && turnProgress < 0.5 ? turnFrom : facing;
     ctx.scale(drawFacing * (1 + gait), 1 - gait * 0.5);
-    if (companionEvent) {
+    if (useContactMotion && contactImage) {
+        const hold = animState === 'land' ? 0.12 : 0.06;
+        const frame = Math.round(Math.max(0, Math.min(1, animStateTime / hold)) * 15);
+        const paintedHeight = height * 1.3;
+        const paintedWidth = paintedHeight * 160 / 114;
+        drawCompanionPoseBlend(seasonalCompanionArt(character, 'contact', contactImage), frame, frame, 0, 160, 114, 4, paintedWidth, paintedHeight, animState === 'land' ? 0.84 : 0.72);
+    }
+    else if (companionEvent) {
         const paintedWidth = height * companionEvent.image.naturalWidth / companionEvent.image.naturalHeight;
         ctx.drawImage(seasonalCompanionArt(character, companionEvent.tintPose, companionEvent.image), -paintedWidth / 2, -height * companionEvent.anchor, paintedWidth, height);
     }
     else if (useMotionKeys && motionImage && motionFamily) {
-        const count = motionFamily === 'rise' || motionFamily === 'fall' ? 8 : 4;
+        const count = useAirSixtyFour ? 64 : motionFamily === 'rise' || motionFamily === 'fall' ? 8 : 4;
         const rate = motionFamily === 'crouch' ? 10 : motionFamily === 'launch' ? 16 : 12;
-        const velocityPhase = motionFamily === 'rise' ? (620 - vy) / 450
-            : motionFamily === 'apex' ? (170 - vy) / 290 : null;
-        const frame = character !== 'earl-grey' && velocityPhase !== null
-            ? Math.max(0, Math.min(count - 1, Math.floor(velocityPhase * count)))
-            : motionFamily === 'rise' || motionFamily === 'fall'
-                ? Math.floor(animStateTime * rate) % count : Math.min(count - 1, Math.floor(animStateTime * rate));
+        const velocityPhase = motionFamily === 'groundLand' ? Math.min(1, animStateTime / 0.25)
+            : useAirSixtyFour && motionFamily === 'launch' ? (1180 - vy) / 560
+                : motionFamily === 'rise' ? (620 - vy) / 450
+                    : motionFamily === 'apex' ? (170 - vy) / 290
+                        : useAirSixtyFour && motionFamily === 'fall' ? (-120 - vy) / 1780 : null;
+        const pose = spritePoseBlend(velocityPhase !== null
+            ? Math.max(0, Math.min(1, velocityPhase)) * (count - 1) : animStateTime * rate, count, !useAirSixtyFour && motionFamily === 'fall');
+        if (useAirSixtyFour)
+            pose.blend = 0;
         // The airborne sheets were packed with a smaller painted subject than the
         // separate event paintings. Keep their visible body size aligned at handoff.
-        const motionScale = motionFamily === 'crouch' ? 1 : 1.3;
+        const motionScale = motionFamily === 'crouch' || motionFamily === 'groundLand' ? 1 : 1.3;
         const paintedHeight = height * motionScale;
         const paintedWidth = paintedHeight * 500 / 356;
-        const anchor = motionFamily === 'crouch' ? 340 / 356 : 225 / 356;
-        ctx.drawImage(seasonalCompanionArt(character, displayedPose, motionImage), frame * 500, 0, 500, 356, -paintedWidth / 2, -paintedHeight * anchor, paintedWidth, paintedHeight);
+        const anchor = motionFamily === 'groundLand' ? 162 / 178
+            : motionFamily === 'crouch' ? 340 / 356
+                : useAirSixtyFour && motionFamily === 'launch'
+                    ? 1 - Math.max(0, Math.min(1, (1180 - vy) / 560)) * (1 - 225 / 356)
+                    : 225 / 356;
+        const sheet = seasonalCompanionArt(character, displayedPose, motionImage);
+        drawCompanionPoseBlend(sheet, pose.frame, pose.next, pose.blend, useAirSixtyFour ? 250 : 500, useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : count, paintedWidth, paintedHeight, anchor);
     }
-    else if (useWalkKeys || useSixteenIdle) {
+    else if (useWalkKeys) {
+        // Betty and Gracie's source board contains four gait sections with
+        // different camera angles. The first 16 cells form a continuous loop;
+        // cycling through all sections makes the body snap upright mid-walk.
+        const walkCount = character === 'earl-grey' ? 64 : 16;
+        const walk = walkPoseBlend(groundTravel, 6, walkCount, walkCount === 64);
+        const sheet = seasonalCompanionArt(character, 'walk', walkKeysImage);
+        const paintedWidth = height * 500 / 356;
+        drawCompanionPoseBlend(sheet, walk.frame, walk.next, walk.blend, 250, 178, 8, paintedWidth, height, 340 / 356);
+    }
+    else if (useSixteenIdle) {
         const cellWidth = 500, cellHeight = 356;
         const idleStep = Math.floor(elapsed * 4) % 30;
-        const frame = useSixteenIdle ? (idleStep <= 15 ? idleStep : 30 - idleStep)
-            : useSixteenWalk ? Math.floor(groundTravel / 4.5) % 16 : Math.floor(groundTravel / 18) % 4;
+        const frame = idleStep <= 15 ? idleStep : 30 - idleStep;
         const paintedWidth = height * cellWidth / cellHeight;
-        ctx.drawImage(seasonalCompanionArt(character, useSixteenIdle ? 'idle' : 'walk', useSixteenIdle ? idleKeysImage : walkKeysImage), frame * cellWidth, 0, cellWidth, cellHeight, -paintedWidth / 2, -height * (340 / cellHeight), paintedWidth, height);
+        const sheet = seasonalCompanionArt(character, 'idle', idleKeysImage);
+        ctx.drawImage(sheet, frame * cellWidth, 0, cellWidth, cellHeight, -paintedWidth / 2, -height * (340 / cellHeight), paintedWidth, height);
     }
     else {
         ctx.drawImage(seasonalCompanionArt(character, displayedPose), -width / 2, -height * anchor, width, height);
@@ -4342,8 +6615,11 @@ function drawSpriteFrame(x, y, facing, vx, vy) {
                 : animState === 'crouch' || animState === 'launch' || animState === 'rise'
                     || animState === 'apex' || animState === 'fall' ? animState : null;
     const motionImage = motionFamily ? zimaMotionImages[motionFamily] : null;
+    const useAirSixtyFour = (motionFamily === 'launch' || motionFamily === 'rise'
+        || motionFamily === 'apex' || motionFamily === 'fall')
+        && motionImage?.naturalWidth === 2000 && motionImage.naturalHeight === 1424;
     const useMotion = !!motionImage && motionImage.complete
-        && motionImage.naturalWidth === 8000 && motionImage.naturalHeight === 356;
+        && (useAirSixtyFour || motionImage.naturalWidth === 8000 && motionImage.naturalHeight === 356);
     const showTopContact = animState === 'land' && !useMotion && animStateTime <= 0.050
         && topContactImage.complete && topContactImage.naturalWidth > 0;
     const showUndersideContact = animState === 'undersideContact' && !useMotion && animStateTime <= 0.050
@@ -4399,34 +6675,54 @@ function drawSpriteFrame(x, y, facing, vx, vy) {
         }
     }
     else if (useMotion && motionImage && motionFamily) {
-        let index;
+        let phase;
         if (motionFamily === 'crouch')
-            index = Math.min(15, Math.floor(animStateTime / 0.12 * 16));
+            phase = animStateTime / 0.12 * 16;
         else if (motionFamily === 'launch')
-            index = Math.min(15, Math.floor(animStateTime * 50));
+            phase = useAirSixtyFour
+                ? Math.max(0, Math.min(1, (1180 - vy) / 560)) * 63 : animStateTime * 50;
         else if (motionFamily === 'rise')
-            index = Math.max(1, Math.min(15, 1 + Math.floor((620 - vy) / 450 * 15)));
+            phase = useAirSixtyFour
+                ? Math.max(0, Math.min(1, (620 - vy) / 450)) * 63
+                : Math.max(1, 1 + (620 - vy) / 450 * 15);
         else if (motionFamily === 'apex')
-            index = Math.max(0, Math.min(15, Math.floor((170 - vy) / 290 * 16)));
+            phase = useAirSixtyFour
+                ? Math.max(0, Math.min(1, (170 - vy) / 290)) * 63
+                : Math.max(0, (170 - vy) / 290 * 16);
         else if (motionFamily === 'fall')
-            index = Math.floor(animStateTime * 10) % 16;
+            phase = useAirSixtyFour
+                ? Math.max(0, Math.min(1, (-120 - vy) / 1780)) * 63 : animStateTime * 10;
         else if (motionFamily === 'land') {
             const settle = [6, 7, 9, 11, 13, 15, 8, 10, 12, 14];
-            index = settle[Math.min(settle.length - 1, Math.floor(animStateTime / 0.25 * settle.length))];
+            phase = settle[Math.min(settle.length - 1, Math.floor(animStateTime / 0.25 * settle.length))];
         }
         else
-            index = Math.min(15, Math.floor(animStateTime / 0.16 * 16));
+            phase = animStateTime / 0.16 * 16;
+        const poseCount = useAirSixtyFour ? 64 : 16;
+        const pose = spritePoseBlend(phase, poseCount, !useAirSixtyFour && motionFamily === 'fall');
+        if (motionFamily === 'land' || useAirSixtyFour)
+            pose.blend = 0;
         const anchor = motionFamily === 'crouch' || motionFamily === 'land' && grounded
             ? 340 / 356 : motionFamily === 'launch'
-            ? 340 / 356 + (0.72 - 340 / 356) * Math.min(1, animStateTime / 0.12)
+            ? 340 / 356 + (0.72 - 340 / 356) * (useAirSixtyFour
+                ? Math.max(0, Math.min(1, (1180 - vy) / 560)) : Math.min(1, animStateTime / 0.12))
             : 0.72;
         const paintedHeight = motionFamily === 'fall' ? 105 : motionFamily === 'land' ? 102 : 89;
-        drawZimaCutCell(motionImage, index, `zima-${motionFamily}:16:${index}`, drawFacing, anchor, paintedHeight);
+        ctx.save();
+        ctx.globalAlpha = 1 - pose.blend;
+        drawZimaCutCell(motionImage, pose.frame, `zima-${motionFamily}:${poseCount}:${pose.frame}`, drawFacing, anchor, paintedHeight, useAirSixtyFour ? 250 : 500, useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : 0);
+        ctx.restore();
+        if (pose.blend > 0) {
+            ctx.save();
+            ctx.globalAlpha = pose.blend;
+            drawZimaCutCell(motionImage, pose.next, `zima-${motionFamily}:${poseCount}:${pose.next}`, drawFacing, anchor, paintedHeight, useAirSixtyFour ? 250 : 500, useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : 0);
+            ctx.restore();
+        }
     }
-    else if (grounded && animState === 'walk' && zimaWalkSixteenImage.naturalWidth === 8000
-        && zimaWalkSixteenImage.naturalHeight === 356) {
-        const index = Math.floor(groundTravel / 8) % 16;
-        drawZimaCutCell(zimaWalkSixteenImage, index, `zima-walk:16:${index}`, drawFacing);
+    else if (grounded && animState === 'walk' && zimaWalkSixtyFourImage.naturalWidth === 2000
+        && zimaWalkSixtyFourImage.naturalHeight === 1424) {
+        const walk = walkPoseBlend(groundTravel, 6, 64, true);
+        drawZimaWalkBlend(walk.frame, walk.next, walk.blend, drawFacing);
     }
     else if (grounded && animState === 'idle' && ((zimaIdleSixteenImage.naturalWidth === 8000 && zimaIdleSixteenImage.naturalHeight === 356)
         || (zimaIdleKeysImage.naturalWidth === 2000 && zimaIdleKeysImage.naturalHeight === 356))) {
@@ -4573,32 +6869,54 @@ function drawFallbackCat(x, y, vx, vy) {
     ctx.stroke();
     ctx.restore();
 }
-const kittenFrameCache = new Map();
-const kittenFootBaseline = new WeakMap();
-function cleanKittenFrame(image, frame) {
-    const key = `${image.src}:${frame}`;
-    const cached = kittenFrameCache.get(key);
+const characterFrameCache = new Map();
+const characterFootBaseline = new WeakMap();
+const kittenBlendCanvas = document.createElement('canvas');
+kittenBlendCanvas.width = 96;
+kittenBlendCanvas.height = 128;
+const kittenBlendPaint = kittenBlendCanvas.getContext('2d');
+function cleanCharacterFrame(image, frame, rows = 4, columns = 4) {
+    const key = `${image.src}:${rows}:${columns}:${frame}`;
+    const cached = characterFrameCache.get(key);
     if (cached)
         return cached;
-    const cellWidth = image.naturalWidth / 4, cellHeight = image.naturalHeight / 4;
+    const cellWidth = image.naturalWidth / columns, cellHeight = image.naturalHeight / rows;
+    const cleanPackedAtlas = (image.naturalWidth === 1792 && image.naturalHeight === 1792
+        || image.naturalWidth === 2000 && image.naturalHeight === 1424)
+        && rows === 8 && columns === 8;
+    const generatedWalk = rows === 2 || cleanPackedAtlas;
     const canvas = document.createElement('canvas');
-    canvas.width = Math.floor(cellWidth + 52);
-    canvas.height = Math.floor(cellHeight + 82);
+    canvas.width = generatedWalk ? Math.round(cellWidth) : Math.floor(cellWidth + 52);
+    canvas.height = generatedWalk ? Math.round(cellHeight) : Math.floor(cellHeight + 82);
     const paint = canvas.getContext('2d', { willReadFrequently: true });
     // Several kittens extend a muzzle or paw into the next atlas cell. Read a
     // small overlap, then keep only the connected silhouette of this pose.
-    const left = frame % 4 * cellWidth + 4;
-    const top = Math.max(0, Math.floor(frame / 4) * cellHeight - 60);
-    const sourceWidth = Math.min(cellWidth + 52, image.naturalWidth - left);
-    const sourceHeight = Math.min(cellHeight + 82, image.naturalHeight - top);
+    const left = generatedWalk ? Math.round(frame % columns * cellWidth) : frame % columns * cellWidth + 4;
+    const top = generatedWalk ? Math.round(Math.floor(frame / columns) * cellHeight)
+        : Math.max(0, Math.floor(frame / columns) * cellHeight - 60);
+    const sourceWidth = generatedWalk ? Math.min(canvas.width, image.naturalWidth - left)
+        : Math.min(cellWidth + 52, image.naturalWidth - left);
+    const sourceHeight = generatedWalk ? Math.min(canvas.height, image.naturalHeight - top)
+        : Math.min(cellHeight + 82, image.naturalHeight - top);
     paint.drawImage(image, left, top, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
     const pixels = paint.getImageData(0, 0, canvas.width, canvas.height);
+    if (cleanPackedAtlas) {
+        // Packed motion atlases have already been cleaned and gutter checked.
+        // Avoid a connected-component pass on the first displayed animation cell.
+        let lowestOpaqueRow = 0;
+        for (let point = 0; point < canvas.width * canvas.height; point++) {
+            if (pixels.data[point * 4 + 3] >= 130)
+                lowestOpaqueRow = Math.max(lowestOpaqueRow, Math.floor(point / canvas.width));
+        }
+        characterFootBaseline.set(canvas, (lowestOpaqueRow + 1) / canvas.height);
+        characterFrameCache.set(key, canvas);
+        return canvas;
+    }
     for (let i = 3; i < pixels.data.length; i += 4)
-        if (pixels.data[i] < 80)
+        if (pixels.data[i] < (generatedWalk ? 130 : 80))
             pixels.data[i] = 0;
-    // Retain the connected kitten silhouette. A few source poses spill a paw
-    // from the following atlas cell into this one; those islands are separate
-    // from the actual cat and must not flash during animation.
+    // Retain the connected kitten silhouette. Some older source poses spill a
+    // paw from the following cell into this one; those islands must not flash.
     const count = canvas.width * canvas.height;
     const seen = new Uint8Array(count);
     const queue = new Int32Array(count);
@@ -4635,8 +6953,8 @@ function cleanKittenFrame(image, frame) {
         if (!keep[point])
             pixels.data[point * 4 + 3] = 0;
     paint.putImageData(pixels, 0, 0);
-    kittenFootBaseline.set(canvas, (lowestOpaqueRow + 1) / canvas.height);
-    kittenFrameCache.set(key, canvas);
+    characterFootBaseline.set(canvas, (lowestOpaqueRow + 1) / canvas.height);
+    characterFrameCache.set(key, canvas);
     return canvas;
 }
 function drawKittenFrame(x, y, vx, vy, grounded) {
@@ -4646,23 +6964,78 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
     const image = useAir ? kittenAirArt[selectedCharacter] : kittenPoseArt[selectedCharacter];
     if (!image.complete || !image.naturalWidth)
         return;
-    const idleFrame = Math.floor(elapsed * 5) % 4;
-    const walkFrame = Math.floor(groundTravel / 9) % 4;
+    const expandedWalk = animState === 'walk' && kittenWalkArt[selectedCharacter].naturalWidth === 1792
+        && kittenWalkArt[selectedCharacter].naturalHeight === 1792;
+    const walk = walkPoseBlend(groundTravel, expandedWalk ? 6 : 32, expandedWalk ? 64 : 4, expandedWalk);
+    const airFamily = animState === 'launch' || animState === 'rise'
+        || animState === 'apex' || animState === 'fall' ? animState
+        : animState === 'groundLand' ? 'ground-land'
+            : animState === 'boostContact' ? 'boost-contact'
+                : animState === 'undersideContact' ? lastBellContactDirection === 'side'
+                    ? 'side-contact' : 'underside-contact'
+                    : animState === 'land' ? 'top-contact' : null;
+    const airSheet = airFamily ? kittenMotionArt[selectedCharacter]?.[airFamily] : undefined;
+    const expandedAir = !!airSheet?.complete && (airSheet.naturalWidth === 2000 && airSheet.naturalHeight === 1424
+        || airSheet.naturalWidth === 1280 && airSheet.naturalHeight === 912);
     let frame;
-    if (state === 'title' || state === 'ready' && animState !== 'walk' && animState !== 'crouch')
-        frame = idleFrame;
-    else if (animState === 'walk')
-        frame = 4 + walkFrame;
-    else if (animState === 'crouch')
-        frame = 8 + Math.floor(animStateTime * 9) % 2;
-    else if (animState === 'launch')
-        frame = Math.min(3, Math.floor(animStateTime * 22));
-    else if (animState === 'rise')
-        frame = 4 + Math.min(3, Math.max(0, Math.floor((620 - cat.vy) / 150)));
+    let nextFrame;
+    let blend = 0;
+    if (state === 'title' || state === 'ready' && animState !== 'walk' && animState !== 'crouch') {
+        const pose = spritePoseBlend(elapsed * 5, 4, true);
+        frame = pose.frame;
+        nextFrame = pose.next;
+        blend = pose.blend;
+    }
+    else if (animState === 'walk') {
+        frame = expandedWalk ? walk.frame : 4 + walk.frame;
+        nextFrame = expandedWalk ? walk.next : 4 + walk.next;
+        blend = walk.blend;
+    }
+    else if (animState === 'crouch') {
+        const pose = spritePoseBlend(animStateTime * 9, 2, true);
+        frame = 8 + pose.frame;
+        nextFrame = 8 + pose.next;
+        blend = pose.blend;
+    }
+    else if (expandedAir && animState === 'launch') {
+        frame = Math.round(Math.max(0, Math.min(1, (1180 - vy) / 560)) * 63);
+    }
+    else if (expandedAir && animState === 'rise') {
+        frame = Math.round(Math.max(0, Math.min(1, (620 - vy) / 450)) * 63);
+    }
+    else if (expandedAir && animState === 'fall') {
+        frame = Math.round(Math.max(0, Math.min(1, (-120 - vy) / 1780)) * 63);
+    }
+    else if (expandedAir && animState === 'apex') {
+        frame = Math.round(Math.max(0, Math.min(1, (170 - vy) / 290)) * 63);
+    }
+    else if (expandedAir && animState === 'groundLand') {
+        frame = Math.round(Math.max(0, Math.min(1, animStateTime / 0.25)) * 63);
+    }
+    else if (expandedAir && (animState === 'undersideContact' || animState === 'boostContact'
+        || animState === 'land')) {
+        frame = Math.round(Math.max(0, Math.min(1, animStateTime / (animState === 'land' ? 0.12 : 0.06))) * 63);
+    }
+    else if (animState === 'launch') {
+        const pose = spritePoseBlend(animStateTime * 22, 4, false);
+        frame = pose.frame;
+        nextFrame = pose.next;
+        blend = pose.blend;
+    }
+    else if (animState === 'rise') {
+        const pose = spritePoseBlend((620 - cat.vy) / 150, 4, false);
+        frame = 4 + pose.frame;
+        nextFrame = 4 + pose.next;
+        blend = pose.blend;
+    }
     else if (animState === 'apex')
         frame = 7;
-    else if (animState === 'fall')
-        frame = 8 + Math.floor(animStateTime * 11) % 4;
+    else if (animState === 'fall') {
+        const pose = spritePoseBlend(Math.max(0, Math.min(1, (-120 - cat.vy) / 1780)) * 3, 4, false);
+        frame = 8 + pose.frame;
+        nextFrame = 8 + pose.next;
+        blend = pose.blend;
+    }
     else if (animState === 'land')
         frame = 12;
     else if (animState === 'groundLand')
@@ -4672,12 +7045,19 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
     else if (animState === 'undersideContact')
         frame = lastBellContactDirection === 'side' ? 12 : 13;
     else
-        frame = grounded ? idleFrame : 11;
-    const sprite = cleanKittenFrame(image, frame);
+        frame = grounded ? Math.floor(elapsed * 5) % 4 : 11;
+    nextFrame ??= frame;
+    const packed = expandedWalk || expandedAir;
+    const spriteImage = expandedWalk ? kittenWalkArt[selectedCharacter] : expandedAir ? airSheet : image;
+    const sprite = cleanCharacterFrame(spriteImage, frame, packed ? 8 : 4, packed ? 8 : 4);
     const paintedSize = 96;
     // The generated atlas leaves different amounts of transparent space below
     // each pose. Anchor the visible paws to world ground, not the canvas edge.
-    const top = grounded ? -paintedSize * (kittenFootBaseline.get(sprite) ?? 0.78) + 1 : -paintedSize * 0.72;
+    const launchGroundWeight = animState === 'launch'
+        ? 1 - Math.max(0, Math.min(1, (1180 - vy) / 560)) : 0;
+    const spriteAnchor = characterFootBaseline.get(sprite) ?? 0.78;
+    const top = grounded ? -paintedSize * spriteAnchor + 1
+        : -paintedSize * (0.72 + (spriteAnchor - 0.72) * launchGroundWeight);
     const tilt = grounded ? 0 : Math.max(-0.13, Math.min(0.13, vx / 2500))
         + Math.max(-0.08, Math.min(0.08, -vy / 6500));
     const turnProgress = turnTime / TURN_DURATION;
@@ -4686,7 +7066,28 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
     ctx.translate(x, y);
     ctx.rotate(tilt);
     ctx.scale(facing, 1);
-    ctx.drawImage(sprite, -paintedSize / 2, top, paintedSize, paintedSize);
+    if (blend > 0) {
+        const next = cleanCharacterFrame(spriteImage, nextFrame, packed ? 8 : 4, packed ? 8 : 4);
+        const nextAnchor = characterFootBaseline.get(next) ?? 0.78;
+        const nextTop = grounded ? -paintedSize * nextAnchor + 1
+            : -paintedSize * (0.72 + (nextAnchor - 0.72) * launchGroundWeight);
+        // Build the weighted pose in a transparent surface. Two source-over draws
+        // on the world canvas make their shared opaque pixels translucent halfway
+        // through a transition, so scenery flashes through the kitten.
+        kittenBlendPaint.clearRect(0, 0, kittenBlendCanvas.width, kittenBlendCanvas.height);
+        kittenBlendPaint.globalCompositeOperation = 'source-over';
+        kittenBlendPaint.globalAlpha = 1 - blend;
+        kittenBlendPaint.drawImage(sprite, 0, top + 96, paintedSize, paintedSize);
+        kittenBlendPaint.globalCompositeOperation = 'lighter';
+        kittenBlendPaint.globalAlpha = blend;
+        kittenBlendPaint.drawImage(next, 0, nextTop + 96, paintedSize, paintedSize);
+        kittenBlendPaint.globalAlpha = 1;
+        kittenBlendPaint.globalCompositeOperation = 'source-over';
+        ctx.drawImage(kittenBlendCanvas, -paintedSize / 2, -96);
+    }
+    else {
+        ctx.drawImage(sprite, -paintedSize / 2, top, paintedSize, paintedSize);
+    }
     ctx.restore();
 }
 function drawCat(x, y, vx, vy) {
@@ -5447,6 +7848,16 @@ function renderAchievements() {
         list.append(card);
     });
 }
+/// <reference path="./world-catalog.ts" />
+/// <reference path="./character-assets.ts" />
+/// <reference path="./score-storage.ts" />
+/// <reference path="./input.ts" />
+/// <reference path="./asset-loader.ts" />
+/// <reference path="./session.ts" />
+/// <reference path="./menu-ui.ts" />
+/// <reference path="./effects.ts" />
+/// <reference path="./render-flow.ts" />
+/// <reference path="./simulation.ts" />
 /// <reference path="./chapters.ts" />
 /// <reference path="./progression.ts" />
 /// <reference path="./progression-ui.ts" />
@@ -5462,10 +7873,12 @@ const canvas = document.querySelector('#game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const menuOverlay = document.querySelector('#menu-overlay');
 const boardOverlay = document.querySelector('#board-overlay');
-const NEW_WORLD_ORDER = ['great-yarn-tangle', 'turtleback-world', 'cat-lockup-expedition', 'moonlit-aquarium'];
-function isNewWorld(theme) { return NEW_WORLD_ORDER.includes(theme); }
 const TAU = Math.PI * 2;
 const DPR_MAX = 2;
+const MAX_SIMULATION_STEP = 1 / 120;
+const MAX_FRAME_DELTA = 1 / 20;
+const RENDER_QUALITY_KEY = 'zima-skybells-render-quality';
+let renderQuality = localStorage.getItem(RENDER_QUALITY_KEY) === 'performance' ? 'performance' : 'auto';
 const GROUND_Y = 0;
 const EXPEDITION_GOALS = [14000, 28000, 42000];
 function expeditionGoals() {
@@ -5485,490 +7898,6 @@ const TURN_DURATION = 0.11;
 const ATLAS_CELL_W = 360;
 const ATLAS_CELL_H = 300;
 const ATLAS_COLS = 8;
-const spriteImage = new Image();
-spriteImage.src = 'assets/characters/zima/animation-clean-atlas.webp';
-const zimaIdleKeysImage = new Image();
-zimaIdleKeysImage.src = 'assets/characters/zima/idle-four-keys.webp';
-const zimaIdleSixteenImage = new Image();
-zimaIdleSixteenImage.src = 'assets/characters/zima/idle-sixteen.webp';
-const zimaWalkSixteenImage = new Image();
-zimaWalkSixteenImage.src = 'assets/characters/zima/walk-sixteen.webp';
-const zimaMotionImages = {
-    crouch: new Image(), launch: new Image(), rise: new Image(), apex: new Image(),
-    fall: new Image(), contact: new Image(), sideContact: new Image(), land: new Image(),
-};
-for (const [family, image] of Object.entries(zimaMotionImages)) {
-    const asset = family === 'sideContact' ? 'side-contact' : family;
-    image.src = `assets/characters/zima/${asset}-sixteen.webp`;
-}
-const turnPoseImage = new Image();
-turnPoseImage.src = 'assets/characters/zima/turn-pose.webp';
-const zimaTurnFrontImage = new Image();
-zimaTurnFrontImage.src = 'assets/characters/zima/turn-front.webp';
-const zimaTurnMiddleImage = new Image();
-zimaTurnMiddleImage.src = 'assets/characters/zima/turn-middle.webp';
-const topContactImage = new Image();
-topContactImage.src = 'assets/characters/zima/top-contact.webp';
-const undersideContactImage = new Image();
-undersideContactImage.src = 'assets/characters/zima/underside-contact.webp';
-const airborneBoostImage = new Image();
-airborneBoostImage.src = 'assets/characters/zima/airborne-boost.webp';
-const fallPoseImage = new Image();
-fallPoseImage.src = 'assets/characters/zima/fall-pose.png';
-const fallTuckImage = new Image();
-fallTuckImage.src = 'assets/characters/zima/fall-tuck.png';
-// Preserve the scarf's painted highlights and folds while changing only its
-// blue cloth pixels. Keep one season's derived canvases in memory at a time.
-const SCARF_COLORS = {
-    spring: [218, 126, 164],
-    summer: [65, 165, 153],
-    autumn: [151, 68, 112],
-};
-const scarfArtCache = new Map();
-const MAX_SCARF_TINT_CELLS = 72;
-function seasonalScarfArt(image, key, frame) {
-    if (baseSeason(selectedTheme) === 'winter' || !image.naturalWidth)
-        return image;
-    const cached = scarfArtCache.get(key);
-    if (cached) {
-        scarfArtCache.delete(key);
-        scarfArtCache.set(key, cached);
-        return cached;
-    }
-    const result = document.createElement('canvas');
-    const sourceWidth = frame?.sw ?? image.naturalWidth;
-    const sourceHeight = frame?.sh ?? image.naturalHeight;
-    const scale = Math.min(1, 480 / sourceWidth, 400 / sourceHeight);
-    result.width = Math.round(sourceWidth * scale);
-    result.height = Math.round(sourceHeight * scale);
-    const paint = result.getContext('2d', { willReadFrequently: true });
-    if (frame)
-        paint.drawImage(image, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, result.width, result.height);
-    else
-        paint.drawImage(image, 0, 0, result.width, result.height);
-    const pixels = paint.getImageData(0, 0, result.width, result.height);
-    const data = pixels.data;
-    const color = SCARF_COLORS[baseSeason(selectedTheme)];
-    const limit = key.startsWith('fall') ? 0.73 : frame ? 0.78 : 0.80;
-    const rowStride = result.width * 4;
-    for (let y = 0; y < result.height; y++) {
-        for (let x = 0; x < result.width; x++) {
-            const localX = x / result.width;
-            if (localX > limit)
-                continue; // leave Zima's blue eyes alone
-            const i = y * rowStride + x * 4;
-            const red = data[i], green = data[i + 1], blue = data[i + 2];
-            if (data[i + 3] < 8 || blue - red < 20 || blue - green < 4)
-                continue;
-            const cloth = Math.min(1, (blue - red - 16) / 28, (blue - green) / 18);
-            if (cloth <= 0)
-                continue;
-            const shade = Math.min(1.45, Math.max(0.28, (red * 0.21 + green * 0.72 + blue * 0.07) / 104));
-            for (let channel = 0; channel < 3; channel++) {
-                const tinted = Math.min(255, color[channel] * shade);
-                data[i + channel] = Math.round(data[i + channel] * (1 - cloth) + tinted * cloth);
-            }
-        }
-    }
-    paint.putImageData(pixels, 0, 0);
-    scarfArtCache.set(key, result);
-    if (scarfArtCache.size > MAX_SCARF_TINT_CELLS) {
-        const oldest = scarfArtCache.keys().next();
-        if (!oldest.done)
-            scarfArtCache.delete(oldest.value);
-    }
-    return result;
-}
-const FESTIVAL_ORDER = ['starlight-eve', 'great-egg-hunt', 'fireworks-fair', 'moonlit-masquerade', ...NEW_WORLD_ORDER];
-const THEME_ORDER = ['winter', 'starlight-eve', 'spring', 'great-egg-hunt', 'summer', 'fireworks-fair', 'autumn', 'moonlit-masquerade', ...NEW_WORLD_ORDER];
-const FESTIVAL_BASE = {
-    'starlight-eve': 'winter', 'great-egg-hunt': 'spring',
-    'fireworks-fair': 'summer', 'moonlit-masquerade': 'autumn',
-    'great-yarn-tangle': 'spring', 'turtleback-world': 'summer',
-    'cat-lockup-expedition': 'autumn', 'moonlit-aquarium': 'winter',
-};
-function isFestival(theme) { return theme in FESTIVAL_BASE; }
-function baseSeason(theme) { return isFestival(theme) ? FESTIVAL_BASE[theme] : theme; }
-const FESTIVAL_COST = {
-    'starlight-eve': 30, 'great-egg-hunt': 45, 'fireworks-fair': 60, 'moonlit-masquerade': 75,
-    'great-yarn-tangle': 90, 'turtleback-world': 105,
-    'cat-lockup-expedition': 120, 'moonlit-aquarium': 135,
-};
-const THEME_META = {
-    winter: { label: 'Winter', subtitle: 'Moonlit snow and ringing bells', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#9fe8da', card: '#173c56' },
-    spring: { label: 'Spring', subtitle: 'Rain, blossoms, and dragonflies', normal: 'Raindrop', medium: 'Blossom', strong: 'Glow Bloom', airborne: 'Dragonfly', accent: '#ff96cf', card: '#2b5f60' },
-    summer: { label: 'Summer', subtitle: 'Sunflowers, swallows, and warm fields', normal: 'Sunflower', medium: 'Golden Bloom', strong: 'Radiant Flower', airborne: 'Swallow', accent: '#ffd36d', card: '#5c7c2f' },
-    autumn: { label: 'Autumn', subtitle: 'Pumpkins, crows, and harvest fields', normal: 'Pumpkin', medium: 'Harvest Gourd', strong: "Jack-o'-Lantern", airborne: 'Crow', accent: '#ffb062', card: '#75411c' },
-    'starlight-eve': { label: 'Starlight Eve', subtitle: 'An alpine harbor beneath an astronomical lighthouse', normal: 'Star Bell', medium: 'Moon Bell', strong: 'Astral Bell', airborne: 'Snowy Owl', accent: '#b9dfff', card: '#26365b' },
-    'great-egg-hunt': { label: 'Great Egg Hunt', subtitle: 'Terraced gardens and a cliffside conservatory', normal: 'Painted Egg', medium: 'Bloom Egg', strong: 'Golden Egg', airborne: 'Garden Butterfly', accent: '#f6a3b4', card: '#53705a' },
-    'fireworks-fair': { label: 'Fireworks Fair', subtitle: 'A coastal pier under a summer festival sky', normal: 'Pinwheel', medium: 'Festival Wheel', strong: 'Radiant Wheel', airborne: 'Flying Fish', accent: '#ffc778', card: '#345a83' },
-    'moonlit-masquerade': { label: 'Moonlit Masquerade', subtitle: 'Treehouses and lanterns above an autumn forest', normal: 'Lantern', medium: 'Moon Lantern', strong: 'Ghost Lantern', airborne: 'Friendly Bat', accent: '#e4a5d6', card: '#51395d' },
-    'great-yarn-tangle': { label: 'The Great Yarn Tangle', subtitle: 'A knitted world rising to a starry loom', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Dragonfly', accent: '#f3b6a6', card: '#874b68' },
-    'turtleback-world': { label: 'Turtleback World', subtitle: 'A tiny landscape on a giant turtle', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Swallow', accent: '#b6d39a', card: '#4e7a65' },
-    'cat-lockup-expedition': { label: 'Cat Lockup Expedition', subtitle: 'A warm rescue climb through old stone towers', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Crow', accent: '#ffd195', card: '#405479' },
-    'moonlit-aquarium': { label: 'Moonlit Aquarium', subtitle: 'An ocean within a moonlit room', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#a7e5ee', card: '#2c587c' },
-};
-const CHARACTER_ORDER = ['zima', 'earl-grey', 'betty-davis', 'gracie-bell'];
-const CHARACTER_META = {
-    zima: { name: 'Zima', hint: 'Bright adventurer', portrait: 'assets/characters/zima/turn-pose.webp' },
-    'earl-grey': { name: 'Earl Grey', hint: 'Sturdy explorer', portrait: 'assets/characters/earl-grey/idle.png' },
-    'betty-davis': { name: 'Betty Davis', hint: 'Petite wanderer', portrait: 'assets/characters/betty-davis/idle.png' },
-    'gracie-bell': { name: 'Gracie Bell', hint: 'Graceful climber', portrait: 'assets/characters/gracie-bell/idle.png' },
-};
-const kittenArt = {};
-const kittenPoseArt = {};
-const kittenAirArt = {};
-for (const character of CHARACTER_ORDER) {
-    const image = new Image();
-    image.src = `assets/characters/${character}/kitten.webp`;
-    kittenArt[character] = image;
-    const poses = new Image();
-    poses.src = `assets/characters/${character}/kitten-poses.webp`;
-    kittenPoseArt[character] = poses;
-    const air = new Image();
-    air.src = `assets/characters/${character}/kitten-air-poses.webp`;
-    kittenAirArt[character] = air;
-}
-const COMPANION_IDS = ['earl-grey', 'betty-davis', 'gracie-bell'];
-const COMPANION_POSES = ['idle', 'walk', 'rise', 'fall', 'contact', 'land'];
-const companionArt = {};
-const earlWalkKeysImage = new Image();
-earlWalkKeysImage.src = 'assets/characters/earl-grey/walk-keys.webp';
-const bettyWalkKeysImage = new Image();
-bettyWalkKeysImage.src = 'assets/characters/betty-davis/walk-keys.webp';
-const gracieWalkKeysImage = new Image();
-gracieWalkKeysImage.src = 'assets/characters/gracie-bell/walk-keys.webp';
-const companionWalkKeys = {
-    'earl-grey': earlWalkKeysImage, 'betty-davis': bettyWalkKeysImage, 'gracie-bell': gracieWalkKeysImage,
-};
-const companionWalkSixteen = {};
-const companionIdleSixteen = {};
-for (const character of COMPANION_IDS) {
-    companionWalkSixteen[character] = new Image();
-    companionWalkSixteen[character].src = `assets/characters/${character}/walk-sixteen.webp`;
-    companionIdleSixteen[character] = new Image();
-    companionIdleSixteen[character].src = `assets/characters/${character}/idle-sixteen.webp`;
-}
-const companionMotionKeys = {};
-for (const character of COMPANION_IDS) {
-    const images = {};
-    for (const family of ['crouch', 'launch', 'rise', 'apex', 'fall']) {
-        images[family] = new Image();
-        images[family].src = `assets/characters/${character}/${family}-keys.webp`;
-    }
-    companionMotionKeys[character] = images;
-}
-const earlEventArt = {
-    launch: new Image(), apex: new Image(), fallTuck: new Image(), recover: new Image(),
-    sideContact: new Image(), topContact: new Image(), undersideContact: new Image(),
-    boostContact: new Image(), turn: new Image(),
-};
-earlEventArt.launch.src = 'assets/characters/earl-grey/launch.webp';
-earlEventArt.apex.src = 'assets/characters/earl-grey/apex.webp';
-earlEventArt.fallTuck.src = 'assets/characters/earl-grey/fall-tuck.webp';
-earlEventArt.recover.src = 'assets/characters/earl-grey/recover.webp';
-earlEventArt.sideContact.src = 'assets/characters/earl-grey/side-contact.webp';
-earlEventArt.topContact.src = 'assets/characters/earl-grey/top-contact.webp';
-earlEventArt.undersideContact.src = 'assets/characters/earl-grey/underside-contact.webp';
-earlEventArt.boostContact.src = 'assets/characters/earl-grey/boost-contact.webp';
-earlEventArt.turn.src = 'assets/characters/earl-grey/turn.webp';
-function companionEventImages(character) {
-    const names = {
-        launch: 'launch', apex: 'apex', fallTuck: 'fall-tuck', recover: 'recover',
-        sideContact: 'side-contact', topContact: 'top-contact',
-        undersideContact: 'underside-contact', boostContact: 'boost-contact', turn: 'turn',
-    };
-    const images = {};
-    for (const key of Object.keys(names)) {
-        images[key] = new Image();
-        images[key].src = `assets/characters/${character}/${names[key]}.webp`;
-    }
-    return images;
-}
-const companionEventArt = {
-    'earl-grey': earlEventArt,
-    'betty-davis': companionEventImages('betty-davis'),
-    'gracie-bell': companionEventImages('gracie-bell'),
-};
-const companionArtState = { 'earl-grey': 'loading', 'betty-davis': 'loading', 'gracie-bell': 'loading' };
-const companionTintCache = new Map();
-const COMPANION_CLOTH = {
-    'earl-grey': { winter: [106, 132, 178], spring: [181, 119, 153], summer: [104, 152, 113], autumn: [163, 94, 69] },
-    'betty-davis': { winter: [138, 169, 193], spring: [177, 118, 168], summer: [203, 165, 104], autumn: [167, 104, 132] },
-    'gracie-bell': { winter: [111, 151, 183], spring: [185, 139, 171], summer: [81, 164, 157], autumn: [193, 147, 83] },
-};
-const GRACIE_RIBBON_BOUNDS = {
-    idle: [420, 145, 580, 260], walk: [425, 145, 585, 265],
-    rise: [375, 115, 510, 205], fall: [390, 185, 495, 340],
-    contact: [410, 120, 565, 255], land: [410, 145, 580, 275],
-};
-function seasonalCompanionArt(character, pose, sourceOverride) {
-    const source = sourceOverride ?? companionArt[character][pose];
-    if ((baseSeason(selectedTheme) === 'autumn' && character === 'gracie-bell') || (baseSeason(selectedTheme) === 'spring' && character === 'betty-davis'))
-        return source;
-    const key = `${character}:${pose}:${selectedTheme}:${sourceOverride?.src ?? 'base'}`;
-    const cached = companionTintCache.get(key);
-    if (cached)
-        return cached;
-    const result = document.createElement('canvas');
-    result.width = source.naturalWidth;
-    result.height = source.naturalHeight;
-    const paint = result.getContext('2d', { willReadFrequently: true });
-    paint.drawImage(source, 0, 0);
-    const pixels = paint.getImageData(0, 0, result.width, result.height);
-    const data = pixels.data;
-    const target = COMPANION_CLOTH[character][baseSeason(selectedTheme)];
-    for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] < 16)
-            continue;
-        if (character === 'gracie-bell') {
-            const x = (i / 4) % result.width, y = Math.floor(i / 4 / result.width);
-            const motionAtlas = sourceOverride && result.height === 356 && result.width % 500 === 0;
-            const [left, top, right, bottom] = motionAtlas
-                ? [220, 85, 430, 270] : GRACIE_RIBBON_BOUNDS[pose];
-            const localX = motionAtlas ? x % 500 : x;
-            if (localX < left || localX > right || y < top || y > bottom)
-                continue;
-        }
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const high = Math.max(r, g, b), low = Math.min(r, g, b), span = high - low;
-        if (high < 28 || span < 10)
-            continue;
-        const saturation = span / high;
-        let hue = high === r ? 60 * ((g - b) / span % 6) : high === g ? 60 * ((b - r) / span + 2) : 60 * ((r - g) / span + 4);
-        if (hue < 0)
-            hue += 360;
-        const cloth = character === 'earl-grey' ? hue >= 45 && hue <= 100 && saturation > 0.16
-            : character === 'betty-davis' ? hue >= 275 && hue <= 345 && saturation > 0.10
-                : hue >= 25 && hue <= 50 && saturation > 0.48 && high > 75;
-        if (!cloth)
-            continue;
-        const shade = Math.max(0.30, Math.min(1.4, (r * 0.21 + g * 0.72 + b * 0.07) / 120));
-        for (let channel = 0; channel < 3; channel++)
-            data[i + channel] = Math.min(255, Math.round(target[channel] * shade));
-    }
-    paint.putImageData(pixels, 0, 0);
-    companionTintCache.set(key, result);
-    return result;
-}
-for (const character of COMPANION_IDS) {
-    const poses = {};
-    companionArt[character] = poses;
-    let loaded = 0;
-    for (const pose of COMPANION_POSES) {
-        const image = new Image();
-        image.onload = () => { if (++loaded === COMPANION_POSES.length)
-            companionArtState[character] = 'ready'; };
-        image.onerror = () => { companionArtState[character] = 'failed'; console.error(`${character} ${pose} art failed to load.`); };
-        image.src = `assets/characters/${character}/${pose}.png`;
-        poses[pose] = image;
-    }
-}
-const SCENE_ASSET_PATHS = {
-    winter: { sky: 'assets/themes/winter/sky.webp', far: 'assets/themes/winter/far-mountains.webp', mid: 'assets/themes/winter/mid-village.webp', near: 'assets/themes/winter/mid-pines.webp', ground: 'assets/themes/winter/ground-front.webp' },
-    spring: { sky: 'assets/themes/spring/sky.webp', far: 'assets/themes/spring/far.webp', mid: 'assets/themes/spring/mid.webp', near: 'assets/themes/spring/near.webp', ground: 'assets/themes/spring/ground.webp' },
-    summer: { sky: 'assets/themes/summer/sky.webp', far: 'assets/themes/summer/far.webp', mid: 'assets/themes/summer/mid.webp', near: 'assets/themes/summer/near.webp', ground: 'assets/themes/summer/ground.webp', prop: 'assets/themes/summer/windmill-prop.webp' },
-    autumn: { sky: 'assets/themes/autumn/sky.webp', far: 'assets/themes/autumn/far.webp', mid: 'assets/themes/autumn/mid.webp', near: 'assets/themes/autumn/near.webp', ground: 'assets/themes/autumn/ground.webp', prop: 'assets/themes/autumn/scarecrow-prop.webp' },
-    'starlight-eve': { sky: 'assets/themes/winter/sky.webp', far: 'assets/themes/winter/far-mountains.webp', mid: 'assets/themes/winter/mid-village.webp', near: 'assets/themes/winter/mid-pines.webp', ground: 'assets/themes/starlight-eve/ground.png' },
-    'great-egg-hunt': { sky: 'assets/themes/spring/sky.webp', far: 'assets/themes/spring/far.webp', mid: 'assets/themes/spring/mid.webp', near: 'assets/themes/spring/near.webp', ground: 'assets/themes/great-egg-hunt/ground.png' },
-    'fireworks-fair': { sky: 'assets/themes/summer/sky.webp', far: 'assets/themes/summer/far.webp', mid: 'assets/themes/summer/mid.webp', near: 'assets/themes/summer/near.webp', ground: 'assets/themes/fireworks-fair/ground.png' },
-    'moonlit-masquerade': { sky: 'assets/themes/autumn/sky.webp', far: 'assets/themes/autumn/far.webp', mid: 'assets/themes/autumn/mid.webp', near: 'assets/themes/autumn/near.webp', ground: 'assets/themes/moonlit-masquerade/ground.png' },
-};
-for (const theme of NEW_WORLD_ORDER)
-    SCENE_ASSET_PATHS[theme] = {
-        ...SCENE_ASSET_PATHS[baseSeason(theme)], ground: `assets/themes/${theme}/ground.webp`, prop: undefined,
-    };
-const SCENE_LAYOUT = {
-    winter: { far: [0.15, 0.76], mid: [0.36, 0.62], near: [0.18, 0.70], groundSurface: 0.75 },
-    spring: { far: [0.15, 0.75], mid: [0.32, 0.65], near: [0.00, 0.90], groundSurface: 0.70 },
-    summer: { far: [0.15, 0.75], mid: [0.34, 0.64], near: [0.10, 0.80], groundSurface: 0.69 },
-    autumn: { far: [0.15, 0.75], mid: [0.18, 0.78], near: [0.00, 0.90], groundSurface: 0.70 },
-    'starlight-eve': { far: [0.15, 0.76], mid: [0.36, 0.62], near: [0.18, 0.70], groundSurface: 0.75 },
-    'great-egg-hunt': { far: [0.15, 0.75], mid: [0.32, 0.65], near: [0.00, 0.90], groundSurface: 0.70 },
-    'fireworks-fair': { far: [0.15, 0.75], mid: [0.34, 0.64], near: [0.10, 0.80], groundSurface: 0.69 },
-    'moonlit-masquerade': { far: [0.15, 0.75], mid: [0.18, 0.78], near: [0.00, 0.90], groundSurface: 0.70 },
-};
-for (const theme of NEW_WORLD_ORDER)
-    SCENE_LAYOUT[theme] = SCENE_LAYOUT[baseSeason(theme)];
-SCENE_LAYOUT['great-yarn-tangle'] = { ...SCENE_LAYOUT.spring, groundSurface: 0.155 };
-SCENE_LAYOUT['turtleback-world'] = { ...SCENE_LAYOUT.spring, groundSurface: 0.055 };
-SCENE_LAYOUT['cat-lockup-expedition'] = { ...SCENE_LAYOUT.autumn, groundSurface: 0.31 };
-SCENE_LAYOUT['moonlit-aquarium'] = { ...SCENE_LAYOUT.winter, groundSurface: 0.37 };
-const sceneAssets = {};
-const sceneAssetState = Object.fromEntries(THEME_ORDER.map(theme => [theme, 'idle']));
-let groundFrontCache = null;
-const winterReeds = new Image();
-winterReeds.src = 'assets/themes/winter/winter-snow-reeds.webp';
-const springFlowerBank = new Image();
-springFlowerBank.src = 'assets/themes/spring/spring-flower-bank.webp';
-function preloadImage(src) {
-    return new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error(`Could not load ${src}`));
-        image.src = src;
-    });
-}
-function softenLayerEdges(image, fadeTop, clearLowAlpha = false) {
-    const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const layerCtx = canvas.getContext('2d');
-    layerCtx.drawImage(image, 0, 0);
-    if (clearLowAlpha) {
-        // Spring's near painting carries a low-alpha wash through the play lane.
-        // Remove that wash while retaining the painted silhouettes and their soft edges.
-        const pixels = layerCtx.getImageData(0, 0, canvas.width, canvas.height);
-        for (let offset = 3; offset < pixels.data.length; offset += 4) {
-            const alpha = pixels.data[offset];
-            if (alpha <= 24)
-                pixels.data[offset] = 0;
-            else if (alpha < 64)
-                pixels.data[offset] = Math.round(alpha * (alpha - 24) / 40);
-        }
-        layerCtx.putImageData(pixels, 0, 0);
-    }
-    layerCtx.globalCompositeOperation = 'destination-in';
-    const fade = layerCtx.createLinearGradient(0, 0, 0, image.naturalHeight);
-    fade.addColorStop(0, fadeTop ? 'rgba(255,255,255,0)' : '#fff');
-    if (fadeTop)
-        fade.addColorStop(0.10, '#fff');
-    fade.addColorStop(0.73, '#fff');
-    fade.addColorStop(1, 'rgba(255,255,255,0)');
-    layerCtx.fillStyle = fade;
-    layerCtx.fillRect(0, 0, canvas.width, canvas.height);
-    return canvas;
-}
-function softenSkyTop(image) {
-    const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const paint = canvas.getContext('2d');
-    paint.drawImage(image, 0, 0);
-    paint.globalCompositeOperation = 'destination-in';
-    const edge = paint.createLinearGradient(0, 0, 0, image.naturalHeight * 0.10);
-    edge.addColorStop(0, 'rgba(255,255,255,0)');
-    edge.addColorStop(1, '#fff');
-    paint.fillStyle = edge;
-    paint.fillRect(0, 0, canvas.width, canvas.height);
-    return canvas;
-}
-function loadSceneAssets(theme) {
-    if (sceneAssetState[theme] !== 'idle')
-        return;
-    sceneAssetState[theme] = 'loading';
-    const paths = SCENE_ASSET_PATHS[theme];
-    const layout = SCENE_LAYOUT[theme];
-    const layers = Promise.all([paths.sky, paths.far, paths.mid, paths.near, paths.ground].map(preloadImage));
-    const propAsset = paths.prop ? preloadImage(paths.prop).catch(error => { console.warn(`${theme} landmark art unavailable.`, error); return null; }) : Promise.resolve(null);
-    void Promise.all([layers, propAsset]).then(([[sky, far, mid, near, ground], prop]) => {
-        if (isFestival(theme) && theme !== selectedTheme) {
-            sceneAssetState[theme] = 'idle';
-            return;
-        }
-        sceneAssets[theme] = {
-            sky: softenSkyTop(sky),
-            far: { image: far, depth: 0.05, top: layout.far[0], height: layout.far[1] },
-            mid: { image: mid, depth: 0.12, top: layout.mid[0], height: layout.mid[1] },
-            near: { image: softenLayerEdges(near, theme === 'spring' || theme === 'autumn', theme === 'spring'), depth: 0.38, top: layout.near[0], height: layout.near[1] },
-            ground,
-            prop,
-            groundSurface: layout.groundSurface,
-            groundHeight: theme === 'moonlit-masquerade' ? 0.90 : 0.46,
-        };
-        sceneAssetState[theme] = 'ready';
-    }).catch(error => {
-        if (isFestival(theme) && theme !== selectedTheme) {
-            sceneAssetState[theme] = 'idle';
-            return;
-        }
-        console.error(`${theme} scene art preload failed; using existing scenery fallback.`, error);
-        sceneAssetState[theme] = 'failed';
-        ensureLegacyArt(theme);
-    });
-}
-function loadThemeImage(src) {
-    const img = new Image();
-    img.src = src;
-    return img;
-}
-const THEME_ART = {};
-function ensureLegacyArt(theme) {
-    if (THEME_ART[theme])
-        return;
-    THEME_ART[theme] = {
-        bg: loadThemeImage(`assets/seasonal/${baseSeason(theme)}-painted-bg.png`),
-        ground: loadThemeImage(`assets/seasonal/${baseSeason(theme)}-painted-ground.png`),
-    };
-}
-const OBJECT_BOUNDS = {
-    winter: [{ x: 95, y: 88, w: 513, h: 577 }, { x: 704, y: 88, w: 629, h: 580 }, { x: 1437, y: 76, w: 570, h: 616 }],
-    spring: [{ x: 138, y: 74, w: 391, h: 601 }, { x: 693, y: 87, w: 605, h: 584 }, { x: 1368, y: 63, w: 645, h: 606 }],
-    summer: [{ x: 25, y: 60, w: 630, h: 625 }, { x: 698, y: 77, w: 667, h: 609 }, { x: 1365, y: 40, w: 670, h: 680 }],
-    autumn: [{ x: 59, y: 74, w: 623, h: 603 }, { x: 682, y: 27, w: 582, h: 677 }, { x: 1376, y: 72, w: 618, h: 614 }],
-    'starlight-eve': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
-    'great-egg-hunt': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
-    'fireworks-fair': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
-    'moonlit-masquerade': [{ x: 0, y: 0, w: 683, h: 768 }, { x: 683, y: 0, w: 682, h: 768 }, { x: 1365, y: 0, w: 683, h: 768 }],
-};
-for (const theme of NEW_WORLD_ORDER)
-    OBJECT_BOUNDS[theme] = [
-        { x: 0, y: 0, w: 724, h: 724 },
-        { x: 724, y: 0, w: 724, h: 724 },
-        { x: 1448, y: 0, w: 724, h: 724 },
-    ];
-const INTERACTION_ASSET_PATHS = {
-    winter: { objects: 'assets/themes/winter/objects-atlas.webp', airborne: 'assets/themes/winter/airborne-atlas.webp' },
-    spring: { objects: 'assets/themes/spring/objects-atlas.webp', airborne: 'assets/themes/spring/airborne-atlas.webp' },
-    summer: { objects: 'assets/themes/summer/objects-atlas.webp', airborne: 'assets/themes/summer/airborne-atlas.webp' },
-    autumn: { objects: 'assets/themes/autumn/objects-atlas.webp', airborne: 'assets/themes/autumn/airborne-atlas.webp' },
-    'starlight-eve': { objects: 'assets/themes/starlight-eve/targets.png', airborne: 'assets/themes/starlight-eve/visitor.png' },
-    'great-egg-hunt': { objects: 'assets/themes/great-egg-hunt/targets.png', airborne: 'assets/themes/great-egg-hunt/visitor.png' },
-    'fireworks-fair': { objects: 'assets/themes/fireworks-fair/targets.png', airborne: 'assets/themes/fireworks-fair/visitor.png' },
-    'moonlit-masquerade': { objects: 'assets/themes/moonlit-masquerade/targets.png', airborne: 'assets/themes/moonlit-masquerade/visitor.png' },
-};
-for (const theme of NEW_WORLD_ORDER)
-    INTERACTION_ASSET_PATHS[theme] = {
-        objects: `assets/themes/${theme}/targets.webp`, airborne: `assets/themes/${theme}/visitor.webp`,
-    };
-const interactionAssets = {};
-const interactionAssetState = Object.fromEntries(THEME_ORDER.map(theme => [theme, 'idle']));
-function loadInteractionAssets(theme) {
-    if (interactionAssetState[theme] !== 'idle')
-        return;
-    interactionAssetState[theme] = 'loading';
-    const paths = INTERACTION_ASSET_PATHS[theme];
-    void Promise.all([preloadImage(paths.objects), preloadImage(paths.airborne)]).then(([objects, airborne]) => {
-        if (isFestival(theme) && theme !== selectedTheme) {
-            interactionAssetState[theme] = 'idle';
-            return;
-        }
-        interactionAssets[theme] = { objects, airborne };
-        interactionAssetState[theme] = 'ready';
-    }).catch(error => {
-        if (isFestival(theme) && theme !== selectedTheme) {
-            interactionAssetState[theme] = 'idle';
-            return;
-        }
-        console.error(`${theme} object art preload failed; using vector fallbacks.`, error);
-        interactionAssetState[theme] = 'failed';
-    });
-}
-function loadSelectedThemeArt(theme) {
-    loadSceneAssets(theme);
-    loadInteractionAssets(theme);
-    loadContinuousSeason(theme);
-    loadUpperRealm(theme);
-    loadFestivalBed(theme);
-}
-function selectedArtLoading() {
-    return interactionAssetState[selectedTheme] === 'loading' || sceneAssetState[selectedTheme] === 'loading'
-        || continuousState[selectedTheme] === 'loading'
-        || upperRealmArt[selectedTheme].state === 'loading'
-        || (selectedForm === 'kitten' ? !kittenArt[selectedCharacter].complete || !kittenPoseArt[selectedCharacter].complete
-            || !kittenAirArt[selectedCharacter].complete
-            : selectedCharacter !== 'zima' && companionArtState[selectedCharacter] === 'loading');
-}
 function atlasFrame(index) {
     const packed = CLEAN_FRAME_INDEX.get(index);
     if (packed === undefined)
@@ -6079,348 +8008,7 @@ let scoreboardPageCount = 1;
 let scoreboardPrevRect = null;
 let scoreboardNextRect = null;
 let scoreboardModeRects = [];
-function parseStoredScore(value) {
-    if (typeof value === 'string' && /^\d+$/.test(value))
-        return { score: BigInt(value), approximate: false };
-    if (typeof value === 'string' && /^\d+(?:\.\d+)?e\+?\d+$/i.test(value)) {
-        const parsed = parseStoredScore(Number(value));
-        return parsed ? { score: parsed.score, approximate: true } : null;
-    }
-    if (typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0) {
-        const decimal = value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 0 });
-        return { score: BigInt(decimal), approximate: !Number.isSafeInteger(value) };
-    }
-    return null;
-}
-let scoreHistory = (() => {
-    try {
-        const saved = JSON.parse(localStorage.getItem('zima-skybells-scores') || '[]');
-        return Array.isArray(saved) ? saved.flatMap(r => {
-            if (!r || typeof r !== 'object')
-                return [];
-            const parsed = parseStoredScore(r?.score);
-            if (!parsed || !Number.isSafeInteger(r.bounces) || !Number.isSafeInteger(r.multiplier) ||
-                !THEME_ORDER.includes(r.theme) || (r.mode !== 'classic' && r.mode !== 'zen' && r.mode !== 'expedition'))
-                return [];
-            return [{ score: parsed.score, approximate: Boolean(r.approximate) || parsed.approximate,
-                    equipped: r.equipped === true,
-                    bounces: r.bounces, multiplier: r.multiplier,
-                    retries: Number.isSafeInteger(r.retries) ? r.retries : undefined, theme: r.theme, mode: r.mode,
-                    cat: CHARACTER_ORDER.includes(r.cat) ? r.cat : 'zima', kitten: r.kitten === true,
-                    at: Number.isFinite(r.at) ? r.at : 0 }];
-        }) : [];
-    }
-    catch {
-        return [];
-    }
-})();
-const legacyBest = parseStoredScore(localStorage.getItem('zima-skybells-legacy-best') || localStorage.getItem('zima-skybells-best'));
-if (legacyBest) {
-    legacyBest.approximate ||= localStorage.getItem('zima-skybells-legacy-best-approx') === '1';
-    localStorage.setItem('zima-skybells-legacy-best', legacyBest.score.toString());
-    localStorage.setItem('zima-skybells-legacy-best-approx', legacyBest.approximate ? '1' : '0');
-}
-const GAME_MODES = ['classic', 'zen', 'expedition'];
-function openScoreboard() {
-    if (document.querySelector('.dialog-overlay:not([hidden])'))
-        return;
-    scoreboardMode = selectedMode;
-    scoreboardPage = 0;
-    scoreboardOpen = true;
-    syncDomUi();
-    document.querySelector('#close-scores')?.focus();
-}
-function closeScoreboard() {
-    scoreboardOpen = false;
-    syncDomUi();
-    if (state === 'title')
-        document.querySelector('#open-scores')?.focus();
-    else
-        canvas.focus();
-}
-let lastMenuUi = '';
-let lastBoardUi = '';
-let lastHotbarContext = '';
-let worldCarouselStart = 0;
-const WORLDS_PER_PAGE = 3;
-function syncWorldCarousel() {
-    const cards = Array.from(document.querySelectorAll('#season-options [data-season]'));
-    cards.forEach((card, index) => { card.hidden = index < worldCarouselStart || index >= worldCarouselStart + WORLDS_PER_PAGE; });
-    const prev = document.querySelector('#world-prev');
-    const next = document.querySelector('#world-next');
-    if (prev)
-        prev.disabled = worldCarouselStart === 0;
-    if (next)
-        next.disabled = worldCarouselStart >= THEME_ORDER.length - WORLDS_PER_PAGE;
-}
-function syncDomUi() {
-    const devControls = document.querySelector('#dev-controls');
-    if (devControls)
-        devControls.hidden = !(LOCAL_TEST_BUILD && devMode);
-    const devStatus = document.querySelector('#dev-status');
-    if (devStatus) {
-        devStatus.hidden = !(LOCAL_TEST_BUILD && devMode);
-        devStatus.textContent = `LOCAL TEST · ${devFlight ? 'FLIGHT ON (W/S)' : 'F: FLIGHT'} · ${devFish} test fish`;
-    }
-    const inventory = document.querySelector('#powerup-bar');
-    if (inventory)
-        inventory.hidden = state === 'title';
-    const inventoryStatus = document.querySelector('#powerup-status');
-    if (inventoryStatus)
-        inventoryStatus.hidden = state === 'title';
-    const hotbarContext = `${state}|${selectedMode}`;
-    if (hotbarContext !== lastHotbarContext) {
-        lastHotbarContext = hotbarContext;
-        refreshProgressUi();
-    }
-    if (menuOverlay) {
-        menuOverlay.hidden = state !== 'title' || scoreboardOpen;
-        const signature = `${selectedTheme}|${selectedMode}|${selectedCharacter}|${selectedForm}|${bestForMode()}|${selectedArtLoading()}|${progress.fish}|${progress.unlockedFestivals.join(',')}|${progress.unlockedKittens.join(',')}|${devMode}`;
-        if (signature !== lastMenuUi) {
-            lastMenuUi = signature;
-            menuOverlay.style.setProperty('--accent', themeMeta().accent);
-            menuOverlay.querySelectorAll('[data-season]').forEach(button => {
-                const theme = button.dataset.season;
-                const locked = !festivalUnlocked(theme);
-                button.setAttribute('aria-pressed', String(theme === selectedTheme));
-                button.classList.toggle('locked', locked);
-                button.setAttribute('aria-label', locked ? `${THEME_META[theme].label}. Unlock for ${FESTIVAL_COST[theme]} fish.` : THEME_META[theme].label);
-                const price = button.querySelector('.world-price');
-                if (price)
-                    price.textContent = locked ? `${FESTIVAL_COST[theme]} fish` : 'Unlocked';
-            });
-            menuOverlay.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === selectedMode)));
-            menuOverlay.querySelectorAll('[data-character]').forEach(button => {
-                const character = button.dataset.character;
-                const kitten = button.dataset.form === 'kitten';
-                const locked = kitten && !kittenUnlocked(character);
-                button.setAttribute('aria-pressed', String(character === selectedCharacter && (kitten ? 'kitten' : 'adult') === selectedForm));
-                button.classList.toggle('locked', locked);
-                const hint = button.querySelector('small');
-                if (hint && kitten)
-                    hint.textContent = locked ? `${KITTEN_COST[character]} fish` : 'Unlocked';
-            });
-            const desc = menuOverlay.querySelector('#menu-description');
-            if (desc)
-                desc.textContent = `${selectedForm === 'kitten' ? 'Kitten ' : ''}${CHARACTER_META[selectedCharacter].name} explores ${themeMeta().subtitle.toLowerCase()}. ${selectedMode === 'expedition' ? 'Reach the summit through two base camps.' : selectedMode === 'zen' ? 'Land safely and launch again with your score.' : 'Keep the chain alive for your best climb.'}`;
-            const best = menuOverlay.querySelector('#menu-best');
-            if (best)
-                best.textContent = `${selectedMode.toUpperCase()} best: ${formatScore(bestForMode())}`;
-            const start = menuOverlay.querySelector('#start-game');
-            if (start) {
-                const unavailable = selectedForm === 'kitten' ? (kittenArt[selectedCharacter].complete && !kittenArt[selectedCharacter].naturalWidth)
-                    || (kittenPoseArt[selectedCharacter].complete && !kittenPoseArt[selectedCharacter].naturalWidth)
-                    || (kittenAirArt[selectedCharacter].complete && !kittenAirArt[selectedCharacter].naturalWidth)
-                    : selectedCharacter !== 'zima' && companionArtState[selectedCharacter] === 'failed';
-                start.disabled = selectedArtLoading() || unavailable || (selectedForm === 'kitten'
-                    && (!kittenArt[selectedCharacter].naturalWidth || !kittenPoseArt[selectedCharacter].naturalWidth
-                        || !kittenAirArt[selectedCharacter].naturalWidth));
-                start.textContent = unavailable ? 'Cat art unavailable' : selectedArtLoading() ? 'Loading art…' : 'Start climb';
-            }
-        }
-    }
-    if (boardOverlay) {
-        boardOverlay.hidden = !scoreboardOpen;
-        const signature = `${scoreboardOpen}|${scoreboardMode}|${score}|${scoreHistory.length}|${bestForMode(scoreboardMode)}`;
-        if (scoreboardOpen && signature !== lastBoardUi) {
-            lastBoardUi = signature;
-            boardOverlay.style.setProperty('--accent', themeMeta().accent);
-            boardOverlay.querySelectorAll('[data-board-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.boardMode === scoreboardMode)));
-            const summary = boardOverlay.querySelector('#board-summary');
-            if (summary) {
-                summary.replaceChildren();
-                const line = (label, value) => {
-                    const p = document.createElement('p');
-                    const strong = document.createElement('strong');
-                    strong.textContent = `${label}: `;
-                    p.append(strong, document.createTextNode(value));
-                    summary.append(p);
-                };
-                line('Standard best', `${formatScore(bestForMode(scoreboardMode))}${bestIsApproximate(scoreboardMode) ? ' (approximate legacy value)' : ''}`);
-                line('Equipped best', formatScore(bestEquippedForMode(scoreboardMode)));
-                if (scoreboardMode === selectedMode)
-                    line('Current', formatScore(score));
-                if (legacyBest?.score)
-                    line('Legacy best, mode unknown', `${formatScore(legacyBest.score)}${legacyBest.approximate ? ' (approximate)' : ''}`);
-            }
-            const list = boardOverlay.querySelector('#board-records');
-            if (list) {
-                list.replaceChildren();
-                const rows = scoreHistory.filter(run => run.mode === scoreboardMode);
-                if (!rows.length) {
-                    const empty = document.createElement('li');
-                    empty.textContent = 'Finish a run to add a score for this mode.';
-                    list.append(empty);
-                }
-                rows.forEach((run, index) => {
-                    const item = document.createElement('li');
-                    const meta = document.createElement('span');
-                    meta.className = 'record-meta';
-                    meta.textContent = `#${index + 1} · ${run.equipped ? 'EQUIPPED' : 'STANDARD'} · ${run.kitten ? 'Kitten ' : ''}${CHARACTER_META[run.cat].name} · ${run.theme.toUpperCase()} · ${run.bounces} bounces · x${run.multiplier}${run.retries !== undefined ? ` · ${run.retries} retries` : ''}${run.approximate ? ' · approximate' : ''}`;
-                    const value = document.createElement('span');
-                    value.className = 'record-score';
-                    value.textContent = formatScore(run.score);
-                    item.append(meta, value);
-                    list.append(item);
-                });
-            }
-        }
-    }
-}
-if (menuOverlay) {
-    const musicSlider = menuOverlay.querySelector('#music-level');
-    const effectsSlider = menuOverlay.querySelector('#effects-level');
-    if (musicSlider) {
-        musicSlider.value = String(Math.round(musicLevel * 100));
-        musicSlider.addEventListener('input', () => {
-            setMusicLevel(Number(musicSlider.value) / 100);
-        });
-    }
-    if (effectsSlider) {
-        effectsSlider.value = String(Math.round(effectsLevel * 100));
-        effectsSlider.addEventListener('input', () => {
-            setEffectsLevel(Number(effectsSlider.value) / 100);
-        });
-    }
-    const characterOptions = menuOverlay.querySelector('#character-options');
-    for (const character of CHARACTER_ORDER) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.character = character;
-        button.dataset.form = 'adult';
-        button.setAttribute('aria-pressed', String(character === selectedCharacter && selectedForm === 'adult'));
-        button.setAttribute('aria-label', `Play as ${CHARACTER_META[character].name}`);
-        const portrait = document.createElement('img');
-        portrait.src = CHARACTER_META[character].portrait;
-        portrait.alt = '';
-        const name = document.createElement('span');
-        name.textContent = CHARACTER_META[character].name;
-        const hint = document.createElement('small');
-        hint.textContent = CHARACTER_META[character].hint;
-        button.append(portrait, name, hint);
-        button.addEventListener('click', () => setCharacter(character, 'adult'));
-        characterOptions?.append(button);
-    }
-    for (const character of CHARACTER_ORDER) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.character = character;
-        button.dataset.form = 'kitten';
-        button.setAttribute('aria-pressed', String(character === selectedCharacter && selectedForm === 'kitten'));
-        button.setAttribute('aria-label', `Play as kitten ${CHARACTER_META[character].name}. ${KITTEN_COST[character]} fish to unlock.`);
-        const portrait = document.createElement('img');
-        portrait.src = `assets/characters/${character}/kitten.webp`;
-        portrait.alt = '';
-        const name = document.createElement('span');
-        name.textContent = `Kitten ${CHARACTER_META[character].name}`;
-        const hint = document.createElement('small');
-        hint.textContent = `${KITTEN_COST[character]} fish`;
-        button.append(portrait, name, hint);
-        button.addEventListener('click', () => setCharacter(character, 'kitten'));
-        characterOptions?.append(button);
-    }
-    const seasonOptions = menuOverlay.querySelector('#season-options');
-    for (const theme of THEME_ORDER) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.season = theme;
-        button.setAttribute('aria-pressed', String(theme === selectedTheme));
-        const thumb = document.createElement('span');
-        thumb.className = 'world-thumb';
-        const image = document.createElement('img');
-        image.src = theme === 'great-yarn-tangle' || theme === 'turtleback-world'
-            ? `assets/themes/${theme}/world-v2.webp`
-            : theme === 'winter' ? 'assets/themes/winter/winter-continuous-world-v1.png' : isFestival(theme)
-                ? `assets/themes/${theme}/world.${isNewWorld(theme) ? 'webp' : 'png'}` : `assets/themes/${theme}/${theme}-continuous-world-v1.png`;
-        image.alt = '';
-        image.loading = 'lazy';
-        const price = document.createElement('span');
-        price.className = 'world-price';
-        thumb.append(image, price);
-        const name = document.createElement('span');
-        name.className = 'world-name';
-        name.textContent = THEME_META[theme].label;
-        button.append(thumb, name);
-        button.addEventListener('click', () => chooseTheme(theme));
-        seasonOptions?.append(button);
-    }
-    worldCarouselStart = Math.min(Math.max(0, THEME_ORDER.indexOf(selectedTheme) - 1), Math.max(0, THEME_ORDER.length - WORLDS_PER_PAGE));
-    syncWorldCarousel();
-    menuOverlay.querySelector('#world-prev')?.addEventListener('click', () => {
-        worldCarouselStart = Math.max(0, worldCarouselStart - 1);
-        syncWorldCarousel();
-    });
-    menuOverlay.querySelector('#world-next')?.addEventListener('click', () => {
-        worldCarouselStart = Math.min(THEME_ORDER.length - WORLDS_PER_PAGE, worldCarouselStart + 1);
-        syncWorldCarousel();
-    });
-    const modeOptions = menuOverlay.querySelector('#mode-options');
-    const modeHints = { classic: 'Endless climb', zen: 'Safe landings', expedition: 'Summit quest' };
-    for (const mode of GAME_MODES) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.mode = mode;
-        button.setAttribute('aria-pressed', String(mode === selectedMode));
-        const name = document.createElement('span');
-        name.textContent = mode.toUpperCase();
-        const hint = document.createElement('small');
-        hint.textContent = modeHints[mode];
-        button.append(name, hint);
-        button.addEventListener('click', () => setGameMode(mode));
-        modeOptions?.append(button);
-    }
-    menuOverlay.querySelector('#start-game')?.addEventListener('click', activate);
-    menuOverlay.querySelector('#open-scores')?.addEventListener('click', openScoreboard);
-}
-if (boardOverlay) {
-    const tabs = boardOverlay.querySelector('#board-modes');
-    for (const mode of GAME_MODES) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.boardMode = mode;
-        button.textContent = mode.toUpperCase();
-        button.addEventListener('click', () => { scoreboardMode = mode; scoreboardPage = 0; });
-        tabs?.append(button);
-    }
-    boardOverlay.querySelector('#close-scores')?.addEventListener('click', closeScoreboard);
-}
-const bestByMode = { classic: 0n, zen: 0n, expedition: 0n };
-const bestApproximateByMode = { classic: false, zen: false, expedition: false };
-for (const mode of GAME_MODES) {
-    const saved = parseStoredScore(localStorage.getItem(`zima-skybells-best-${mode}`));
-    if (saved) {
-        bestByMode[mode] = saved.score;
-        bestApproximateByMode[mode] = saved.approximate || localStorage.getItem(`zima-skybells-best-${mode}-approx`) === '1';
-    }
-}
-for (const run of scoreHistory) {
-    if (!run.equipped && (run.score > bestByMode[run.mode] ||
-        (run.score === bestByMode[run.mode] && bestApproximateByMode[run.mode] && !run.approximate))) {
-        bestByMode[run.mode] = run.score;
-        bestApproximateByMode[run.mode] = run.approximate === true;
-    }
-}
-for (const mode of GAME_MODES) {
-    localStorage.setItem(`zima-skybells-best-${mode}`, bestByMode[mode].toString());
-    localStorage.setItem(`zima-skybells-best-${mode}-approx`, bestApproximateByMode[mode] ? '1' : '0');
-}
-function bestForMode(mode = selectedMode) { return bestByMode[mode]; }
-function bestEquippedForMode(mode = selectedMode) {
-    return scoreHistory.filter(run => run.mode === mode && run.equipped)
-        .reduce((best, run) => run.score > best ? run.score : best, 0n);
-}
-function bestIsApproximate(mode = selectedMode) {
-    return bestApproximateByMode[mode];
-}
-function formatScore(value) { return value.toLocaleString('en-US'); }
-function tierPoints(kind) { return kind === 'crystal' ? 30 : kind === 'silver' ? 20 : 10; }
-function awardPoints(base) {
-    const basePoints = BigInt(base);
-    scoreBase += basePoints;
-    scoreMultiplierBonus += basePoints * BigInt(multiplier - 1);
-    score = scoreBase + scoreMultiplierBonus;
-    observeAchievement('score', Number(score > BigInt(Number.MAX_SAFE_INTEGER) ? BigInt(Number.MAX_SAFE_INTEGER) : score));
-}
+initializeMenuUi();
 const cat = {
     x: width / 2,
     y: GROUND_Y,
@@ -6445,158 +8033,6 @@ function rand(min = 0, max = 1) {
 function themeMeta() {
     return THEME_META[selectedTheme];
 }
-function releaseFestivalAssets(theme) {
-    if (!isFestival(theme))
-        return;
-    // Keep only the active festival's large paintings decoded during long play.
-    if (continuousState[theme] !== 'loading' && continuousState[theme] !== 'idle') {
-        const art = seasonContinuousArt[theme];
-        art.world = new Image();
-        art.upper = new Image();
-        art.starfield = new Image();
-        continuousState[theme] = 'idle';
-    }
-    if (sceneAssetState[theme] !== 'loading') {
-        delete sceneAssets[theme];
-        sceneAssetState[theme] = 'idle';
-    }
-    if (interactionAssetState[theme] !== 'loading') {
-        delete interactionAssets[theme];
-        interactionAssetState[theme] = 'idle';
-    }
-    if (upperRealmArt[theme].state !== 'loading') {
-        upperRealmArt[theme] = { mid: new Image(), high: new Image(), bridge: new Image(), state: 'idle' };
-        delete upperFootholdArt[theme];
-    }
-    delete THEME_ART[theme];
-    delete festivalBedArt[theme];
-}
-function setTheme(theme) {
-    if (!festivalUnlocked(theme))
-        return;
-    if (selectedTheme !== theme) {
-        releasePreparedSeason(selectedTheme);
-        releaseFestivalAssets(selectedTheme);
-    }
-    selectedTheme = theme;
-    loadSelectedThemeArt(theme);
-    refreshProgressUi();
-    scarfArtCache.clear();
-    companionTintCache.clear();
-    localStorage.setItem('zima-skybells-theme', theme);
-    rebuildBackdrop();
-    prepareUpperTerrain(theme);
-    resetMusicForTheme();
-}
-function chooseTheme(theme) {
-    if (isFestival(theme) && !festivalUnlocked(theme)) {
-        if (!unlockFestival(theme)) {
-            const feedback = document.querySelector('#unlock-feedback');
-            if (feedback)
-                feedback.textContent = `${THEME_META[theme].label} needs ${FESTIVAL_COST[theme]} fish. You have ${progress.fish}.`;
-            return;
-        }
-        const feedback = document.querySelector('#unlock-feedback');
-        if (feedback)
-            feedback.textContent = `${THEME_META[theme].label} unlocked!`;
-    }
-    setTheme(theme);
-}
-function setGameMode(mode) {
-    selectedMode = mode;
-    localStorage.setItem('zima-skybells-mode', mode);
-}
-function setCharacter(character, form) {
-    if (form === 'kitten' && !kittenUnlocked(character)) {
-        if (!unlockKitten(character)) {
-            const feedback = document.querySelector('#unlock-feedback');
-            if (feedback)
-                feedback.textContent = `Kitten ${CHARACTER_META[character].name} needs ${KITTEN_COST[character]} fish. You have ${progress.fish}.`;
-            return;
-        }
-        const feedback = document.querySelector('#unlock-feedback');
-        if (feedback)
-            feedback.textContent = `Kitten ${CHARACTER_META[character].name} unlocked!`;
-    }
-    if (selectedCharacter !== character) {
-        scarfArtCache.clear();
-        companionTintCache.clear();
-    }
-    selectedCharacter = character;
-    selectedForm = form;
-    localStorage.setItem('zima-skybells-character', character);
-    localStorage.setItem('zima-skybells-form', form);
-}
-function recordScore() {
-    if (runDebugged || score <= 0n || bellCount <= 0)
-        return;
-    if (selectedMode === 'expedition' && state !== 'expeditionComplete')
-        return;
-    if (!runEquipped) {
-        if (score > bestByMode[selectedMode] ||
-            (score === bestByMode[selectedMode] && bestApproximateByMode[selectedMode])) {
-            bestByMode[selectedMode] = score;
-            bestApproximateByMode[selectedMode] = false;
-        }
-        localStorage.setItem(`zima-skybells-best-${selectedMode}`, bestByMode[selectedMode].toString());
-        localStorage.setItem(`zima-skybells-best-${selectedMode}-approx`, bestApproximateByMode[selectedMode] ? '1' : '0');
-    }
-    scoreHistory.push({ score, equipped: runEquipped, bounces: bellCount, multiplier,
-        retries: selectedMode === 'expedition' ? expeditionRetries : undefined,
-        theme: selectedTheme, mode: selectedMode, cat: selectedCharacter, kitten: selectedForm === 'kitten', at: Date.now() });
-    scoreHistory.sort((a, b) => a.score === b.score ? b.at - a.at : a.score > b.score ? -1 : 1);
-    const recordCounts = new Map();
-    scoreHistory = scoreHistory.filter(run => {
-        const track = `${run.mode}:${run.equipped ? 'equipped' : 'standard'}`;
-        const count = recordCounts.get(track) ?? 0;
-        recordCounts.set(track, count + 1);
-        return count < 40;
-    });
-    localStorage.setItem('zima-skybells-scores', JSON.stringify(scoreHistory.map(run => ({ ...run, score: run.score.toString() }))));
-}
-function returnToTitle() {
-    if (state === 'playing' || state === 'falling' || state === 'zenGrounded')
-        recordScore();
-    state = 'title';
-    paused = false;
-    syncMasterAudio(paused);
-    scoreboardOpen = false;
-    keys.clear();
-    inputMode = 'none';
-    launchBuffer = 0;
-    bounceHold = 0;
-    pendingBounce = 0;
-    contactAnimHold = 0;
-    cameraY = 0;
-    backdropCameraY = 0;
-    descentBlend = 0;
-    score = 0n;
-    scoreBase = 0n;
-    scoreMultiplierBonus = 0n;
-    bellCount = 0;
-    mothCount = 0;
-    multiplier = 1;
-    expeditionStage = 0;
-    expeditionCheckpointY = 0;
-    expeditionFootholdY = 0;
-    expeditionFootholdX = 0;
-    expeditionRetries = 0;
-    expeditionEndingAt = 0;
-    message = '';
-    messageTimer = 0;
-    cat.x = width / 2;
-    cat.prevX = cat.x;
-    cat.y = GROUND_Y;
-    cat.prevY = GROUND_Y;
-    cat.vx = 0;
-    cat.vy = 0;
-    groundMarks = [];
-    groundTravel = 0;
-    nextGroundStep = 38;
-    setAnimState('idle');
-    if (!festivalUnlocked(selectedTheme))
-        setTheme(baseSeason(selectedTheme));
-}
 function pointInRect(x, y, r) {
     return !!r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 }
@@ -6614,7 +8050,7 @@ function seasonPanelFill(alpha = 0.50) {
     return `rgba(64,35,18,${a})`;
 }
 function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
+    dpr = renderQuality === 'performance' ? 1 : Math.min(window.devicePixelRatio || 1, DPR_MAX);
     width = Math.max(640, window.innerWidth);
     height = Math.max(480, window.innerHeight);
     canvas.width = Math.floor(width * dpr);
@@ -6630,6 +8066,13 @@ function resize() {
         cat.x = width / 2;
         cat.y = GROUND_Y;
     }
+}
+function setRenderQuality(quality) {
+    if (renderQuality === quality)
+        return;
+    renderQuality = quality;
+    localStorage.setItem(RENDER_QUALITY_KEY, quality);
+    resize();
 }
 function rebuildBackdrop() {
     const starCount = baseSeason(selectedTheme) === 'winter' ? Math.floor((width * height) / 7500) : baseSeason(selectedTheme) === 'summer' ? Math.floor((width * height) / 22000) : Math.floor((width * height) / 18000);
@@ -6662,1161 +8105,32 @@ function rebuildBackdrop() {
         alpha: Math.random() * 0.45 + 0.18,
     }));
 }
-function setReadyState() {
-    state = 'ready';
-    score = 0n;
-    scoreBase = 0n;
-    scoreMultiplierBonus = 0n;
-    bellCount = 0;
-    mothCount = 0;
-    multiplier = 1;
-    expeditionStage = 0;
-    expeditionCheckpointY = 0;
-    expeditionFootholdY = 0;
-    expeditionFootholdX = 0;
-    expeditionRetries = 0;
-    expeditionEndingAt = 0;
-    animState = 'idle';
-    animStateTime = 0;
-    contactAnimHold = 0;
-    cameraShake = 0;
-    nextBonusBell = 18;
-    bounceHold = 0;
-    fieldDrop = 0;
-    bounceChain = 0;
-    pendingBounce = 0;
-    paused = false;
-    syncMasterAudio(paused);
-    highestY = 0;
-    descentPeakY = GROUND_Y;
-    descentBlend = 0;
-    cameraY = 0;
-    backdropCameraY = 0;
-    message = '';
-    messageTimer = 0;
-    launchBuffer = 0;
-    cat.x = width / 2;
-    cat.prevX = cat.x;
-    cat.y = GROUND_Y;
-    cat.prevY = cat.y;
-    cat.vx = 0;
-    cat.vy = 0;
-    cat.facing = 1;
-    turnFrom = 1;
-    turnTime = TURN_DURATION;
-    cat.landedFlash = 0;
-    bells = [];
-    moths = [];
-    sparks = [];
-    groundMarks = [];
-    groundTravel = 0;
-    nextGroundStep = 38;
-    groundStepSide = 1;
-    generateInitialPath();
-}
-function resetGame() {
-    gameSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
-    startProgressRun();
-    setReadyState();
-}
-function launchRun() {
-    if (state !== 'ready' && state !== 'zenGrounded' && state !== 'expeditionCheckpoint')
-        return;
-    incrementAchievement('launches');
-    if (state === 'ready') {
-        incrementAchievement('runs');
-        const worldTrack = {
-            winter: 'winter', spring: 'spring', summer: 'summer', autumn: 'autumn',
-            'great-yarn-tangle': 'yarn', 'turtleback-world': 'turtle',
-            'cat-lockup-expedition': 'lockup', 'moonlit-aquarium': 'aquarium',
-        };
-        if (worldTrack[selectedTheme])
-            incrementAchievement(worldTrack[selectedTheme]);
-        noteAchievementChoice('cats', selectedCharacter);
-        noteAchievementChoice('modes', `${selectedTheme}:${selectedMode}`);
-    }
-    beginLaunchProgress();
-    state = 'playing';
-    const firstBell = bells.find(b => !b.touched && bellTop(b) > cat.y + 70);
-    cat.vy = firstBell ? jumpVelocityFor(cat.y, cat.x, firstBell) : PHYS.firstBounce;
-    if (runCampBoost)
-        cat.vy = Math.min(1600, cat.vy + 80);
-    cat.prevY = cat.y;
-    descentPeakY = cat.y;
-    setAnimState('launch');
-    ensureAudio();
-    resumeAudioContext();
-    ping(523.25, 0.05, 0.10, 'sine');
-}
 function worldToScreenY(worldY) {
     return height - 84 - (worldY - cameraY);
 }
-function addSparkBurst(x, y, count, color) {
-    for (let i = 0; i < count; i++) {
-        const ang = rand(0, TAU);
-        const speed = rand(40, 150);
-        sparks.push({
-            x, y,
-            vx: Math.cos(ang) * speed,
-            vy: Math.sin(ang) * speed + rand(10, 40),
-            ttl: rand(0.35, 0.6),
-            life: 0,
-            size: rand(2, 5),
-            color,
-            kind: 'spark',
-            spin: rand(-4, 4),
-        });
-    }
-}
-function addSeasonBurst(x, y, intensity = 1) {
-    const count = Math.round(8 * intensity);
-    for (let i = 0; i < count; i++) {
-        const ang = rand(-0.15 * Math.PI, 1.15 * Math.PI);
-        const speed = rand(55, 170) * intensity;
-        let kind = 'spark';
-        let color = '#ffffff';
-        if (isFestival(selectedTheme)) {
-            kind = selectedTheme;
-            color = themeMeta().accent;
-        }
-        else if (baseSeason(selectedTheme) === 'winter') {
-            kind = 'snow';
-            color = i % 3 === 0 ? '#d8f5ff' : '#ffffff';
-        }
-        else if (baseSeason(selectedTheme) === 'spring') {
-            kind = i % 3 === 0 ? 'droplet' : 'petal';
-            color = kind === 'droplet' ? '#8ddcff' : (i % 2 ? '#ffd0e8' : '#ffffff');
-        }
-        else if (baseSeason(selectedTheme) === 'summer') {
-            kind = 'pollen';
-            color = i % 3 === 0 ? '#fff7b8' : '#ffd75c';
-        }
-        else {
-            kind = 'leaf';
-            color = ['#d94f2e', '#ef8b35', '#f1b548', '#9d5b2b'][i % 4];
-        }
-        sparks.push({
-            x, y,
-            vx: Math.cos(ang) * speed,
-            vy: Math.sin(ang) * speed + rand(25, 75),
-            ttl: rand(0.45, 0.95),
-            life: 0,
-            size: rand(2.5, 6.5),
-            color,
-            kind,
-            spin: rand(-6, 6),
-        });
-    }
-}
-function emitGroundStep() {
-    const side = groundStepSide;
-    groundStepSide *= -1;
-    const x = cat.x + side * 17;
-    groundMarks.push({ x, age: 0, life: baseSeason(selectedTheme) === 'winter' ? 4 : 2.6, side, theme: selectedTheme });
-    if (groundMarks.length > 40)
-        groundMarks.shift();
-    const kind = isFestival(selectedTheme) ? selectedTheme : baseSeason(selectedTheme) === 'winter' ? 'snow' : baseSeason(selectedTheme) === 'spring' ? 'droplet' : baseSeason(selectedTheme) === 'summer' ? 'pollen' : 'leaf';
-    const color = baseSeason(selectedTheme) === 'winter' ? '#eaf7ff' : baseSeason(selectedTheme) === 'spring' ? '#a9e6bb' : baseSeason(selectedTheme) === 'summer' ? '#ffe39a' : '#eaa151';
-    for (let i = 0; i < 3; i++)
-        sparks.push({
-            x, y: GROUND_Y + 3, vx: rand(-36, 36), vy: rand(15, 58),
-            ttl: rand(0.35, 0.7), life: 0, size: rand(1.3, 3), color, kind, spin: rand(-3, 3),
-        });
-}
-function updateGroundTravel(distance) {
-    if (distance < 0.25)
-        return;
-    groundTravel += distance;
-    while (groundTravel >= nextGroundStep) {
-        emitGroundStep();
-        nextGroundStep += 38;
-    }
-}
-function updateEffects(dt) {
-    for (const mark of groundMarks)
-        mark.age += dt;
-    groundMarks = groundMarks.filter(mark => mark.age < mark.life);
-    for (const s of sparks) {
-        s.ttl -= dt;
-        s.life += dt;
-        s.x += s.vx * dt;
-        s.y -= s.vy * dt;
-        const gravity = s.kind === 'snow' || s.kind === 'pollen' ? 70 : s.kind === 'leaf' || s.kind === 'petal' ? 120 : 200;
-        s.vy -= gravity * dt;
-        if (s.kind === 'leaf' || s.kind === 'petal' || s.kind === 'snow')
-            s.vx += Math.sin((s.life * 8) + s.spin) * 14 * dt;
-    }
-    sparks = sparks.filter(s => s.ttl > 0);
-}
-function setAnimState(next) {
-    if (animState === next)
-        return;
-    animState = next;
-    animStateTime = 0;
-}
-function updateAnimState(dt) {
-    animStateTime += dt;
-    if (state === 'title') {
-        setAnimState('idle');
-        return;
-    }
-    if (state === 'gameover' || state === 'zenGrounded' || state === 'expeditionCheckpoint' || state === 'expeditionComplete') {
-        if ((state === 'zenGrounded' || state === 'expeditionCheckpoint') && launchBuffer > 0) {
-            setAnimState('crouch');
-            return;
-        }
-        if (animState === 'groundLand' && animStateTime < 0.25)
-            return;
-        if ((state === 'zenGrounded' || state === 'expeditionCheckpoint') && Math.abs(cat.vx) > 38)
-            setAnimState('walk');
-        else
-            setAnimState('idle');
-        return;
-    }
-    if (contactAnimHold > 0) {
-        contactAnimHold = Math.max(0, contactAnimHold - dt);
-        return;
-    }
-    if (state === 'ready') {
-        if (launchBuffer > 0)
-            setAnimState('crouch');
-        else if (animState === 'walk' ? Math.abs(cat.vx) > 14 : Math.abs(cat.vx) > 38)
-            setAnimState('walk');
-        else
-            setAnimState('idle');
-        return;
-    }
-    if (cat.landedFlash > 0.01) {
-        setAnimState('land');
-        return;
-    }
-    if (cat.vy > 620)
-        setAnimState('launch');
-    else if (cat.vy > 170)
-        setAnimState('rise');
-    else if (cat.vy > -120)
-        setAnimState('apex');
-    else
-        setAnimState('fall');
-}
-function togglePause() {
-    if (state !== 'playing' && state !== 'ready')
-        return;
-    paused = !paused;
-    syncMasterAudio(paused);
-    if (!paused)
-        resumeMusicClock();
-}
-function currentMusicContext() {
-    return {
-        theme: selectedTheme,
-        altitude: cameraY,
-        verticalVelocity: cat.vy,
-        state,
-        descentDistance: descentPeakY - cat.y,
-        viewportHeight: height,
-        chapter: chapterBandAt(cameraY),
-    };
-}
-function update(dt) {
-    if (scoreboardOpen) {
-        if (!paused)
-            updateMusic(currentMusicContext());
-        return;
-    }
-    if (paused)
-        return;
-    updateProgressEffects(dt);
-    elapsed += dt;
-    updateSnow(dt);
-    updateMusic(currentMusicContext());
-    if (messageTimer > 0)
-        messageTimer -= dt;
-    if (cat.landedFlash > 0)
-        cat.landedFlash -= dt;
-    updateEffects(dt);
-    if (cameraShake > 0)
-        cameraShake = Math.max(0, cameraShake - dt);
-    if (state === 'playing') {
-        const fallSpeed = 86 + Math.min(110, bellCount * 0.65);
-        fieldDrop += fallSpeed * dt;
-    }
-    if (launchBuffer > 0) {
-        launchBuffer = Math.max(0, launchBuffer - dt);
-        if (launchBuffer === 0)
-            launchRun();
-    }
-    updateAnimState(dt);
-    if (state === 'title' || state === 'gameover' || state === 'expeditionComplete')
-        return;
-    cat.prevX = cat.x;
-    cat.prevY = cat.y;
-    let desired = 0;
-    const left = keys.has('ArrowLeft') || keys.has('KeyA');
-    const right = keys.has('ArrowRight') || keys.has('KeyD');
-    if (left || right)
-        inputMode = 'keyboard';
-    if (left !== right) {
-        desired = left ? -PHYS.maxSpeed : PHYS.maxSpeed;
-    }
-    else if (inputMode === 'mouse' && pointerActive) {
-        const dx = mouseX - cat.x;
-        desired = Math.max(-PHYS.maxSpeed, Math.min(PHYS.maxSpeed, dx * 6.5));
-        if (Math.abs(dx) < 18)
-            desired = 0;
-    }
-    if (progress.movement === 'windstep')
-        desired *= 1.08;
-    if (progress.movement === 'softstep' && (keys.has('ShiftLeft') || keys.has('ShiftRight')))
-        desired *= 0.45;
-    if (runEchoTime > 0)
-        desired *= 1.14;
-    cat.vx = desired;
-    if (Math.abs(cat.vx) > 42) {
-        const nextFacing = cat.vx >= 0 ? 1 : -1;
-        if (nextFacing !== cat.facing) {
-            turnFrom = turnTime < TURN_DURATION / 2 ? turnFrom : cat.facing;
-            cat.facing = nextFacing;
-            turnTime = turnFrom === nextFacing ? TURN_DURATION : 0;
-        }
-    }
-    turnTime = Math.min(TURN_DURATION, turnTime + dt);
-    if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint') {
-        cat.y = state === 'expeditionCheckpoint' ? expeditionCheckpointY : GROUND_Y;
-        cat.x += cat.vx * dt;
-        const halfW = CAT_EDGE_MARGIN;
-        if (cat.x < halfW)
-            cat.x = halfW;
-        if (cat.x > width - halfW)
-            cat.x = width - halfW;
-        if (cat.y === GROUND_Y)
-            updateGroundTravel(Math.abs(cat.x - cat.prevX));
-        return;
-    }
-    if (LOCAL_TEST_BUILD && devMode && devFlight) {
-        runDebugged = true;
-        state = 'playing';
-        const up = keys.has('KeyW') || keys.has('ArrowUp');
-        const down = keys.has('KeyS') || keys.has('ArrowDown');
-        cat.vy = (Number(up) - Number(down)) * 1500;
-        cat.x = Math.max(CAT_EDGE_MARGIN, Math.min(width - CAT_EDGE_MARGIN, cat.x + cat.vx * dt));
-        cat.y = Math.max(GROUND_Y, cat.y + cat.vy * dt);
-        highestY = Math.max(highestY, cat.y);
-        descentPeakY = Math.max(descentPeakY, cat.y);
-        cameraY += (Math.max(0, cat.y - height * 0.43) - cameraY) * Math.min(1, dt * 9);
-        extendPath();
-        return;
-    }
-    highestY = Math.max(highestY, cat.y);
-    if (state === 'playing')
-        updateAltitudeRewards();
-    if (state === 'playing' && cat.vy >= 0)
-        descentPeakY = cat.y;
-    if (bounceHold > 0) {
-        bounceHold = Math.max(0, bounceHold - dt);
-        cat.vy = 0;
-        cat.x += cat.vx * dt * 0.25;
-        if (bounceHold <= 0 && pendingBounce > 0) {
-            cat.vy = pendingBounce;
-            pendingBounce = 0;
-            cat.landedFlash = 0;
-            if (contactAnimHold <= 0)
-                setAnimState('launch');
-        }
-        else {
-            const holdCamera = Math.max(0, cat.y - height * 0.43);
-            cameraY += (holdCamera - cameraY) * Math.min(1, dt * 7.0);
-            extendPath();
-            return;
-        }
-    }
-    const sustainedDescent = (state === 'falling' || state === 'playing'
-        && cat.vy < 0 && cat.y < descentPeakY - height * 0.43 - 150);
-    descentBlend = sustainedDescent ? Math.min(1, descentBlend + dt / 0.65)
-        : Math.max(0, descentBlend - dt * 4);
-    const fallCap = 1900 + (descentSpeedLimit(cat.y) - 1900) * chapterEase(descentBlend);
-    cat.vy = Math.max(-fallCap * (runSoftfallTime > 0 ? 0.92 : 1), cat.vy + PHYS.gravity * dt);
-    cat.x += cat.vx * dt;
-    cat.y += cat.vy * dt;
-    highestY = Math.max(highestY, cat.y);
-    const halfW = CAT_EDGE_MARGIN;
-    if (cat.x < halfW) {
-        cat.x = halfW;
-        cat.vx = 0;
-    }
-    if (cat.x > width - halfW) {
-        cat.x = width - halfW;
-        cat.vx = 0;
-    }
-    if (state === 'playing') {
-        checkBellContacts();
-        checkMoths();
-        updateCrates();
-        if (selectedMode === 'expedition') {
-            advanceExpedition();
-            if (state === 'expeditionComplete')
-                return;
-        }
-        const targetCamera = Math.max(0, cat.y - height * 0.43);
-        cameraY += (targetCamera - cameraY) * Math.min(1, dt * (sustainedDescent ? 7.5 : 7.0));
-        keepRisingCatVisible();
-        extendPath();
-        if (selectedMode === 'classic' && cat.y <= GROUND_Y) {
-            cat.y = GROUND_Y;
-            cat.vy = 0;
-            cameraY = 0;
-            if (!tryCatBedRescue())
-                finishGame();
-            return;
-        }
-        if (selectedMode === 'expedition' && cat.y <= expeditionCheckpointY) {
-            settleExpeditionCheckpoint();
-            return;
-        }
-        if (selectedMode !== 'zen' && cat.y < descentPeakY - height * 0.43 - 150 && cat.vy < 0)
-            beginLongFall();
-        if (cat.vy < 0)
-            keepFallingCatVisible();
-        if (selectedMode === 'zen' && cat.y <= GROUND_Y) {
-            settleZenGround();
-        }
-    }
-    else if (state === 'falling') {
-        const previousContacts = bellCount + mothCount;
-        checkBellContacts();
-        checkMoths();
-        updateCrates();
-        if (bellCount + mothCount > previousContacts) {
-            state = 'playing';
-            descentPeakY = cat.y;
-            message = '';
-            messageTimer = 0;
-            extendPath();
-            return;
-        }
-        const targetCamera = Math.max(0, cat.y - height * 0.43);
-        cameraY += (targetCamera - cameraY) * Math.min(1, dt * 7.5);
-        keepFallingCatVisible();
-        if (selectedMode === 'expedition' && cat.y <= expeditionCheckpointY) {
-            settleExpeditionCheckpoint();
-            return;
-        }
-        if (cat.y <= GROUND_Y) {
-            cat.y = GROUND_Y;
-            cat.vy = 0;
-            cameraY = 0;
-            if (!tryCatBedRescue())
-                finishGame();
-        }
-    }
-}
-function updateSnow(dt) {
-    for (const s of snow) {
-        s.phase += dt * (baseSeason(selectedTheme) === 'summer' ? 1.3 : 0.6);
-        s.y += s.speed * dt;
-        s.x += Math.sin(s.phase) * s.drift * dt;
-        if (baseSeason(selectedTheme) === 'spring')
-            s.x -= 20 * dt;
-        if (baseSeason(selectedTheme) === 'autumn')
-            s.x += Math.sin(s.phase * 1.6) * 18 * dt;
-        if ((s.speed < 0 ? s.y < -12 : s.y > height + 12) || s.x < -20 || s.x > width + 20) {
-            s.y = s.speed < 0 ? height + 12 : -12;
-            s.x = Math.random() * width;
-        }
-    }
-    if (state === 'playing' || state === 'falling') {
-        for (const m of moths) {
-            if (!m.alive)
-                continue;
-            const sy = worldToScreenY(mothWorldY(m));
-            // Choose an intercept altitude once, before the bird enters. Keeping it
-            // fixed in world space lets a falling cat meet it by steering; a lane
-            // tied to cameraY follows the cat and appears to dodge contact.
-            if (m.flightWorldY === undefined) {
-                if (sy < height * 0.10 || sy > height * 0.90)
-                    continue;
-                // Enter from the closer edge, giving the player time to steer toward
-                // a visible crossing instead of watching the target pass far away.
-                const direction = cat.x <= width * 0.5 ? 1 : -1;
-                const speed = Math.abs(m.vx);
-                m.vx = speed * direction;
-                m.x = direction > 0 ? -speed * 0.25 - 70 : width + speed * 0.25 + 70;
-                m.prevX = m.x;
-                const timeToCatX = Math.min(1.1, Math.abs(cat.x - m.x) / speed);
-                const fallEndVelocity = Math.max(-descentSpeedLimit(cat.y), cat.vy + PHYS.gravity * timeToCatX);
-                const projectedTravel = cat.vy >= 0
-                    ? Math.min(900, cat.vy) * timeToCatX * 0.7
-                    : (cat.vy + fallEndVelocity) * 0.5 * timeToCatX;
-                m.flightWorldY = Math.max(GROUND_Y + 80, cat.y + cat.h * 0.48 + projectedTravel);
-            }
-            m.y = m.flightWorldY + fieldDrop;
-            m.prevX = m.x;
-            m.phase += dt * 7;
-            m.x += m.vx * dt;
-            const warningDistance = Math.abs(m.vx) * 0.45;
-            const entering = m.vx > 0 ? m.x >= -warningDistance : m.x <= width + warningDistance;
-            if (!m.warned && entering) {
-                m.warned = true;
-                const cueScreenY = Math.max(148, Math.min(height - 80, worldToScreenY(mothWorldY(m))));
-                const cueWorldY = cameraY + height - 84 - cueScreenY;
-                addSparkBurst(m.vx > 0 ? 85 : width - 85, cueWorldY, 10, themeMeta().accent);
-                ping(620, 0.014, 0.11, 'sine');
-            }
-            if ((m.vx > 0 && m.x > width + 110) || (m.vx < 0 && m.x < -110))
-                m.alive = false;
-        }
-    }
-}
-function draw() {
-    // Ascending scenery advances with the camera. On a reversal it holds until
-    // the camera has moved far enough to represent a real descent, then follows
-    // continuously. The allowed gap tapers to zero at ground level.
-    // Bell arcs can retreat by more than one screen before the next contact.
-    // Keep the landscape steady through those arcs; a real downward traversal
-    // eventually exceeds this gap and then moves the whole backdrop together.
-    const descentGap = Math.min(height * 2.0, cameraY * 0.50);
-    backdropCameraY = Math.max(cameraY, Math.min(backdropCameraY, cameraY + descentGap));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (cameraShake > 0) {
-        const mag = cameraShake * 22;
-        ctx.translate(Math.sin(elapsed * 73) * mag, Math.cos(elapsed * 91) * mag * 0.55);
-    }
-    const scene = sceneAssets[selectedTheme];
-    if (scene) {
-        if (continuousSeasonReady(selectedTheme)) {
-            ctx.fillStyle = SEASON_SKY_COLOR[selectedTheme];
-            ctx.fillRect(0, 0, width, height);
-            if (selectedTheme === 'winter')
-                drawWinterContinuousWorld();
-            else
-                drawSeasonContinuousWorld(selectedTheme);
-            drawSceneGround(scene);
-            drawSceneProp(scene);
-        }
-        else {
-            drawSceneBackdrop(scene);
-            drawClimbChapters();
-            // Keep the previous painted planes available if an extended asset fails.
-            drawSceneLayer(scene.far, 1 - chapterEase((backdropCameraY - 2450) / 1200));
-            drawSceneLayer(scene.mid);
-            drawNearSceneLayer(scene.near);
-            drawSceneGround(scene);
-            drawSceneProp(scene);
-        }
-    }
-    else {
-        // Failed scenery loads keep a painted local fallback, not a different
-        // geometric landscape that breaks the game's visual language.
-        ctx.fillStyle = baseSeason(selectedTheme) === 'winter' ? '#071b35' : baseSeason(selectedTheme) === 'spring' ? '#a6c9e4' : baseSeason(selectedTheme) === 'summer' ? '#75bce8' : '#5c3043';
-        ctx.fillRect(0, 0, width, height);
-        drawPaintedBackdrop();
-        drawPaintedGround(worldToScreenY(GROUND_Y));
-        drawClimbChapters();
-    }
-    if (state === 'title') {
-        drawGroundCatScene();
-        if (scene)
-            drawSceneFront(scene);
-        if (!menuOverlay)
-            drawTitle();
-    }
-    else {
-        drawGroundMarks();
-        if (selectedMode === 'expedition') {
-            if (expeditionFootholdY > GROUND_Y)
-                drawUpperFoothold(expeditionFootholdX, worldToScreenY(expeditionFootholdY));
-            if (state === 'expeditionComplete')
-                drawUpperFoothold(cat.x, worldToScreenY(cat.y));
-        }
-        drawWorld();
-        if (scene)
-            drawSceneFront(scene);
-        if (state !== 'gameover' && state !== 'expeditionComplete')
-            drawHUD();
-        if (state === 'ready')
-            drawReady();
-        if (state === 'zenGrounded')
-            drawZenGrounded();
-        if (state === 'expeditionCheckpoint')
-            drawExpeditionCheckpoint();
-        if (paused)
-            drawPaused();
-        if (state === 'gameover')
-            drawGameOver();
-        if (state === 'expeditionComplete')
-            drawExpeditionComplete();
-    }
-    drawSnow();
-    if (scoreboardOpen && !boardOverlay)
-        drawScoreboard();
-}
-function drawWorld() {
-    for (let index = firstBellAtOrAbove(cameraY - 200); index < bells.length; index++) {
-        const bell = bells[index];
-        if (bellWorldY(bell) > cameraY + height + 100)
-            break;
-        const y = worldToScreenY(bellWorldY(bell));
-        if (y < -80 || y > height + 100)
-            continue;
-        drawBell(bell.x, y, bell, elapsed);
-    }
-    for (const moth of moths) {
-        if (!moth.alive)
-            continue;
-        const y = worldToScreenY(mothWorldY(moth));
-        const outside = moth.vx > 0 ? -moth.x : moth.x - width;
-        const warningDistance = Math.abs(moth.vx) * 0.45;
-        const art = interactionAssets[selectedTheme];
-        if (art && moth.warned && outside > 0 && outside < warningDistance && y < height + 80) {
-            ctx.save();
-            ctx.globalAlpha = 0.42 * outside / warningDistance;
-            drawAirborneSprite(moth.vx > 0 ? 85 : width - 85, Math.max(148, y), moth.phase, moth.vx, moth.kind, art.airborne, 66);
-            ctx.restore();
-        }
-        if (y < -80 || y > height + 80)
-            continue;
-        drawMoth(moth.x, y + Math.sin(moth.phase) * 6, moth.phase, moth.vx, moth.kind);
-    }
-    drawCrates();
-    drawEffects();
-    if (cameraY < 90 && !sceneAssets[selectedTheme])
-        drawLaunchPad(cat.x, worldToScreenY(GROUND_Y) + 2);
-    drawProgressEffects();
-    drawCat(cat.x, worldToScreenY(cat.y), cat.vx, cat.vy);
-}
-function drawGroundCatScene() {
-    if (!sceneAssets[selectedTheme])
-        drawLaunchPad(width / 2, worldToScreenY(GROUND_Y) + 2);
-    drawCat(width / 2, worldToScreenY(GROUND_Y), 0, 0);
-}
-function drawLaunchPad(x, y) {
-    ctx.save();
-    const gx = x;
-    const gy = y + 2;
-    if (baseSeason(selectedTheme) === 'winter') {
-        const g = ctx.createRadialGradient(gx, gy + 2, 10, gx, gy + 2, 90);
-        g.addColorStop(0, 'rgba(252,254,255,.98)');
-        g.addColorStop(0.62, 'rgba(215,233,244,.92)');
-        g.addColorStop(1, 'rgba(150,188,208,.68)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(gx, gy + 12, 94, 22, 0, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.55)';
-        ctx.beginPath();
-        ctx.ellipse(gx - 24, gy + 9, 24, 6, -0.18, 0, TAU);
-        ctx.ellipse(gx + 24, gy + 13, 22, 5, 0.14, 0, TAU);
-        ctx.fill();
-    }
-    else if (baseSeason(selectedTheme) === 'spring') {
-        ctx.fillStyle = 'rgba(139,207,119,.95)';
-        ctx.beginPath();
-        ctx.ellipse(gx, gy + 12, 94, 23, 0, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(171,225,246,.52)';
-        ctx.beginPath();
-        ctx.ellipse(gx - 18, gy + 12, 32, 8, 0, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = '#ffd1ea';
-        for (let i = 0; i < 8; i++) {
-            const px = gx - 48 + i * 13;
-            const py = gy + 2 + (i % 3) * 3;
-            ctx.beginPath();
-            ctx.arc(px, py, 5, 0, TAU);
-            ctx.fill();
-        }
-    }
-    else if (baseSeason(selectedTheme) === 'summer') {
-        ctx.fillStyle = 'rgba(145,200,86,.96)';
-        ctx.beginPath();
-        ctx.ellipse(gx, gy + 14, 96, 22, 0, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = '#f4d56d';
-        for (let i = 0; i < 6; i++) {
-            const px = gx - 42 + i * 17;
-            const py = gy + 5 + Math.sin(i) * 2;
-            ctx.beginPath();
-            ctx.arc(px, py, 4.5, 0, TAU);
-            ctx.fill();
-        }
-        ctx.strokeStyle = 'rgba(245,239,192,.30)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(gx, gy + 11, 72, Math.PI * 0.15, Math.PI * 0.9);
-        ctx.stroke();
-    }
-    else {
-        ctx.fillStyle = 'rgba(207,127,55,.94)';
-        ctx.beginPath();
-        ctx.ellipse(gx, gy + 14, 96, 22, 0, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = '#d58b41';
-        for (let i = 0; i < 8; i++) {
-            const px = gx - 44 + i * 13;
-            const py = gy + 7 + (i % 2) * 2;
-            ctx.beginPath();
-            ctx.ellipse(px, py, 8, 3, Math.sin(i), 0, TAU);
-            ctx.fill();
-        }
-        ctx.fillStyle = '#7b5624';
-        ctx.beginPath();
-        ctx.arc(gx + 24, gy + 2, 7, 0, TAU);
-        ctx.fill();
-    }
-    ctx.restore();
-}
-function drawFestivalParticle(theme, radius, phase) {
-    const r = Math.max(2, radius);
-    ctx.lineWidth = Math.max(0.9, r * 0.22);
-    if (theme === 'starlight-eve') {
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 1.8);
-        ctx.lineTo(r * 0.28, -r * 0.25);
-        ctx.lineTo(r * 1.5, 0);
-        ctx.lineTo(r * 0.28, r * 0.25);
-        ctx.lineTo(0, r * 1.8);
-        ctx.lineTo(-r * 0.28, r * 0.25);
-        ctx.lineTo(-r * 1.5, 0);
-        ctx.lineTo(-r * 0.28, -r * 0.25);
-        ctx.closePath();
-        ctx.fill();
-    }
-    else if (theme === 'great-egg-hunt') {
-        ctx.rotate(Math.sin(phase) * 0.4);
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 1.35);
-        ctx.bezierCurveTo(r * 1.4, -r, r * 1.2, r * 1.2, 0, r * 1.3);
-        ctx.bezierCurveTo(-r * 1.2, r * 1.2, -r * 1.4, -r, 0, -r * 1.35);
-        ctx.fill();
-        ctx.fillStyle = '#f8b6c9';
-        ctx.beginPath();
-        ctx.arc(-r * 0.3, r * 0.1, r * 0.2, 0, TAU);
-        ctx.fill();
-    }
-    else if (theme === 'fireworks-fair') {
-        for (let ray = 0; ray < 7; ray++) {
-            const angle = ray * TAU / 7 + phase * 0.4;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(angle) * r * 0.55, Math.sin(angle) * r * 0.55);
-            ctx.lineTo(Math.cos(angle) * r * 1.8, Math.sin(angle) * r * 1.8);
-            ctx.stroke();
-        }
-    }
-    else if (theme === 'moonlit-masquerade') {
-        ctx.beginPath();
-        ctx.moveTo(-r * 1.6, -r * 0.45);
-        ctx.quadraticCurveTo(0, -r * 1.2, r * 1.6, -r * 0.45);
-        ctx.quadraticCurveTo(r * 0.8, r * 1.1, 0, r * 0.55);
-        ctx.quadraticCurveTo(-r * 0.8, r * 1.1, -r * 1.6, -r * 0.45);
-        ctx.fill();
-        ctx.fillStyle = '#4c3a66';
-        for (const side of [-1, 1]) {
-            ctx.beginPath();
-            ctx.ellipse(side * r * 0.65, 0, r * 0.26, r * 0.16, 0, 0, TAU);
-            ctx.fill();
-        }
-    }
-    else if (theme === 'great-yarn-tangle') {
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, TAU);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-r * 1.3, -r * 0.35);
-        ctx.quadraticCurveTo(0, -r * 1.2, r * 1.2, r * 0.3);
-        ctx.moveTo(-r, r * 0.45);
-        ctx.quadraticCurveTo(0, -r * 0.1, r * 1.4, r * 0.7);
-        ctx.stroke();
-    }
-    else if (theme === 'turtleback-world') {
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, TAU);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-r, 0);
-        ctx.lineTo(r, 0);
-        ctx.moveTo(0, -r);
-        ctx.lineTo(0, r);
-        ctx.stroke();
-    }
-    else if (theme === 'cat-lockup-expedition') {
-        ctx.beginPath();
-        ctx.arc(-r * 0.55, -r * 0.7, r * 0.55, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.2, -r * 0.3);
-        ctx.lineTo(r * 0.9, r * 0.95);
-        ctx.lineTo(r * 1.3, r * 0.55);
-        ctx.moveTo(r * 0.9, r * 0.95);
-        ctx.lineTo(r * 0.55, r * 1.35);
-        ctx.stroke();
-    }
-    else {
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 1.25, 0, TAU);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(-r * 0.4, -r * 0.4, r * 0.24, 0, TAU);
-        ctx.fill();
-    }
-}
-function drawEffects() {
-    ctx.save();
-    for (const s of sparks) {
-        const alpha = Math.max(0, Math.min(1, s.ttl / 0.35));
-        const sy = worldToScreenY(s.y);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = s.color;
-        ctx.strokeStyle = s.color;
-        ctx.translate(s.x, sy);
-        ctx.rotate(s.life * s.spin);
-        if (isFestival(s.kind)) {
-            drawFestivalParticle(s.kind, s.size, s.life);
-        }
-        else if (s.kind === 'snow') {
-            ctx.lineWidth = 1.2;
-            for (let i = 0; i < 3; i++) {
-                ctx.rotate(Math.PI / 3);
-                ctx.beginPath();
-                ctx.moveTo(-s.size, 0);
-                ctx.lineTo(s.size, 0);
-                ctx.stroke();
-            }
-        }
-        else if (s.kind === 'petal') {
-            ctx.beginPath();
-            ctx.ellipse(0, 0, s.size * 1.25, s.size * 0.62, 0.25, 0, TAU);
-            ctx.fill();
-        }
-        else if (s.kind === 'droplet') {
-            ctx.beginPath();
-            ctx.moveTo(0, -s.size * 1.4);
-            ctx.bezierCurveTo(s.size, -s.size * 0.3, s.size, s.size, 0, s.size * 1.25);
-            ctx.bezierCurveTo(-s.size, s.size, -s.size, -s.size * 0.3, 0, -s.size * 1.4);
-            ctx.fill();
-        }
-        else if (s.kind === 'pollen') {
-            ctx.beginPath();
-            ctx.arc(0, 0, s.size * 0.72, 0, TAU);
-            ctx.fill();
-            ctx.globalAlpha *= 0.35;
-            ctx.beginPath();
-            ctx.arc(0, 0, s.size * 1.8, 0, TAU);
-            ctx.fill();
-        }
-        else if (s.kind === 'leaf') {
-            ctx.beginPath();
-            ctx.moveTo(0, -s.size * 1.4);
-            ctx.quadraticCurveTo(s.size * 1.1, -s.size * 0.2, 0, s.size * 1.4);
-            ctx.quadraticCurveTo(-s.size * 1.1, -s.size * 0.2, 0, -s.size * 1.4);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(100,55,22,.45)';
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.moveTo(0, -s.size);
-            ctx.lineTo(0, s.size);
-            ctx.stroke();
-        }
-        else {
-            ctx.beginPath();
-            ctx.arc(0, 0, s.size, 0, TAU);
-            ctx.fill();
-        }
-        ctx.restore();
-    }
-    ctx.restore();
-}
-function drawSnow() {
-    ctx.save();
-    for (const s of snow) {
-        ctx.globalAlpha = s.alpha;
-        if (isFestival(selectedTheme)) {
-            ctx.save();
-            ctx.translate(s.x, s.y);
-            ctx.rotate(selectedTheme === 'fireworks-fair' ? 0 : Math.sin(s.phase) * 0.22);
-            ctx.fillStyle = selectedTheme === 'great-egg-hunt' ? '#fff0bd'
-                : selectedTheme === 'moonlit-masquerade' ? '#efc79a'
-                    : selectedTheme === 'great-yarn-tangle' ? '#e7a49e'
-                        : selectedTheme === 'turtleback-world' ? '#e0e99c'
-                            : selectedTheme === 'cat-lockup-expedition' ? '#ffdc8d'
-                                : selectedTheme === 'moonlit-aquarium' ? '#c2edff' : themeMeta().accent;
-            ctx.strokeStyle = selectedTheme === 'moonlit-aquarium' ? '#c2edff' : ctx.fillStyle;
-            drawFestivalParticle(selectedTheme, s.r * (selectedTheme === 'cat-lockup-expedition' ? 2 : 1.4), s.phase);
-            ctx.restore();
-        }
-        else if (baseSeason(selectedTheme) === 'winter') {
-            ctx.fillStyle = '#effbff';
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, TAU);
-            ctx.fill();
-        }
-        else if (baseSeason(selectedTheme) === 'spring') {
-            ctx.strokeStyle = 'rgba(205,232,255,.70)';
-            ctx.lineWidth = Math.max(1, s.r * 0.8);
-            ctx.beginPath();
-            ctx.moveTo(s.x, s.y);
-            ctx.lineTo(s.x - s.drift * 0.16, s.y + s.speed * 0.12);
-            ctx.stroke();
-            if ((s.phase * 10) % 9 < 1.8) {
-                ctx.fillStyle = 'rgba(255,221,238,.55)';
-                ctx.beginPath();
-                ctx.arc(s.x + 2, s.y + 1, Math.max(1.5, s.r * 0.7), 0, TAU);
-                ctx.fill();
-            }
-        }
-        else if (baseSeason(selectedTheme) === 'summer') {
-            ctx.fillStyle = 'rgba(255,245,165,.72)';
-            ctx.beginPath();
-            ctx.ellipse(s.x, s.y, s.r * 1.3, s.r * 0.7, s.phase, 0, TAU);
-            ctx.fill();
-        }
-        else {
-            ctx.fillStyle = ['#f5b14c', '#c84d2d', '#d8a53e', '#9f6b2e'][Math.floor((s.phase / TAU) * 4) % 4];
-            ctx.beginPath();
-            ctx.moveTo(s.x, s.y - s.r * 1.6);
-            ctx.quadraticCurveTo(s.x + s.r * 1.6, s.y - s.r * 0.4, s.x + s.r, s.y + s.r * 1.5);
-            ctx.quadraticCurveTo(s.x, s.y + s.r * 0.9, s.x - s.r, s.y + s.r * 1.5);
-            ctx.quadraticCurveTo(s.x - s.r * 1.6, s.y - s.r * 0.4, s.x, s.y - s.r * 1.6);
-            ctx.fill();
-        }
-    }
-    ctx.restore();
-    if (selectedTheme === 'fireworks-fair' && cameraY > 7000) {
-        const age = elapsed % 5.7;
-        if (age < 1.2) {
-            const burst = Math.floor(elapsed / 5.7);
-            const x = width * (0.28 + winterSkyHash(burst * 29) * 0.44);
-            const y = height * (0.24 + winterSkyHash(burst * 47) * 0.22);
-            const radius = 18 + age * 31;
-            ctx.save();
-            ctx.globalAlpha = Math.min(0.50, age * 1.4) * (1 - age / 1.2);
-            ctx.strokeStyle = burst % 2 ? '#ffcf87' : '#c8deff';
-            ctx.lineWidth = 2;
-            for (let ray = 0; ray < 10; ray++) {
-                const angle = ray * TAU / 10;
-                ctx.beginPath();
-                ctx.moveTo(x + Math.cos(angle) * radius * 0.5, y + Math.sin(angle) * radius * 0.5);
-                ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
-                ctx.stroke();
-            }
-            ctx.restore();
-        }
-    }
-}
-function queueLaunch() {
-    if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint') {
-        launchBuffer = 0.12;
-    }
-}
-function activate() {
-    if (state === 'title' || state === 'gameover' || state === 'expeditionComplete') {
-        if (selectedArtLoading())
-            return;
-        resetGame();
-        return;
-    }
-    if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint') {
-        queueLaunch();
-        return;
-    }
-    ensureAudio();
-    resumeAudioContext();
-}
-window.addEventListener('resize', resize);
-canvas.addEventListener('pointermove', e => { mouseX = e.clientX; pointerActive = true; inputMode = 'mouse'; });
-canvas.addEventListener('pointerleave', () => { pointerActive = false; if (inputMode === 'mouse')
-    inputMode = 'none'; });
-canvas.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    if (scoreboardOpen) {
-        const tab = scoreboardModeRects.find(item => pointInRect(e.clientX, e.clientY, item.rect));
-        if (tab) {
-            scoreboardMode = tab.mode;
-            scoreboardPage = 0;
-            return;
-        }
-        if (pointInRect(e.clientX, e.clientY, scoreboardPrevRect)) {
-            scoreboardPage = Math.max(0, scoreboardPage - 1);
-            return;
-        }
-        if (pointInRect(e.clientX, e.clientY, scoreboardNextRect)) {
-            scoreboardPage = Math.min(scoreboardPageCount - 1, scoreboardPage + 1);
-            return;
-        }
-        scoreboardOpen = false;
-        return;
-    }
-    mouseX = e.clientX;
-    if (state !== 'title' && pointInRect(e.clientX, e.clientY, menuRect)) {
-        if (state === 'gameover' || state === 'expeditionComplete')
-            returnToTitle();
-        else
-            openProgressDialog('settings-overlay');
-        return;
-    }
-    if (state === 'title') {
-        const x = e.clientX;
-        const y = e.clientY;
-        for (const card of themeCardRects) {
-            if (pointInRect(x, y, card.rect)) {
-                chooseTheme(card.theme);
-                return;
-            }
-        }
-        for (const card of modeCardRects) {
-            if (pointInRect(x, y, card.rect)) {
-                setGameMode(card.mode);
-                return;
-            }
-        }
-        if (pointInRect(x, y, titleStartRect)) {
-            activate();
-            return;
-        }
-    }
-    if (state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint')
-        queueLaunch();
-    else
-        activate();
-});
-window.addEventListener('keydown', e => {
-    const inUi = e.target?.closest?.('.ui-overlay');
-    if (LOCAL_TEST_BUILD && e.ctrlKey && e.altKey && e.code === 'KeyT') {
-        e.preventDefault();
-        devMode = !devMode;
-        if (!devMode) {
-            devFlight = false;
-            devFish = 0;
-            restoreTestPurchases();
-        }
-        if (!devMode && state === 'title' && !festivalUnlocked(selectedTheme))
-            setTheme(baseSeason(selectedTheme));
-        if (!devMode && selectedForm === 'kitten' && !kittenUnlocked(selectedCharacter))
-            setCharacter(selectedCharacter, 'adult');
-        if (state !== 'title')
-            runDebugged = true;
-        lastMenuUi = '';
-        refreshProgressUi();
-        const feedback = document.querySelector('#unlock-feedback');
-        if (feedback)
-            feedback.textContent = devMode ? 'Local test mode on. Festival locks are bypassed.' : 'Local test mode off.';
-        return;
-    }
-    if (e.code === 'Escape') {
-        e.preventDefault();
-        if (document.querySelector('.dialog-overlay:not([hidden])'))
-            closeProgressDialogs();
-        else if (scoreboardOpen)
-            closeScoreboard();
-        else
-            returnToTitle();
-        return;
-    }
-    if (scoreboardOpen && e.code === 'Tab' && boardOverlay) {
-        const controls = Array.from(boardOverlay.querySelectorAll('button:not(:disabled), [tabindex="0"]'));
-        if (controls.length) {
-            const first = controls[0];
-            const last = controls[controls.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-                return;
-            }
-            if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-                return;
-            }
-        }
-    }
-    if (inUi && e.code !== 'KeyL')
-        return;
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space'].includes(e.code))
-        e.preventDefault();
-    if (e.code === 'KeyL') {
-        if (scoreboardOpen)
-            closeScoreboard();
-        else
-            openScoreboard();
-        return;
-    }
-    if (scoreboardOpen) {
-        if (e.code === 'ArrowDown' || e.code === 'PageDown')
-            scoreboardPage = Math.min(scoreboardPageCount - 1, scoreboardPage + 1);
-        if (e.code === 'ArrowUp' || e.code === 'PageUp')
-            scoreboardPage = Math.max(0, scoreboardPage - 1);
-        if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
-            const index = GAME_MODES.indexOf(scoreboardMode);
-            scoreboardMode = GAME_MODES[(index + (e.code === 'ArrowRight' ? 1 : GAME_MODES.length - 1)) % GAME_MODES.length];
-            scoreboardPage = 0;
-        }
-        return;
-    }
-    keys.add(e.code);
-    if (LOCAL_TEST_BUILD && devMode && e.code === 'KeyF') {
-        e.preventDefault();
-        devFlight = !devFlight;
-        runDebugged = true;
-        bounceHold = 0;
-        pendingBounce = 0;
-        if (devFlight && state === 'falling')
-            state = 'playing';
-        return;
-    }
-    if (e.code === 'KeyP') {
-        togglePause();
-        return;
-    }
-    if (e.code === 'KeyM') {
-        toggleMute(paused);
-        return;
-    }
-    if (e.code === 'KeyR') {
-        if (state === 'playing' || state === 'falling' || state === 'zenGrounded')
-            recordScore();
-        resetGame();
-        return;
-    }
-    if (state === 'title') {
-        let idx = THEME_ORDER.indexOf(selectedTheme);
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
-            const step = e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : 1;
-            do {
-                idx = (idx + step + THEME_ORDER.length) % THEME_ORDER.length;
-            } while (!festivalUnlocked(THEME_ORDER[idx]));
-            setTheme(THEME_ORDER[idx]);
-            return;
-        }
-        if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowDown' || e.code === 'KeyS') {
-            const index = GAME_MODES.indexOf(selectedMode);
-            const delta = e.code === 'ArrowUp' || e.code === 'KeyW' ? GAME_MODES.length - 1 : 1;
-            setGameMode(GAME_MODES[(index + delta) % GAME_MODES.length]);
-            return;
-        }
-        if (['Space', 'Enter'].includes(e.code)) {
-            activate();
-            return;
-        }
-    }
-    if (paused)
-        return;
-    if (['Space', 'Enter'].includes(e.code)) {
-        activate();
-    }
-});
-window.addEventListener('keyup', e => {
-    keys.delete(e.code);
-    if (!keys.has('ArrowLeft') && !keys.has('ArrowRight') && !keys.has('KeyA') && !keys.has('KeyD')) {
-        if (inputMode === 'keyboard')
-            inputMode = 'none';
-    }
-});
+bindGameInput();
+let fpsSampleStart = last;
+let fpsSampleFrames = 0;
 function frame(now) {
-    const dt = Math.min(1 / 45, Math.max(0, (now - last) / 1000));
+    const dt = Math.min(MAX_FRAME_DELTA, Math.max(0, (now - last) / 1000));
     last = now;
-    update(dt);
+    // Keep physics, scenery, particles, and animation clocks on short steps even
+    // when a display only calls requestAnimationFrame at 60 Hz or drops a frame.
+    const steps = Math.max(1, Math.ceil(dt / MAX_SIMULATION_STEP));
+    for (let i = 0; i < steps; i++)
+        update(dt / steps);
     draw();
     syncDomUi();
+    fpsSampleFrames++;
+    if (now - fpsSampleStart >= 1000) {
+        const rate = Math.round(fpsSampleFrames * 1000 / (now - fpsSampleStart));
+        const status = document.getElementById('frame-rate-status');
+        if (status && !document.getElementById('settings-overlay')?.hidden) {
+            status.textContent = `${rate} FPS displayed. Your browser and display set the maximum refresh rate.`;
+        }
+        fpsSampleStart = now;
+        fpsSampleFrames = 0;
+    }
     requestAnimationFrame(frame);
 }
 resize();

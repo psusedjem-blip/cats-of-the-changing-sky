@@ -6,7 +6,7 @@ type SupplyId = 'catBed' | 'campProvision' | 'routeReroll';
 type RewardId = GearId | EnchantmentId | SupplyId | 'fish';
 type GearSlot = 'movement' | 'utility';
 type ProgressSave = {
-  version: 3; fish: number; owned: RewardId[]; unlockedFestivals: FestivalName[]; unlockedKittens: CharacterId[];
+  version: 3; fish: number; owned: RewardId[]; unlockedFestivals: UnlockableWorldName[]; unlockedKittens: CharacterId[];
   movement: GearId | null; utility: GearId | null;
   enchantment: EnchantmentId | null;
   supplies: Record<SupplyId, number>;
@@ -48,7 +48,7 @@ function loadProgress(): ProgressSave {
     const supplies = Object.fromEntries(SUPPLY_IDS.map(id => [id,
       Number.isSafeInteger(raw.supplies?.[id]) ? Math.max(0, Math.min(99, raw.supplies[id])) : 0])) as Record<SupplyId, number>;
     const unlockedFestivals = raw.version >= 2 && Array.isArray(raw.unlockedFestivals)
-      ? raw.unlockedFestivals.filter((id: unknown): id is FestivalName =>
+      ? raw.unlockedFestivals.filter((id: unknown): id is UnlockableWorldName =>
           ['starlight-eve', 'great-egg-hunt', 'fireworks-fair', 'moonlit-masquerade',
             'great-yarn-tangle', 'turtleback-world', 'cat-lockup-expedition', 'moonlit-aquarium'].includes(id as string)) : [];
     const unlockedKittens = raw.version === 3 && Array.isArray(raw.unlockedKittens)
@@ -67,7 +67,7 @@ function restoreTestPurchases(): void {
   refreshProgressUi();
 }
 function festivalUnlocked(theme: ThemeName): boolean {
-  return !isFestival(theme) || progress.unlockedFestivals.includes(theme) || (LOCAL_TEST_BUILD && devMode);
+  return !isUnlockableWorld(theme) || progress.unlockedFestivals.includes(theme) || (LOCAL_TEST_BUILD && devMode);
 }
 const KITTEN_COST: Record<CharacterId, number> = {
   zima: 60, 'earl-grey': 70, 'betty-davis': 80, 'gracie-bell': 90,
@@ -84,10 +84,10 @@ function unlockKitten(character: CharacterId): boolean {
   saveProgress();
   return true;
 }
-function unlockFestival(theme: FestivalName): boolean {
+function unlockFestival(theme: UnlockableWorldName): boolean {
   if (progress.unlockedFestivals.includes(theme)) return true;
   if (LOCAL_TEST_BUILD && devMode) return true;
-  const cost = FESTIVAL_COST[theme];
+  const cost = WORLD_CATALOG[theme].unlockCost!;
   if (progress.fish < cost) return false;
   progress.fish -= cost;
   progress.unlockedFestivals.push(theme);
@@ -261,9 +261,9 @@ function updateCrates(): void {
 
 const progressionImages = {} as Record<string, HTMLImageElement>;
 const themedBedArt: Partial<Record<ThemeName, HTMLCanvasElement>> = {};
-const festivalBedArt: Partial<Record<FestivalName, HTMLImageElement>> = {};
+const festivalBedArt: Partial<Record<UnlockableWorldName, HTMLImageElement>> = {};
 function loadFestivalBed(theme: ThemeName): void {
-  if (!isFestival(theme) || festivalBedArt[theme]) return;
+  if (!isUnlockableWorld(theme) || festivalBedArt[theme]) return;
   const image = new Image();
   image.src = `assets/themes/${theme}/cat-bed.${isNewWorld(theme) ? 'webp' : 'png'}`;
   festivalBedArt[theme] = image;
@@ -321,7 +321,7 @@ function updateProgressEffects(dt: number): void {
 function drawProgressEffects(): void {
   const x = cat.x, y = worldToScreenY(cat.y);
   if (runBedFxTime > 0 && progressionImages.catBed?.naturalWidth) {
-    let bed: CanvasImageSource | undefined = isFestival(selectedTheme) && festivalBedArt[selectedTheme]?.naturalWidth
+    let bed: CanvasImageSource | undefined = isUnlockableWorld(selectedTheme) && festivalBedArt[selectedTheme]?.naturalWidth
       ? festivalBedArt[selectedTheme] : themedBedArt[selectedTheme];
     if (!bed) {
       bed = document.createElement('canvas'); bed.width = bed.height = 256;

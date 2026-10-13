@@ -23,6 +23,12 @@ Install Node.js and Python 3. Run `npm ci`, then `npm run check` and `npm run bu
 
 `scripts/package-extension.py --output <path>` can write a local test ZIP without replacing a versioned release ZIP. The packager checks archive integrity and asset references before replacing its target. New runtime art must be added to its allowlist.
 
+## Art format
+
+Create and package all new game art and README stills as WebP. Use lossless WebP for transparent character frames, sprite atlases, targets, UI art, and painted layers where the source pixels must remain exact. If an art tool outputs PNG, convert and verify the WebP before wiring it into the game. Keep the PNG only as an editable source; the extension package must contain WebP game art. `scripts/pack-scenic-lossless.py` and `scripts/pack-remaining-art-lossless.py` reproduce the current source conversions and check alpha and visible pixels. The package script rejects non-WebP runtime art.
+
+Keep manifest and toolbar icons as PNG. Chrome does not accept WebP for extension icons. New icon art should be delivered in the required PNG sizes.
+
 Sideload builds include `test-build.js`. Press `Ctrl+Alt+T` to toggle test mode; `F` toggles flight, and `W/S` or Up/Down controls altitude. Test mode bypasses world and kitten locks and offers temporary fish in Settings. Test fish and purchases revert when test mode ends or the game reopens. Test runs do not earn permanent fish, achievements, or score board entries. Store packages exclude the test script and disable test mode.
 
 ## World consistency
