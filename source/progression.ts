@@ -36,6 +36,7 @@ function freshProgress(): ProgressSave {
 }
 function loadProgress(): ProgressSave {
   try {
+    // Older builds wrote test purchases into the shared save. Recover once.
     const backup = localStorage.getItem(TEST_PROGRESS_BACKUP_KEY);
     if (backup) {
       localStorage.setItem(PROGRESS_KEY, backup);
@@ -61,10 +62,14 @@ function loadProgress(): ProgressSave {
   } catch { return freshProgress(); }
 }
 let progress = loadProgress();
+let hasTestPurchases = false;
+function availableFish(): number {
+  return progress.fish + devFish;
+}
 function restoreTestPurchases(): void {
-  if (!localStorage.getItem(TEST_PROGRESS_BACKUP_KEY)) return;
+  if (!hasTestPurchases) return;
+  hasTestPurchases = false;
   progress = loadProgress();
-  refreshProgressUi();
 }
 function festivalUnlocked(theme: ThemeName): boolean {
   return !isUnlockableWorld(theme) || progress.unlockedFestivals.includes(theme) || (LOCAL_TEST_BUILD && devMode);
@@ -96,8 +101,11 @@ function unlockFestival(theme: UnlockableWorldName): boolean {
   return true;
 }
 function saveProgress(): void {
-  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); }
-  catch (error) { console.warn('Progress could not be saved.', error); }
+  // Keep temporary purchases in this tab only, including any mixed payment.
+  if (!hasTestPurchases) {
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); }
+    catch (error) { console.warn('Progress could not be saved.', error); }
+  }
   refreshProgressUi();
 }
 let runHighestBand = 0;
@@ -172,18 +180,16 @@ function beginLaunchProgress(): void {
 }
 function purchaseItem(id: RewardId): boolean {
   const item = PROGRESSION_ITEMS.find(entry => entry.id === id);
-  if (!item || id === 'fish' || progress.fish + devFish < item.cost) return false;
+  if (!item || id === 'fish' || availableFish() < item.cost) return false;
   if (item.slot && progress.owned.includes(id)) return false;
   if (SUPPLY_IDS.includes(id as SupplyId) && progress.supplies[id as SupplyId] >= 9) return false;
   const testSpent = Math.min(devFish, item.cost);
-  if (testSpent > 0 && !localStorage.getItem(TEST_PROGRESS_BACKUP_KEY)) {
-    localStorage.setItem(TEST_PROGRESS_BACKUP_KEY, JSON.stringify(progress));
-  }
+  if (testSpent > 0) hasTestPurchases = true;
   devFish -= testSpent;
   progress.fish -= item.cost - testSpent;
   if (item.slot) {
     progress.owned.push(id);
-    observeAchievement('gear', progress.owned.length);
+    if (!hasTestPurchases) observeAchievement('gear', progress.owned.length);
     if (item.slot === 'movement') progress.movement = id as GearId;
     else if (item.slot === 'utility') progress.utility = id as GearId;
     else progress.enchantment = id as EnchantmentId;
@@ -390,7 +396,7 @@ function showPowerupFeedback(text: string): void {
 function activateInventorySlot(slot: number): void {
   if (slot === 0) {
     if (state === 'title') openProgressDialog('shop-overlay');
-    else showPowerupFeedback(`${progress.fish.toLocaleString()} earned fish${devFish ? ` plus ${devFish} temporary test fish` : ''}. Spend them in Gear & supplies on the title screen.`);
+    else showPowerupFeedback(fishBalanceDetail());
     return;
   }
   const item = PROGRESSION_ITEMS[slot - 1];

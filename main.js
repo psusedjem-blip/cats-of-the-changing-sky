@@ -2109,8 +2109,6 @@ function update(dt) {
         return;
     }
     highestY = Math.max(highestY, cat.y);
-    if (state === 'playing')
-        updateAltitudeRewards();
     if (state === 'playing' && cat.vy >= 0)
         descentPeakY = cat.y;
     if (bounceHold > 0) {
@@ -2152,6 +2150,8 @@ function update(dt) {
         cat.vx = 0;
     }
     if (state === 'playing') {
+        // Credit this step's height before reaching the summit can end the run.
+        updateAltitudeRewards();
         checkBellContacts();
         checkMoths();
         updateCrates();
@@ -2921,6 +2921,7 @@ function freshProgress() {
 }
 function loadProgress() {
     try {
+        // Older builds wrote test purchases into the shared save. Recover once.
         const backup = localStorage.getItem(TEST_PROGRESS_BACKUP_KEY);
         if (backup) {
             localStorage.setItem(PROGRESS_KEY, backup);
@@ -2947,11 +2948,15 @@ function loadProgress() {
     }
 }
 let progress = loadProgress();
+let hasTestPurchases = false;
+function availableFish() {
+    return progress.fish + devFish;
+}
 function restoreTestPurchases() {
-    if (!localStorage.getItem(TEST_PROGRESS_BACKUP_KEY))
+    if (!hasTestPurchases)
         return;
+    hasTestPurchases = false;
     progress = loadProgress();
-    refreshProgressUi();
 }
 function festivalUnlocked(theme) {
     return !isUnlockableWorld(theme) || progress.unlockedFestivals.includes(theme) || (LOCAL_TEST_BUILD && devMode);
@@ -2988,11 +2993,14 @@ function unlockFestival(theme) {
     return true;
 }
 function saveProgress() {
-    try {
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-    }
-    catch (error) {
-        console.warn('Progress could not be saved.', error);
+    // Keep temporary purchases in this tab only, including any mixed payment.
+    if (!hasTestPurchases) {
+        try {
+            localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+        }
+        catch (error) {
+            console.warn('Progress could not be saved.', error);
+        }
     }
     refreshProgressUi();
 }
@@ -3097,21 +3105,21 @@ function beginLaunchProgress() {
 }
 function purchaseItem(id) {
     const item = PROGRESSION_ITEMS.find(entry => entry.id === id);
-    if (!item || id === 'fish' || progress.fish + devFish < item.cost)
+    if (!item || id === 'fish' || availableFish() < item.cost)
         return false;
     if (item.slot && progress.owned.includes(id))
         return false;
     if (SUPPLY_IDS.includes(id) && progress.supplies[id] >= 9)
         return false;
     const testSpent = Math.min(devFish, item.cost);
-    if (testSpent > 0 && !localStorage.getItem(TEST_PROGRESS_BACKUP_KEY)) {
-        localStorage.setItem(TEST_PROGRESS_BACKUP_KEY, JSON.stringify(progress));
-    }
+    if (testSpent > 0)
+        hasTestPurchases = true;
     devFish -= testSpent;
     progress.fish -= item.cost - testSpent;
     if (item.slot) {
         progress.owned.push(id);
-        observeAchievement('gear', progress.owned.length);
+        if (!hasTestPurchases)
+            observeAchievement('gear', progress.owned.length);
         if (item.slot === 'movement')
             progress.movement = id;
         else if (item.slot === 'utility')
@@ -3395,7 +3403,7 @@ function activateInventorySlot(slot) {
         if (state === 'title')
             openProgressDialog('shop-overlay');
         else
-            showPowerupFeedback(`${progress.fish.toLocaleString()} earned fish${devFish ? ` plus ${devFish} temporary test fish` : ''}. Spend them in Gear & supplies on the title screen.`);
+            showPowerupFeedback(fishBalanceDetail());
         return;
     }
     const item = PROGRESSION_ITEMS[slot - 1];
@@ -3475,14 +3483,29 @@ function showInventoryTooltip(cell, heading, detail) {
     tooltip.style.left = `${left}px`;
     tooltip.style.top = `${Math.max(8, rect.top - tooltip.offsetHeight - 8)}px`;
 }
+function fishBalanceBreakdown() {
+    return devFish ? ` (${progress.fish.toLocaleString()} earned + ${devFish.toLocaleString()} test)` : '';
+}
+function fishBalanceDetail() {
+    return `${availableFish().toLocaleString()} fish available${fishBalanceBreakdown()}. Spend fish in Gear & supplies on the title screen.`;
+}
 let lastInventorySignature = '';
+let lastFishBalance = 0;
 function refreshProgressUi() {
-    const balance = document.querySelector('#fish-balance');
-    if (balance)
-        balance.textContent = progress.fish.toLocaleString();
-    const shopBalance = document.querySelector('#shop-balance');
-    if (shopBalance)
-        shopBalance.textContent = `${progress.fish.toLocaleString()}${devFish ? ` + ${devFish} test` : ''}`;
+    const total = availableFish();
+    if (total !== lastFishBalance) {
+        // A failed unlock quotes the balance at the time of the attempt.
+        const feedback = document.getElementById('unlock-feedback');
+        if (feedback)
+            feedback.textContent = '';
+        lastFishBalance = total;
+    }
+    const count = total.toLocaleString();
+    document.querySelectorAll('.fish-wallet span').forEach(balance => { balance.textContent = count; });
+    document.querySelectorAll('.fish-wallet small').forEach(note => {
+        note.hidden = !devFish;
+        note.textContent = fishBalanceBreakdown();
+    });
     const shop = document.querySelector('#shop-items');
     if (shop && !document.querySelector('#shop-overlay')?.hidden)
         renderShop();
@@ -3533,7 +3556,7 @@ function refreshProgressUi() {
         const fish = document.createElement('button');
         fish.type = 'button';
         fish.className = 'powerup-cell fish-cell owned';
-        const fishDetail = `Press 0 or click to view your balance. ${progress.fish.toLocaleString()} earned fish${devFish ? ` plus ${devFish} temporary test fish` : ''}. Spend fish in Gear & supplies on the title screen.`;
+        const fishDetail = `Press 0 or click to view your balance. ${fishBalanceDetail()}`;
         fish.setAttribute('aria-label', `Fish. ${fishDetail}`);
         fish.setAttribute('aria-keyshortcuts', '0');
         fish.setAttribute('aria-describedby', 'powerup-tooltip');
@@ -3544,7 +3567,7 @@ function refreshProgressUi() {
         fishIcon.alt = '';
         const fishCount = document.createElement('span');
         fishCount.className = 'powerup-count';
-        fishCount.textContent = (progress.fish + devFish).toLocaleString();
+        fishCount.textContent = count;
         fish.append(fishKey, fishIcon, fishCount);
         fish.addEventListener('click', () => activateInventorySlot(0));
         fish.addEventListener('mouseenter', () => showInventoryTooltip(fish, 'Fish', fishDetail));
@@ -3584,7 +3607,7 @@ function renderShop() {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = equipped ? 'Unequip' : owned ? 'Equip' : `Buy · ${item.cost} fish`;
-        button.disabled = !owned && (progress.fish + devFish < item.cost ||
+        button.disabled = !owned && (availableFish() < item.cost ||
             (!item.slot && progress.supplies[item.id] >= 9));
         button.addEventListener('click', () => { if (owned)
             equipItem(item.id);
@@ -3771,6 +3794,21 @@ async function importGameData(file) {
     }
 }
 function initProgressionUi() {
+    // Each toolbar click opens a new tab. Read the latest save even if multiple
+    // storage events were queued while this tab was in the background.
+    window.addEventListener('storage', event => {
+        if (event.storageArea !== localStorage)
+            return;
+        if ((event.key === PROGRESS_KEY || event.key === null) && !hasTestPurchases) {
+            progress = loadProgress();
+            refreshProgressUi();
+        }
+        if (event.key === ACHIEVEMENT_KEY || event.key === null) {
+            achievements = loadAchievements();
+            if (!document.getElementById('achievements-overlay')?.hidden)
+                renderAchievements();
+        }
+    });
     initToolbarIconOptions();
     const renderSelect = document.querySelector('#render-quality');
     if (renderSelect) {
@@ -7770,7 +7808,7 @@ function loadAchievements() {
         return { version: 2, values: {}, earnedTiers: {}, seenCats: [], seenModes: [] };
     }
 }
-const achievements = loadAchievements();
+let achievements = loadAchievements();
 const achievementQueue = [];
 let achievementShowing = false;
 const TIER_NAMES = ['Locked', 'Bronze', 'Silver', 'Gold'];

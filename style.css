@@ -67,6 +67,9 @@ canvas {
 .menu-actions button { min-width: 140px; }
 .fish-wallet { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 9px !important; color: #ffe7a2; font-weight: 800; }
 .fish-wallet img { width: 25px; height: 25px; object-fit: contain; }
+.menu-panel { display: flex; flex-direction: column; overflow: hidden; }
+.menu-content { overflow: auto; margin: -6px; padding: 6px; }
+.menu-panel .fish-wallet { flex: none; align-self: center; padding: 2px 12px; border: 1px solid #967c47; border-radius: 18px; background: #071b2b; font-variant-numeric: tabular-nums; }
 .powerup-bar { position: fixed; z-index: 2; left: 14px; bottom: 12px; display: grid; grid-template-columns: repeat(10, 48px); gap: 4px; padding: 6px; border-radius: 12px; background: rgba(3,17,29,.82); }
 .powerup-bar[hidden] { display: none; }
 .powerup-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -168,7 +171,7 @@ canvas {
   .season-options button { min-height: 88px; padding: 4px 2px; font-size: 11px; }
   .mode-options button { padding: 8px 3px; font-size: 12px; }
   .mode-options small { font-size: 10px; }
-  .menu-actions button { min-width: 0; flex: 1; }
+  .menu-actions button { min-width: 0; flex: 1 1 135px; }
   .audio-levels { gap: 10px; }
   .audio-levels input { width: 70px; }
   .settings-guide { grid-template-columns: 1fr; }

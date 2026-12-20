@@ -11,17 +11,19 @@
   <canvas id="game" tabindex="0" aria-label="Cats of the Changing Sky game canvas"></canvas>
   <main id="menu-overlay" class="ui-overlay menu-overlay" aria-label="Main menu">
     <div class="ui-panel menu-panel">
-      <header><h1>Cats of the Changing Sky</h1><p>Choose a cat, a world, and a way to climb.</p></header>
-      <fieldset><legend>Cat</legend><div id="character-options" class="character-options"></div></fieldset>
-      <fieldset><legend>World</legend><div class="world-carousel"><button id="world-prev" class="world-arrow" type="button" aria-label="Previous worlds">&#x2039;</button><div id="season-options" class="season-options" aria-label="Worlds"></div><button id="world-next" class="world-arrow" type="button" aria-label="Next worlds">&#x203a;</button></div></fieldset>
-      <p id="unlock-feedback" class="unlock-feedback" role="status" aria-live="polite"></p>
-      <fieldset><legend>Play mode</legend><div id="mode-options" class="mode-options"></div></fieldset>
-      <p id="menu-description" class="menu-description"></p>
-      <div class="menu-actions"><button id="start-game" class="primary-button" type="button">Start climb</button><button id="open-scores" type="button">Score board</button><button id="open-shop" type="button">Gear &amp; supplies</button><button id="open-achievements" type="button">Achievements</button><button id="open-settings" type="button">Settings</button></div>
-      <p class="fish-wallet"><img src="assets/progression/fish.webp" alt="" /> <span id="fish-balance">0</span> fish</p>
-      <div class="audio-levels" role="group" aria-label="Audio levels"><label>Music <input id="music-level" type="range" min="0" max="100" step="5" value="100"></label><label>Effects <input id="effects-level" type="range" min="0" max="100" step="5" value="100"></label></div>
-      <p id="menu-best" class="menu-best"></p>
-      <p class="menu-help">Move with A/D, arrow keys, or mouse. Space or Enter launches. Esc returns here.</p>
+      <div class="menu-content">
+        <header><h1>Cats of the Changing Sky</h1><p>Choose a cat, a world, and a way to climb.</p></header>
+        <fieldset><legend>Cat</legend><div id="character-options" class="character-options"></div></fieldset>
+        <fieldset><legend>World</legend><div class="world-carousel"><button id="world-prev" class="world-arrow" type="button" aria-label="Previous worlds">&#x2039;</button><div id="season-options" class="season-options" aria-label="Worlds"></div><button id="world-next" class="world-arrow" type="button" aria-label="Next worlds">&#x203a;</button></div></fieldset>
+        <p id="unlock-feedback" class="unlock-feedback" role="status" aria-live="polite"></p>
+        <fieldset><legend>Play mode</legend><div id="mode-options" class="mode-options"></div></fieldset>
+        <p id="menu-description" class="menu-description"></p>
+        <div class="menu-actions"><button id="start-game" class="primary-button" type="button">Start climb</button><button id="open-scores" type="button">Score board</button><button id="open-shop" type="button">Gear &amp; supplies</button><button id="open-achievements" type="button">Achievements</button><button id="open-settings" type="button">Settings</button></div>
+        <div class="audio-levels" role="group" aria-label="Audio levels"><label>Music <input id="music-level" type="range" min="0" max="100" step="5" value="100"></label><label>Effects <input id="effects-level" type="range" min="0" max="100" step="5" value="100"></label></div>
+        <p id="menu-best" class="menu-best"></p>
+        <p class="menu-help">Move with A/D, arrow keys, or mouse. Space or Enter launches. Esc returns here.</p>
+      </div>
+      <p class="fish-wallet"><img src="assets/progression/fish.webp" alt="" /> <span id="fish-balance">0</span> fish <small hidden></small></p>
     </div>
   </main>
   <section id="board-overlay" class="ui-overlay board-overlay" role="dialog" aria-modal="true" aria-labelledby="board-title" hidden>
@@ -49,7 +51,7 @@
   <section id="shop-overlay" class="ui-overlay dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="shop-title" hidden>
     <div class="ui-panel shop-panel">
       <header class="dialog-header"><h2 id="shop-title">Gear &amp; supplies</h2><button id="close-shop" type="button">Close</button></header>
-      <p class="fish-wallet"><img src="assets/progression/fish.webp" alt="" /> <span id="shop-balance">0</span> fish available</p>
+      <p class="fish-wallet"><img src="assets/progression/fish.webp" alt="" /> <span id="shop-balance">0</span> fish available <small hidden></small></p>
       <p>Earn fish by climbing, catching airborne visitors, and opening mystery crates. Gear stays yours; supplies are used once. Press the matching number on the item bar or click its icon to equip or use it.</p>
       <div id="shop-items" class="shop-items"></div>
     </div>
@@ -106,6 +108,6 @@
     </div>
   </section>
   <script src="test-build.js" data-local-test></script>
-  <script src="main.js?v=3.39.2"></script>
+  <script src="main.js?v=3.39.3"></script>
 </body>
 </html>

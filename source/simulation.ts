@@ -132,7 +132,6 @@ function update(dt: number): void {
   }
 
   highestY = Math.max(highestY, cat.y);
-  if (state === 'playing') updateAltitudeRewards();
   if (state === 'playing' && cat.vy >= 0) descentPeakY = cat.y;
 
   if (bounceHold > 0) {
@@ -170,6 +169,8 @@ function update(dt: number): void {
   if (cat.x > width - halfW) { cat.x = width - halfW; cat.vx = 0; }
 
   if (state === 'playing') {
+    // Credit this step's height before reaching the summit can end the run.
+    updateAltitudeRewards();
     checkBellContacts();
     checkMoths();
     updateCrates();

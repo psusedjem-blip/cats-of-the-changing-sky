@@ -61,7 +61,7 @@ function loadAchievements(): AchievementSave {
         ? raw.seenModes.filter((id: unknown) => typeof id === 'string' && id.includes(':')) : [] };
   } catch { return { version: 2, values: {}, earnedTiers: {}, seenCats: [], seenModes: [] }; }
 }
-const achievements = loadAchievements();
+let achievements = loadAchievements();
 const achievementQueue: { title: string; tier: AchievementTier; index: number }[] = [];
 let achievementShowing = false;
 const TIER_NAMES = ['Locked', 'Bronze', 'Silver', 'Gold'] as const;

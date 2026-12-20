@@ -19,12 +19,29 @@ function showInventoryTooltip(cell: HTMLElement, heading: string, detail: string
   tooltip.style.top = `${Math.max(8, rect.top - tooltip.offsetHeight - 8)}px`;
 }
 
+function fishBalanceBreakdown(): string {
+  return devFish ? ` (${progress.fish.toLocaleString()} earned + ${devFish.toLocaleString()} test)` : '';
+}
+function fishBalanceDetail(): string {
+  return `${availableFish().toLocaleString()} fish available${fishBalanceBreakdown()}. Spend fish in Gear & supplies on the title screen.`;
+}
+
 let lastInventorySignature = '';
+let lastFishBalance = 0;
 function refreshProgressUi(): void {
-  const balance = document.querySelector<HTMLElement>('#fish-balance');
-  if (balance) balance.textContent = progress.fish.toLocaleString();
-  const shopBalance = document.querySelector<HTMLElement>('#shop-balance');
-  if (shopBalance) shopBalance.textContent = `${progress.fish.toLocaleString()}${devFish ? ` + ${devFish} test` : ''}`;
+  const total = availableFish();
+  if (total !== lastFishBalance) {
+    // A failed unlock quotes the balance at the time of the attempt.
+    const feedback = document.getElementById('unlock-feedback');
+    if (feedback) feedback.textContent = '';
+    lastFishBalance = total;
+  }
+  const count = total.toLocaleString();
+  document.querySelectorAll('.fish-wallet span').forEach(balance => { balance.textContent = count; });
+  document.querySelectorAll<HTMLElement>('.fish-wallet small').forEach(note => {
+    note.hidden = !devFish;
+    note.textContent = fishBalanceBreakdown();
+  });
   const shop = document.querySelector<HTMLElement>('#shop-items');
   if (shop && !document.querySelector<HTMLElement>('#shop-overlay')?.hidden) renderShop();
   const inventory = document.querySelector<HTMLElement>('#powerup-bar');
@@ -66,13 +83,13 @@ function refreshProgressUi(): void {
       inventory.append(cell);
     }
     const fish = document.createElement('button'); fish.type = 'button'; fish.className = 'powerup-cell fish-cell owned';
-    const fishDetail = `Press 0 or click to view your balance. ${progress.fish.toLocaleString()} earned fish${devFish ? ` plus ${devFish} temporary test fish` : ''}. Spend fish in Gear & supplies on the title screen.`;
+    const fishDetail = `Press 0 or click to view your balance. ${fishBalanceDetail()}`;
     fish.setAttribute('aria-label', `Fish. ${fishDetail}`);
     fish.setAttribute('aria-keyshortcuts', '0');
     fish.setAttribute('aria-describedby', 'powerup-tooltip');
     const fishKey = document.createElement('kbd'); fishKey.textContent = '0';
     const fishIcon = document.createElement('img'); fishIcon.src = 'assets/progression/fish.webp'; fishIcon.alt = '';
-    const fishCount = document.createElement('span'); fishCount.className = 'powerup-count'; fishCount.textContent = (progress.fish + devFish).toLocaleString();
+    const fishCount = document.createElement('span'); fishCount.className = 'powerup-count'; fishCount.textContent = count;
     fish.append(fishKey, fishIcon, fishCount);
     fish.addEventListener('click', () => activateInventorySlot(0));
     fish.addEventListener('mouseenter', () => showInventoryTooltip(fish, 'Fish', fishDetail));
@@ -103,7 +120,7 @@ function renderShop(): void {
     detail.append(heading, desc);
     const button = document.createElement('button'); button.type = 'button';
     button.textContent = equipped ? 'Unequip' : owned ? 'Equip' : `Buy · ${item.cost} fish`;
-    button.disabled = !owned && (progress.fish + devFish < item.cost ||
+    button.disabled = !owned && (availableFish() < item.cost ||
       (!item.slot && progress.supplies[item.id as SupplyId] >= 9));
     button.addEventListener('click', () => { if (owned) equipItem(item.id); else purchaseItem(item.id); });
     card.append(icon, detail, button); list.append(card);
@@ -250,6 +267,19 @@ async function importGameData(file: File): Promise<void> {
   }
 }
 function initProgressionUi(): void {
+  // Each toolbar click opens a new tab. Read the latest save even if multiple
+  // storage events were queued while this tab was in the background.
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage) return;
+    if ((event.key === PROGRESS_KEY || event.key === null) && !hasTestPurchases) {
+      progress = loadProgress();
+      refreshProgressUi();
+    }
+    if (event.key === ACHIEVEMENT_KEY || event.key === null) {
+      achievements = loadAchievements();
+      if (!document.getElementById('achievements-overlay')?.hidden) renderAchievements();
+    }
+  });
   initToolbarIconOptions();
   const renderSelect = document.querySelector<HTMLSelectElement>('#render-quality');
   if (renderSelect) {

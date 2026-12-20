@@ -2,6 +2,12 @@
 
 A self-contained seasonal climbing game featuring Zima, Earl Grey, Betty Davis, and Gracie Bell. Formerly Zima's Skybells.
 
+## Version 3.39.3 — Fish balance and Expedition rewards
+
+- Kept the fish balance visible while scrolling the main menu. The menu, shop, and item bar now show the same available amount, and outdated unlock messages clear when the balance changes.
+- Synchronized saved progress across open game tabs. In local test mode, the wallet shows the test fish separately and temporary purchases stay in their original tab.
+- Fixed a missing altitude reward when a climb reaches the Expedition summit.
+
 ## Version 3.39.2 — Zima color and new-world scenery
 
 - Matched Zima's darker expanded walk frames to his idle fur and blue scarf in both facing directions, without changing his silhouette or foot placement.
