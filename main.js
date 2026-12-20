@@ -10,8 +10,8 @@ const WORLD_CATALOG = {
     'moonlit-masquerade': { order: 7, kind: 'festival', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .90, groundSurface: 0.70, veilColors: ['159,90,172', '100,117,187', '211,127,164'], skyColor: '#20152d', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 75, label: 'Moonlit Masquerade', subtitle: 'Treehouses and lanterns above an autumn forest', normal: 'Lantern', medium: 'Moon Lantern', strong: 'Ghost Lantern', airborne: 'Friendly Bat', accent: '#e4a5d6', card: '#51395d' },
     'great-yarn-tangle': { order: 8, kind: 'world', chapterOrnaments: false, season: 'spring', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.18, veilColors: ['211,128,177', '149,114,213', '238,173,151'], skyColor: '#3a2e68', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 90, label: 'The Great Yarn Tangle', subtitle: 'A knitted world rising to a starry loom', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Dragonfly', accent: '#f3b6a6', card: '#874b68' },
     'turtleback-world': { order: 9, kind: 'world', chapterOrnaments: false, season: 'summer', sceneTemplate: 'spring', groundHeight: .46, groundSurface: 0.09, veilColors: ['100,165,214', '91,197,170', '171,165,226'], skyColor: '#0e2567', upperAnchor: 12000, starAnchor: 25000, panelSpan: 14000, unlockCost: 105, label: 'Turtleback World', subtitle: 'A tiny landscape on a giant turtle', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Swallow', accent: '#b6d39a', card: '#4e7a65' },
-    'cat-lockup-expedition': { order: 10, kind: 'world', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .46, groundSurface: 0.34, veilColors: ['179,128,207', '231,146,112', '117,151,209'], skyColor: '#273a7c', upperAnchor: 12000, starAnchor: 21000, panelSpan: 14000, upperTopFade: 0.30, unlockCost: 120, label: 'Cat Lockup Expedition', subtitle: 'A warm rescue climb through old stone towers', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Crow', accent: '#ffd195', card: '#405479' },
-    'moonlit-aquarium': { order: 11, kind: 'world', chapterOrnaments: false, season: 'winter', sceneTemplate: 'winter', groundHeight: .46, groundSurface: 0.40, veilColors: ['74,178,207', '127,134,225', '125,208,190'], skyColor: '#172455', upperAnchor: 12000, starAnchor: 21000, panelSpan: 14000, upperTopFade: 0.30, unlockCost: 135, label: 'Moonlit Aquarium', subtitle: 'An ocean within a moonlit room', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#a7e5ee', card: '#2c587c' },
+    'cat-lockup-expedition': { order: 10, kind: 'world', chapterOrnaments: false, season: 'autumn', sceneTemplate: 'autumn', groundHeight: .46, groundSurface: 0.34, veilColors: ['179,128,207', '231,146,112', '117,151,209'], skyColor: '#273a7c', upperAnchor: 12000, starAnchor: 21000, panelSpan: 14000, unlockCost: 120, label: 'Cat Lockup Expedition', subtitle: 'A warm rescue climb through old stone towers', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Crow', accent: '#ffd195', card: '#405479' },
+    'moonlit-aquarium': { order: 11, kind: 'world', chapterOrnaments: false, season: 'winter', sceneTemplate: 'winter', groundHeight: .46, groundSurface: 0.40, veilColors: ['74,178,207', '127,134,225', '125,208,190'], skyColor: '#172455', upperAnchor: 12000, starAnchor: 21000, panelSpan: 14000, unlockCost: 135, label: 'Moonlit Aquarium', subtitle: 'An ocean within a moonlit room', normal: 'Bell', medium: 'Silver Bell', strong: 'Crystal Bell', airborne: 'Aurora Bird', accent: '#a7e5ee', card: '#2c587c' },
 };
 const THEME_ORDER = Object.keys(WORLD_CATALOG).sort((a, b) => WORLD_CATALOG[a].order - WORLD_CATALOG[b].order);
 const NEW_WORLD_ORDER = THEME_ORDER.filter((theme) => WORLD_CATALOG[theme].kind === 'world');
@@ -173,6 +173,8 @@ const CHARACTER_META = {
     'betty-davis': { name: 'Betty Davis', hint: 'Petite wanderer', portrait: 'assets/characters/betty-davis/idle.webp' },
     'gracie-bell': { name: 'Gracie Bell', hint: 'Graceful climber', portrait: 'assets/characters/gracie-bell/idle.webp' },
 };
+const kittenLiftArt = new Image();
+kittenLiftArt.src = 'assets/characters/kitten-lift.webp';
 const kittenArt = {};
 const kittenPoseArt = {};
 const kittenAirArt = {};
@@ -302,15 +304,15 @@ function seasonalCompanionArt(character, pose, sourceOverride) {
         if (character === 'gracie-bell') {
             const x = (i / 4) % result.width, y = Math.floor(i / 4 / result.width);
             const motionAtlas = sourceOverride && result.height === 356 && result.width % 500 === 0;
-            const compactWalkAtlas = sourceOverride && (pose === 'walk' || pose === 'rise' || pose === 'fall')
+            const compactMotionAtlas = sourceOverride
                 && result.width === 2000 && result.height === 1424;
             const compactContactAtlas = sourceOverride && pose === 'contact'
                 && result.width === 640 && result.height === 456;
             const [left, top, right, bottom] = compactContactAtlas ? [55, 20, 140, 95]
-                : compactWalkAtlas ? [110, 42, 215, 135]
+                : compactMotionAtlas ? [110, 42, 215, 135]
                     : motionAtlas ? [220, 85, 430, 270] : GRACIE_RIBBON_BOUNDS[pose];
-            const localX = compactContactAtlas ? x % 160 : compactWalkAtlas ? x % 250 : motionAtlas ? x % 500 : x;
-            const localY = compactContactAtlas ? y % 114 : compactWalkAtlas ? y % 178 : y;
+            const localX = compactContactAtlas ? x % 160 : compactMotionAtlas ? x % 250 : motionAtlas ? x % 500 : x;
+            const localY = compactContactAtlas ? y % 114 : compactMotionAtlas ? y % 178 : y;
             if (localX < left || localX > right || localY < top || localY > bottom)
                 continue;
         }
@@ -362,54 +364,86 @@ function parseStoredScore(value) {
     }
     return null;
 }
-let scoreHistory = (() => {
-    try {
-        const saved = JSON.parse(localStorage.getItem('zima-skybells-scores') || '[]');
-        return Array.isArray(saved) ? saved.flatMap(r => {
-            if (!r || typeof r !== 'object')
-                return [];
-            const parsed = parseStoredScore(r?.score);
-            if (!parsed || !Number.isSafeInteger(r.bounces) || !Number.isSafeInteger(r.multiplier) ||
-                !THEME_ORDER.includes(r.theme) || (r.mode !== 'classic' && r.mode !== 'zen' && r.mode !== 'expedition'))
-                return [];
-            return [{ score: parsed.score, approximate: Boolean(r.approximate) || parsed.approximate,
-                    equipped: r.equipped === true,
-                    bounces: r.bounces, multiplier: r.multiplier,
-                    retries: Number.isSafeInteger(r.retries) ? r.retries : undefined, theme: r.theme, mode: r.mode,
-                    cat: CHARACTER_ORDER.includes(r.cat) ? r.cat : 'zima', kitten: r.kitten === true,
-                    at: Number.isFinite(r.at) ? r.at : 0 }];
-        }) : [];
-    }
-    catch {
-        return [];
-    }
-})();
-const legacyBest = parseStoredScore(localStorage.getItem('zima-skybells-legacy-best') || localStorage.getItem('zima-skybells-best'));
-if (legacyBest) {
-    legacyBest.approximate ||= localStorage.getItem('zima-skybells-legacy-best-approx') === '1';
-    localStorage.setItem('zima-skybells-legacy-best', legacyBest.score.toString());
-    localStorage.setItem('zima-skybells-legacy-best-approx', legacyBest.approximate ? '1' : '0');
-}
 const GAME_MODES = ['classic', 'zen', 'expedition'];
+const SCORES_KEY = 'zima-skybells-scores';
 const bestByMode = { classic: 0n, zen: 0n, expedition: 0n };
 const bestApproximateByMode = { classic: false, zen: false, expedition: false };
-for (const mode of GAME_MODES) {
-    const saved = parseStoredScore(localStorage.getItem(`zima-skybells-best-${mode}`));
-    if (saved) {
-        bestByMode[mode] = saved.score;
-        bestApproximateByMode[mode] = saved.approximate || localStorage.getItem(`zima-skybells-best-${mode}-approx`) === '1';
-    }
+let scoreHistory = [];
+let legacyBest;
+function validCount(value) {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
-for (const run of scoreHistory) {
+function parseScoreRecord(row) {
+    if (!row || typeof row !== 'object')
+        return null;
+    const r = row;
+    const parsed = parseStoredScore(r.score);
+    if (!parsed || !validCount(r.bounces) || !validCount(r.multiplier) ||
+        !r.theme || !THEME_ORDER.includes(r.theme) || !r.mode || !GAME_MODES.includes(r.mode) ||
+        (r.cat !== undefined && !CHARACTER_ORDER.includes(r.cat)) ||
+        (r.at !== undefined && !validCount(r.at)) || (r.retries !== undefined && !validCount(r.retries)) ||
+        [r.approximate, r.equipped, r.kitten].some(flag => flag !== undefined && typeof flag !== 'boolean'))
+        return null;
+    return { score: parsed.score, approximate: r.approximate || parsed.approximate,
+        equipped: r.equipped === true, bounces: r.bounces, multiplier: r.multiplier, retries: r.retries,
+        theme: r.theme, mode: r.mode, cat: r.cat ?? 'zima', kitten: r.kitten === true, at: r.at ?? 0 };
+}
+function rankedScores(rows) {
+    rows.sort((a, b) => a.score === b.score ? b.at - a.at : a.score > b.score ? -1 : 1);
+    const counts = new Map();
+    return rows.filter(run => {
+        const track = `${run.mode}:${!!run.equipped}`;
+        const count = counts.get(track) ?? 0;
+        counts.set(track, count + 1);
+        return count < 40;
+    });
+}
+function encodeScores(rows) {
+    return JSON.stringify(rows.map(run => ({ ...run, score: run.score.toString() })));
+}
+function considerBest(run) {
     if (!run.equipped && (run.score > bestByMode[run.mode] ||
         (run.score === bestByMode[run.mode] && bestApproximateByMode[run.mode] && !run.approximate))) {
         bestByMode[run.mode] = run.score;
-        bestApproximateByMode[run.mode] = run.approximate === true;
+        bestApproximateByMode[run.mode] = !!run.approximate;
     }
 }
-for (const mode of GAME_MODES) {
-    localStorage.setItem(`zima-skybells-best-${mode}`, bestByMode[mode].toString());
-    localStorage.setItem(`zima-skybells-best-${mode}-approx`, bestApproximateByMode[mode] ? '1' : '0');
+function refreshScores() {
+    legacyBest = parseStoredScore(localStorage.getItem('zima-skybells-legacy-best') || localStorage.getItem('zima-skybells-best'));
+    if (legacyBest)
+        legacyBest.approximate ||= localStorage.getItem('zima-skybells-legacy-best-approx') === '1';
+    for (const mode of GAME_MODES) {
+        const saved = parseStoredScore(localStorage.getItem(`zima-skybells-best-${mode}`));
+        bestByMode[mode] = saved?.score ?? 0n;
+        bestApproximateByMode[mode] = !!saved && (saved.approximate || localStorage.getItem(`zima-skybells-best-${mode}-approx`) === '1');
+    }
+    scoreHistory = [];
+    try {
+        const saved = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
+        if (Array.isArray(saved)) {
+            const rows = saved.map(parseScoreRecord).filter((r) => r !== null);
+            rows.forEach(considerBest);
+            scoreHistory = rankedScores(rows);
+        }
+    }
+    catch (error) {
+        console.warn('Score history could not be loaded.', error);
+    }
+}
+refreshScores();
+window.addEventListener('storage', event => {
+    if (event.storageArea === localStorage && (!event.key || event.key === SCORES_KEY || event.key.startsWith('zima-skybells-best') ||
+        event.key.startsWith('zima-skybells-legacy-best'))) {
+        refreshScores();
+        lastBoardUi = '';
+    }
+});
+// Serialize the read/modify/write with other extension tabs, including imports.
+async function withScoreLock(write) {
+    if (navigator.locks)
+        await navigator.locks.request(SCORES_KEY, write);
+    else
+        write();
 }
 function bestForMode(mode = selectedMode) { return bestByMode[mode]; }
 function bestEquippedForMode(mode = selectedMode) {
@@ -428,61 +462,81 @@ function awardPoints(base) {
     score = scoreBase + scoreMultiplierBonus;
     observeAchievement('score', Number(score > BigInt(Number.MAX_SAFE_INTEGER) ? BigInt(Number.MAX_SAFE_INTEGER) : score));
 }
-function recordScore() {
+async function recordScore() {
     if (runDebugged || score <= 0n || bellCount <= 0)
         return;
     if (selectedMode === 'expedition' && state !== 'expeditionComplete')
         return;
-    if (!runEquipped) {
-        if (score > bestByMode[selectedMode] ||
-            (score === bestByMode[selectedMode] && bestApproximateByMode[selectedMode])) {
-            bestByMode[selectedMode] = score;
-            bestApproximateByMode[selectedMode] = false;
-        }
-        localStorage.setItem(`zima-skybells-best-${selectedMode}`, bestByMode[selectedMode].toString());
-        localStorage.setItem(`zima-skybells-best-${selectedMode}-approx`, bestApproximateByMode[selectedMode] ? '1' : '0');
-    }
-    scoreHistory.push({ score, equipped: runEquipped, bounces: bellCount, multiplier,
+    // The caller may reset the game before the lock becomes available.
+    const run = { score, equipped: runEquipped, bounces: bellCount, multiplier,
         retries: selectedMode === 'expedition' ? expeditionRetries : undefined,
-        theme: selectedTheme, mode: selectedMode, cat: selectedCharacter, kitten: selectedForm === 'kitten', at: Date.now() });
-    scoreHistory.sort((a, b) => a.score === b.score ? b.at - a.at : a.score > b.score ? -1 : 1);
-    const recordCounts = new Map();
-    scoreHistory = scoreHistory.filter(run => {
-        const track = `${run.mode}:${run.equipped ? 'equipped' : 'standard'}`;
-        const count = recordCounts.get(track) ?? 0;
-        recordCounts.set(track, count + 1);
-        return count < 40;
-    });
-    localStorage.setItem('zima-skybells-scores', JSON.stringify(scoreHistory.map(run => ({ ...run, score: run.score.toString() }))));
+        theme: selectedTheme, mode: selectedMode, cat: selectedCharacter, kitten: selectedForm === 'kitten', at: Date.now() };
+    try {
+        await withScoreLock(() => {
+            refreshScores();
+            considerBest(run);
+            scoreHistory = rankedScores([run, ...scoreHistory]);
+            lastBoardUi = '';
+            localStorage.setItem(SCORES_KEY, encodeScores(scoreHistory));
+            if (!run.equipped) {
+                const key = `zima-skybells-best-${run.mode}`;
+                localStorage.setItem(key, bestByMode[run.mode].toString());
+                localStorage.setItem(key + '-approx', bestApproximateByMode[run.mode] ? '1' : '0');
+            }
+        });
+    }
+    catch (error) {
+        console.warn('Score could not be saved.', error);
+    }
 }
 // Browser input binding for the single-bundle runtime.
+function clearSteering() {
+    keys.clear();
+    pointerActive = false;
+    inputMode = 'none';
+    cat.vx = 0;
+}
 function bindGameInput() {
+    window.addEventListener('blur', clearSteering);
+    document.addEventListener('visibilitychange', () => { if (document.hidden)
+        clearSteering(); });
     window.addEventListener('resize', resize);
-    canvas.addEventListener('pointermove', e => { mouseX = e.clientX; pointerActive = true; inputMode = 'mouse'; });
+    function canvasPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: (event.clientX - rect.left) * width / rect.width, y: (event.clientY - rect.top) * height / rect.height };
+    }
+    canvas.addEventListener('pointermove', e => {
+        if (paused || scoreboardOpen)
+            return;
+        mouseX = canvasPoint(e).x;
+        pointerActive = true;
+        inputMode = 'mouse';
+    });
     canvas.addEventListener('pointerleave', () => { pointerActive = false; if (inputMode === 'mouse')
         inputMode = 'none'; });
     canvas.addEventListener('pointerdown', e => {
         e.preventDefault();
+        const { x, y } = canvasPoint(e);
         if (scoreboardOpen) {
-            const tab = scoreboardModeRects.find(item => pointInRect(e.clientX, e.clientY, item.rect));
+            const tab = scoreboardModeRects.find(item => pointInRect(x, y, item.rect));
             if (tab) {
                 scoreboardMode = tab.mode;
                 scoreboardPage = 0;
                 return;
             }
-            if (pointInRect(e.clientX, e.clientY, scoreboardPrevRect)) {
+            if (pointInRect(x, y, scoreboardPrevRect)) {
                 scoreboardPage = Math.max(0, scoreboardPage - 1);
                 return;
             }
-            if (pointInRect(e.clientX, e.clientY, scoreboardNextRect)) {
+            if (pointInRect(x, y, scoreboardNextRect)) {
                 scoreboardPage = Math.min(scoreboardPageCount - 1, scoreboardPage + 1);
                 return;
             }
             scoreboardOpen = false;
             return;
         }
-        mouseX = e.clientX;
-        if (state !== 'title' && pointInRect(e.clientX, e.clientY, menuRect)) {
+        mouseX = x;
+        if (state !== 'title' && pointInRect(x, y, menuRect)) {
             if (state === 'gameover' || state === 'expeditionComplete')
                 returnToTitle();
             else
@@ -490,8 +544,6 @@ function bindGameInput() {
             return;
         }
         if (state === 'title') {
-            const x = e.clientX;
-            const y = e.clientY;
             for (const card of themeCardRects) {
                 if (pointInRect(x, y, card.rect)) {
                     chooseTheme(card.theme);
@@ -564,7 +616,9 @@ function bindGameInput() {
                 }
             }
         }
-        if (inUi && e.code !== 'KeyL')
+        const worldKey = state === 'title' && inUi === menuOverlay &&
+            ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code);
+        if (inUi && !worldKey && e.code !== 'KeyL')
             return;
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space'].includes(e.code))
             e.preventDefault();
@@ -587,6 +641,8 @@ function bindGameInput() {
             }
             return;
         }
+        if (e.repeat && !keys.has(e.code))
+            return;
         keys.add(e.code);
         if (LOCAL_TEST_BUILD && devMode && e.code === 'KeyF') {
             e.preventDefault();
@@ -599,7 +655,8 @@ function bindGameInput() {
             return;
         }
         if (e.code === 'KeyP') {
-            togglePause();
+            if (!e.repeat)
+                togglePause();
             return;
         }
         if (e.code === 'KeyM') {
@@ -620,6 +677,9 @@ function bindGameInput() {
                     idx = (idx + step + THEME_ORDER.length) % THEME_ORDER.length;
                 } while (!festivalUnlocked(THEME_ORDER[idx]));
                 setTheme(THEME_ORDER[idx]);
+                revealSelectedWorld();
+                if (worldKey)
+                    menuOverlay?.querySelector(`[data-season="${selectedTheme}"]`)?.focus();
                 return;
             }
             if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowDown' || e.code === 'KeyS') {
@@ -842,7 +902,7 @@ function selectedArtLoading() {
     return interactionAssetState[selectedTheme] === 'loading' || sceneAssetState[selectedTheme] === 'loading'
         || continuousState[selectedTheme] === 'loading'
         || upperRealmArt[selectedTheme].state === 'loading'
-        || (selectedForm === 'kitten' ? !kittenArt[selectedCharacter].complete || !kittenPoseArt[selectedCharacter].complete
+        || (selectedForm === 'kitten' ? !kittenLiftArt.complete || !kittenArt[selectedCharacter].complete || !kittenPoseArt[selectedCharacter].complete
             || !kittenAirArt[selectedCharacter].complete || !kittenWalkArt[selectedCharacter].complete
             || KITTEN_AIR_FAMILIES.some(family => !kittenMotionArt[selectedCharacter]?.[family].complete)
             : adultMotionLoading);
@@ -924,14 +984,16 @@ function setCharacter(character, form) {
         scarfArtCache.clear();
         companionTintCache.clear();
     }
+    if (selectedCharacter !== character || selectedForm !== form)
+        releaseCharacterFrames();
     selectedCharacter = character;
     selectedForm = form;
-    if (form === 'kitten') {
-        for (const loaded of CHARACTER_ORDER)
-            if (loaded !== character)
-                delete kittenMotionArt[loaded];
-        loadKittenMotionArt(character);
+    for (const loaded of CHARACTER_ORDER) {
+        if (form !== 'kitten' || loaded !== character)
+            delete kittenMotionArt[loaded];
     }
+    if (form === 'kitten')
+        loadKittenMotionArt(character);
     localStorage.setItem('zima-skybells-character', character);
     localStorage.setItem('zima-skybells-form', form);
 }
@@ -1089,12 +1151,17 @@ function openScoreboard() {
         return;
     scoreboardMode = selectedMode;
     scoreboardPage = 0;
+    clearSteering();
     scoreboardOpen = true;
+    syncMasterAudio(true);
     syncDomUi();
     document.querySelector('#close-scores')?.focus();
 }
 function closeScoreboard() {
     scoreboardOpen = false;
+    syncMasterAudio(paused);
+    if (!paused)
+        resumeMusicClock();
     syncDomUi();
     if (state === 'title')
         document.querySelector('#open-scores')?.focus();
@@ -1106,6 +1173,11 @@ let lastBoardUi = '';
 let lastHotbarContext = '';
 let worldCarouselStart = 0;
 const WORLDS_PER_PAGE = 3;
+function revealSelectedWorld() {
+    const index = THEME_ORDER.indexOf(selectedTheme);
+    worldCarouselStart = Math.max(index - WORLDS_PER_PAGE + 1, Math.min(index, worldCarouselStart));
+    syncWorldCarousel();
+}
 function syncWorldCarousel() {
     const cards = Array.from(document.querySelectorAll('#season-options [data-season]'));
     cards.forEach((card, index) => { card.hidden = index < worldCarouselStart || index >= worldCarouselStart + WORLDS_PER_PAGE; });
@@ -1131,7 +1203,7 @@ function syncDomUi() {
     const inventoryStatus = document.querySelector('#powerup-status');
     if (inventoryStatus)
         inventoryStatus.hidden = state === 'title';
-    const hotbarContext = `${state}|${selectedMode}`;
+    const hotbarContext = `${state}|${selectedMode}|${expeditionCheckpointY}`;
     if (hotbarContext !== lastHotbarContext) {
         lastHotbarContext = hotbarContext;
         refreshProgressUi();
@@ -1160,8 +1232,12 @@ function syncDomUi() {
                 button.setAttribute('aria-pressed', String(character === selectedCharacter && (kitten ? 'kitten' : 'adult') === selectedForm));
                 button.classList.toggle('locked', locked);
                 const hint = button.querySelector('small');
-                if (hint && kitten)
-                    hint.textContent = locked ? `${KITTEN_COST[character]} fish` : 'Unlocked';
+                if (kitten) {
+                    const name = `kitten ${CHARACTER_META[character].name}`;
+                    button.setAttribute('aria-label', locked ? `Unlock ${name} for ${KITTEN_COST[character]} fish.` : `Play as ${name}`);
+                    if (hint)
+                        hint.textContent = locked ? `${KITTEN_COST[character]} fish` : 'Unlocked';
+                }
             });
             const desc = menuOverlay.querySelector('#menu-description');
             if (desc)
@@ -1171,7 +1247,8 @@ function syncDomUi() {
                 best.textContent = `${selectedMode.toUpperCase()} best: ${formatScore(bestForMode())}`;
             const start = menuOverlay.querySelector('#start-game');
             if (start) {
-                const unavailable = selectedForm === 'kitten' ? (kittenArt[selectedCharacter].complete && !kittenArt[selectedCharacter].naturalWidth)
+                const unavailable = selectedForm === 'kitten' ? (kittenLiftArt.complete && !kittenLiftArt.naturalWidth)
+                    || (kittenArt[selectedCharacter].complete && !kittenArt[selectedCharacter].naturalWidth)
                     || (kittenPoseArt[selectedCharacter].complete && !kittenPoseArt[selectedCharacter].naturalWidth)
                     || (kittenAirArt[selectedCharacter].complete && !kittenAirArt[selectedCharacter].naturalWidth)
                     || (kittenWalkArt[selectedCharacter].complete && !kittenWalkArt[selectedCharacter].naturalWidth)
@@ -1277,7 +1354,6 @@ function initializeMenuUi() {
             button.dataset.character = character;
             button.dataset.form = 'kitten';
             button.setAttribute('aria-pressed', String(character === selectedCharacter && selectedForm === 'kitten'));
-            button.setAttribute('aria-label', `Play as kitten ${CHARACTER_META[character].name}. ${KITTEN_COST[character]} fish to unlock.`);
             const portrait = document.createElement('img');
             portrait.src = `assets/characters/${character}/kitten.webp`;
             portrait.alt = '';
@@ -1760,10 +1836,6 @@ function draw() {
     const descentGap = Math.min(height * 2.0, cameraY * 0.50);
     backdropCameraY = Math.max(cameraY, Math.min(backdropCameraY, cameraY + descentGap));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (cameraShake > 0) {
-        const mag = cameraShake * 22;
-        ctx.translate(Math.sin(elapsed * 73) * mag, Math.cos(elapsed * 91) * mag * 0.55);
-    }
     const scene = sceneAssets[selectedTheme];
     if (scene) {
         if (continuousSeasonReady(selectedTheme)) {
@@ -1804,6 +1876,13 @@ function draw() {
             drawTitle();
     }
     else {
+        // Keep the full-bleed background and HUD stationary. Only the play
+        // layer moves, so even fractional shake offsets have fresh pixels below.
+        ctx.save();
+        if (cameraShake > 0) {
+            const mag = cameraShake * 22;
+            ctx.translate(Math.sin(elapsed * 73) * mag, Math.cos(elapsed * 91) * mag * 0.55);
+        }
         drawGroundMarks();
         if (selectedMode === 'expedition') {
             if (expeditionFootholdY > GROUND_Y)
@@ -1812,6 +1891,7 @@ function draw() {
                 drawUpperFoothold(cat.x, worldToScreenY(cat.y));
         }
         drawWorld();
+        ctx.restore();
         if (scene)
             drawSceneFront(scene);
         if (state !== 'gameover' && state !== 'expeditionComplete')
@@ -1949,9 +2029,29 @@ function drawLaunchPad(x, y) {
     ctx.restore();
 }
 // Simulation tick, animation-state transitions, and pause/audio coordination.
+const TOP_CONTACT_SECONDS = 0.045;
+const AIR_CONTACT_SECONDS = 0.06;
+let launchStartSpeed = 1180;
+function launchPhase(vy) {
+    return Math.max(0, Math.min(1, (launchStartSpeed - vy) / (launchStartSpeed - 620)));
+}
+function contactPhase() {
+    if (animState !== 'land')
+        return Math.min(1, animStateTime / AIR_CONTACT_SECONDS);
+    // Hold the compression key across the first visible 60 Hz sample. The
+    // bell still releases at exactly the same simulation time.
+    const phase = Math.min(1, animStateTime / TOP_CONTACT_SECONDS);
+    if (phase < 1 / 3)
+        return phase * 1.5;
+    if (phase < 0.56)
+        return 0.5;
+    return 0.5 + (phase - 0.56) * 0.5 / 0.44;
+}
 function setAnimState(next) {
     if (animState === next)
         return;
+    if (next === 'launch')
+        launchStartSpeed = Math.max(621, cat.vy);
     animState = next;
     animStateTime = 0;
 }
@@ -1974,9 +2074,12 @@ function updateAnimState(dt) {
             setAnimState('idle');
         return;
     }
+    if (bounceHold > 0)
+        return;
     if (contactAnimHold > 0) {
         contactAnimHold = Math.max(0, contactAnimHold - dt);
-        return;
+        if (contactAnimHold > 0)
+            return;
     }
     if (state === 'ready') {
         if (launchBuffer > 0)
@@ -2001,8 +2104,9 @@ function updateAnimState(dt) {
         setAnimState('fall');
 }
 function togglePause() {
-    if (state !== 'playing' && state !== 'ready')
+    if (state !== 'playing' && state !== 'falling' && state !== 'ready')
         return;
+    clearSteering();
     paused = !paused;
     syncMasterAudio(paused);
     if (!paused)
@@ -2020,12 +2124,7 @@ function currentMusicContext() {
     };
 }
 function update(dt) {
-    if (scoreboardOpen) {
-        if (!paused)
-            updateMusic(currentMusicContext());
-        return;
-    }
-    if (paused)
+    if (scoreboardOpen || paused)
         return;
     updateProgressEffects(dt);
     elapsed += dt;
@@ -2092,6 +2191,16 @@ function update(dt) {
             cat.x = width - halfW;
         if (cat.y === GROUND_Y)
             updateGroundTravel(Math.abs(cat.x - cat.prevX));
+        else {
+            // Keep paws on the flat portion of the painted shelf. Walk by actual
+            // travel, without emitting village tracks or walking against an edge.
+            const reach = footholdWidth() * 0.20;
+            cat.x = Math.max(expeditionFootholdX - reach, Math.min(expeditionFootholdX + reach, cat.x));
+            if (cat.x === cat.prevX)
+                cat.vx = 0;
+            groundTravel += Math.abs(cat.x - cat.prevX);
+            nextGroundStep = groundTravel + 38;
+        }
         return;
     }
     if (LOCAL_TEST_BUILD && devMode && devFlight) {
@@ -2192,8 +2301,6 @@ function update(dt) {
         if (bellCount + mothCount > previousContacts) {
             state = 'playing';
             descentPeakY = cat.y;
-            message = '';
-            messageTimer = 0;
             extendPath();
             return;
         }
@@ -2382,50 +2489,23 @@ function continuousSeasonReady(theme) {
         : [seasonContinuousArt[theme].world, seasonContinuousArt[theme].upper, seasonContinuousArt[theme].starfield];
     return images.every(image => image.complete && image.naturalWidth > 0);
 }
-function prepareWinterSkyPanel(image, tighterFade = false) {
-    const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const paint = canvas.getContext('2d');
-    paint.drawImage(image, 0, 0);
-    paint.globalCompositeOperation = 'destination-in';
-    const mask = paint.createLinearGradient(0, 0, 0, canvas.height);
-    mask.addColorStop(0, 'rgba(255,255,255,0)');
-    mask.addColorStop(tighterFade ? 0.10 : 0.18, '#fff');
-    mask.addColorStop(tighterFade ? 0.88 : 0.76, '#fff');
-    mask.addColorStop(1, 'rgba(255,255,255,0)');
-    paint.fillStyle = mask;
-    paint.fillRect(0, 0, canvas.width, canvas.height);
-    return canvas;
-}
 let preparedUpperTerrain = null;
 function drawWinterContinuousWorld() {
     // This painting starts at the village and runs through the summit. Every
     // pixel has one world position; the camera simply reveals its next slice.
-    if (!preparedWinterWorld) {
-        preparedWinterWorld = document.createElement('canvas');
-        preparedWinterWorld.width = winterContinuousWorld.naturalWidth;
-        preparedWinterWorld.height = winterContinuousWorld.naturalHeight;
-        const paint = preparedWinterWorld.getContext('2d');
-        paint.drawImage(winterContinuousWorld, 0, 0);
-        paint.globalCompositeOperation = 'destination-in';
-        const mask = paint.createLinearGradient(0, 0, 0, preparedWinterWorld.height * 0.20);
-        mask.addColorStop(0, 'rgba(255,255,255,0)');
-        mask.addColorStop(1, '#fff');
-        paint.fillStyle = mask;
-        paint.fillRect(0, 0, preparedWinterWorld.width, preparedWinterWorld.height);
-    }
+    const { panelSpan, upperAnchor, starAnchor } = WORLD_CATALOG.winter;
     const scale = Math.max(width / winterContinuousWorld.naturalWidth, height * 1.4 / winterContinuousWorld.naturalHeight);
     const imageWidth = winterContinuousWorld.naturalWidth * scale;
     const imageHeight = winterContinuousWorld.naturalHeight * scale;
     const pixelsPerWorld = imageHeight / WINTER_PAINTING_WORLD_SPAN;
     const bottom = height + backdropCameraY * pixelsPerWorld;
     if (bottom > 0 && bottom - imageHeight < height) {
+        preparedWinterWorld ??= prepareSeasonPanel(winterContinuousWorld, 0);
         ctx.drawImage(preparedWinterWorld, (width - imageWidth) * 0.6, bottom - imageHeight, imageWidth, imageHeight);
     }
     if (winterUpperSky.complete && winterUpperSky.naturalWidth > 0) {
         if (!preparedWinterUpperSky)
-            preparedWinterUpperSky = prepareWinterSkyPanel(winterUpperSky);
+            preparedWinterUpperSky = prepareSeasonPanel(winterUpperSky, (panelSpan - upperAnchor) / panelSpan);
         // Its bottom overlaps the first painting's aurora. Both panels have fixed
         // world positions, so climbing and descending show the same composition.
         const upperBottom = height + (backdropCameraY - WORLD_CATALOG.winter.upperAnchor) * pixelsPerWorld;
@@ -2439,7 +2519,7 @@ function drawWinterContinuousWorld() {
     drawWinterHighSky(pixelsPerWorld);
     if (winterStarfield.complete && winterStarfield.naturalWidth > 0) {
         if (!preparedWinterStarfield)
-            preparedWinterStarfield = prepareWinterSkyPanel(winterStarfield);
+            preparedWinterStarfield = prepareSeasonPanel(winterStarfield, (upperAnchor + panelSpan - starAnchor) / panelSpan, 0.18);
         const starfieldBottom = height + (backdropCameraY - WORLD_CATALOG.winter.starAnchor) * pixelsPerWorld;
         if (starfieldBottom > 0 && starfieldBottom - imageHeight < height) {
             ctx.drawImage(preparedWinterStarfield, (width - imageWidth) * 0.6, starfieldBottom - imageHeight, imageWidth, imageHeight);
@@ -2591,8 +2671,10 @@ function prepareSeasonPanel(image, bottomFade, topFade = 0) {
         mask.addColorStop(0, topFade ? 'rgba(255,255,255,0)' : '#fff');
         if (topFade)
             mask.addColorStop(topFade, '#fff');
+        // Complete the fade a few texels before the outgoing edge, including
+        // subpixel camera positions and downsampling at narrow aspect ratios.
         if (bottomFade)
-            mask.addColorStop(1 - bottomFade, '#fff');
+            mask.addColorStop(1 - bottomFade + 4 / canvas.height, '#fff');
         mask.addColorStop(1, bottomFade ? 'rgba(255,255,255,0)' : '#fff');
         paint.fillStyle = mask;
         paint.fillRect(0, 0, canvas.width, canvas.height);
@@ -2707,7 +2789,7 @@ function drawSeasonContinuousWorld(theme) {
     if (!art.preparedWorld)
         art.preparedWorld = prepareSeasonPanel(art.world, 0);
     if (!art.preparedUpper)
-        art.preparedUpper = prepareSeasonPanel(art.upper, (panelSpan - upperAnchor) / panelSpan, WORLD_CATALOG[theme].upperTopFade ?? 0);
+        art.preparedUpper = prepareSeasonPanel(art.upper, (panelSpan - upperAnchor) / panelSpan);
     if (!art.preparedStarfield)
         art.preparedStarfield = prepareSeasonPanel(art.starfield, (upperAnchor + panelSpan - starAnchor) / panelSpan, isNewWorld(theme) ? 0.25 : 0.18);
     const scale = Math.max(width / art.world.naturalWidth, height * 1.4 / art.world.naturalHeight);
@@ -2887,11 +2969,14 @@ function drawTransparentClimbChapters(art) {
     drawTerrain(art.mid, midWorldY, 4200, chapterEase((backdropCameraY - (midWorldY - 1100)) / 1300));
     drawTerrain(art.high, highWorldY, 6000, chapterEase((backdropCameraY - 6200) / 1400));
 }
+function footholdWidth() {
+    return Math.min(260, Math.max(185, width * 0.19));
+}
 function drawUpperFoothold(x, y) {
     const image = upperFootholdArt[selectedTheme];
-    if (!image.complete || !image.naturalWidth)
+    if (!image?.complete || !image.naturalWidth)
         return;
-    const w = Math.min(260, Math.max(185, width * 0.19));
+    const w = footholdWidth();
     const h = w * image.naturalHeight / image.naturalWidth;
     // Align the flat center of each hand-painted ledge with Zima's feet.
     const top = { winter: 0.404, spring: 0.379, summer: 0.413, autumn: 0.350,
@@ -2927,25 +3012,45 @@ function loadProgress() {
             localStorage.setItem(PROGRESS_KEY, backup);
             localStorage.removeItem(TEST_PROGRESS_BACKUP_KEY);
         }
-        const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
-        if (!raw || (raw.version !== 1 && raw.version !== 2 && raw.version !== 3))
-            return freshProgress();
-        const owned = Array.isArray(raw.owned) ? raw.owned.filter((id) => GEAR_IDS.includes(id) || ENCHANTMENT_IDS.includes(id)) : [];
-        const supplies = Object.fromEntries(SUPPLY_IDS.map(id => [id,
-            Number.isSafeInteger(raw.supplies?.[id]) ? Math.max(0, Math.min(99, raw.supplies[id])) : 0]));
-        const unlockedFestivals = raw.version >= 2 && Array.isArray(raw.unlockedFestivals)
-            ? raw.unlockedFestivals.filter((id) => ['starlight-eve', 'great-egg-hunt', 'fireworks-fair', 'moonlit-masquerade',
-                'great-yarn-tangle', 'turtleback-world', 'cat-lockup-expedition', 'moonlit-aquarium'].includes(id)) : [];
-        const unlockedKittens = raw.version === 3 && Array.isArray(raw.unlockedKittens)
-            ? raw.unlockedKittens.filter((id) => ['zima', 'earl-grey', 'betty-davis', 'gracie-bell'].includes(id)) : [];
-        return { version: 3, fish: Number.isSafeInteger(raw.fish) ? Math.max(0, raw.fish) : 0, unlockedFestivals, unlockedKittens,
-            owned, movement: owned.includes(raw.movement) ? raw.movement : null,
-            utility: owned.includes(raw.utility) ? raw.utility : null,
-            enchantment: owned.includes(raw.enchantment) ? raw.enchantment : null, supplies };
+        return decodeProgress(localStorage.getItem(PROGRESS_KEY) || 'null');
     }
     catch {
         return freshProgress();
     }
+}
+function decodeProgress(text, strict = false) {
+    const raw = JSON.parse(text);
+    if (![1, 2, 3].includes(raw?.version))
+        throw Error('Unsupported progression version.');
+    const owned = Array.isArray(raw.owned) ? raw.owned.filter((id) => GEAR_IDS.includes(id) || ENCHANTMENT_IDS.includes(id)) : [];
+    const supplies = Object.fromEntries(SUPPLY_IDS.map(id => [id,
+        validCount(raw.supplies?.[id]) ? Math.min(99, raw.supplies[id]) : 0]));
+    const unlockedFestivals = raw.version >= 2 && Array.isArray(raw.unlockedFestivals)
+        ? raw.unlockedFestivals.filter(isUnlockableWorld) : [];
+    const unlockedKittens = raw.version === 3 && Array.isArray(raw.unlockedKittens)
+        ? raw.unlockedKittens.filter((id) => CHARACTER_ORDER.includes(id)) : [];
+    if (strict) {
+        const validList = (list, accepted, since) => list === undefined && raw.version < since || Array.isArray(list) &&
+            list.length === accepted.length && new Set(accepted).size === accepted.length;
+        if (!validCount(raw.fish) || !validList(raw.owned, owned, 3) ||
+            !validList(raw.unlockedFestivals, unlockedFestivals, 2) ||
+            !validList(raw.unlockedKittens, unlockedKittens, 3) ||
+            (raw.version === 3 && SUPPLY_IDS.some(id => !validCount(raw.supplies?.[id]))) || (raw.supplies !== undefined &&
+            (!raw.supplies || typeof raw.supplies !== 'object' || Array.isArray(raw.supplies) ||
+                Object.keys(raw.supplies).some(id => !SUPPLY_IDS.includes(id) || raw.supplies[id] !== supplies[id])))) {
+            throw Error('Invalid inventory or unlocks.');
+        }
+        for (const slot of ['movement', 'utility', 'enchantment']) {
+            const id = raw[slot];
+            if ((id === undefined && raw.version === 3) || (id != null && (!owned.includes(id) || !PROGRESSION_ITEMS.some(item => item.id === id && item.slot === slot)))) {
+                throw Error('Invalid equipped item.');
+            }
+        }
+    }
+    return { version: 3, fish: Number.isSafeInteger(raw.fish) ? Math.max(0, raw.fish) : 0, unlockedFestivals, unlockedKittens,
+        owned, movement: owned.includes(raw.movement) ? raw.movement : null,
+        utility: owned.includes(raw.utility) ? raw.utility : null,
+        enchantment: owned.includes(raw.enchantment) ? raw.enchantment : null, supplies };
 }
 let progress = loadProgress();
 let hasTestPurchases = false;
@@ -2992,7 +3097,12 @@ function unlockFestival(theme) {
     saveProgress();
     return true;
 }
+function classifyRunLoadout() {
+    if (state !== 'title' && (progress.movement || progress.utility || progress.enchantment))
+        runEquipped = true;
+}
 function saveProgress() {
+    classifyRunLoadout();
     // Keep temporary purchases in this tab only, including any mixed payment.
     if (!hasTestPurchases) {
         try {
@@ -3013,6 +3123,7 @@ let runDebugged = false;
 let runBedUsed = false;
 let runFirstBell = true;
 let runEchoUsed = false;
+let runSoftfallUsed = false;
 let runSoftfallTime = 0;
 let runEchoTime = 0;
 let runBedFxTime = 0;
@@ -3037,6 +3148,7 @@ function startProgressRun() {
     runBedUsed = false;
     runFirstBell = true;
     runEchoUsed = false;
+    runSoftfallUsed = false;
     runSoftfallTime = 0;
     runEchoTime = 0;
     runBedFxTime = 0;
@@ -3046,6 +3158,14 @@ function startProgressRun() {
     runCrates = [];
     nextCrateWorldY = rand(FIRST_CRATE_MIN_Y, FIRST_CRATE_MAX_Y);
 }
+let lastRewardTime = -1;
+function showReward(text, duration) {
+    // Several contacts may resolve during a single simulation step.
+    const simultaneous = lastRewardTime === elapsed && messageTimer > 0;
+    message = simultaneous ? `${message}  /  ${text}` : text;
+    messageTimer = simultaneous ? Math.max(duration, messageTimer) : duration;
+    lastRewardTime = elapsed;
+}
 function awardFish(amount, reason) {
     if (amount <= 0 || runDebugged)
         return;
@@ -3053,8 +3173,7 @@ function awardFish(amount, reason) {
     incrementAchievement('fish', amount);
     observeAchievement('wallet', progress.fish);
     saveProgress();
-    message = `+${amount} FISH · ${reason.toUpperCase()}`;
-    messageTimer = 1.6;
+    showReward(`+${amount} FISH · ${reason.toUpperCase()}`, 1.6);
 }
 function updateAltitudeRewards() {
     observeAchievement('height', highestY);
@@ -3087,9 +3206,10 @@ function rewardExpeditionStage(stage) {
 function beginLaunchProgress() {
     runFirstBell = true;
     runEchoUsed = false;
+    runSoftfallUsed = false;
     runSoftfallTime = 0;
     runEchoTime = 0;
-    const useProvision = selectedMode === 'expedition' && expeditionCheckpointY > 0 && campProvisionArmed && progress.supplies.campProvision > 0;
+    const useProvision = campProvisionArmed && !supplyUnavailable('campProvision');
     campProvisionArmed = false;
     if (useProvision) {
         progress.supplies.campProvision--;
@@ -3142,8 +3262,6 @@ function equipItem(id) {
         progress.utility = progress.utility === id ? null : id;
     else
         progress.enchantment = progress.enchantment === id ? null : id;
-    if (state !== 'title' && (progress.movement === id || progress.utility === id || progress.enchantment === id))
-        runEquipped = true;
     saveProgress();
 }
 function grantCrateReward(id) {
@@ -3164,8 +3282,7 @@ function grantCrateReward(id) {
         awardFish(4, 'duplicate');
         return;
     }
-    message = `${PROGRESSION_ITEMS.find(item => item.id === id)?.name.toUpperCase()} FOUND`;
-    messageTimer = 2;
+    showReward(`${PROGRESSION_ITEMS.find(item => item.id === id)?.name.toUpperCase()} FOUND`, 2);
 }
 function maybePlaceCrate(previous, next) {
     const previousY = bellWorldY(previous);
@@ -3211,10 +3328,17 @@ function updateCrates() {
         grantCrateReward(offered);
         addSparkBurst(crate.x, y, 18, themeMeta().accent);
     }
-    const missed = runCrates.filter(crate => !crate.opened && crate.y < cameraY - 400);
-    if (missed.length)
-        awardFish(missed.length * 2, 'missed crate');
-    runCrates = runCrates.filter(crate => !crate.opened && crate.y > cameraY - 400);
+    let missed = 0;
+    runCrates = runCrates.filter(crate => {
+        if (crate.opened)
+            return false;
+        if (crate.y > cameraY - 400)
+            return true;
+        missed++;
+        return false;
+    });
+    if (missed)
+        awardFish(missed * 2, 'missed crate');
 }
 const progressionImages = {};
 const themedBedArt = {};
@@ -3258,7 +3382,7 @@ function drawCrates() {
     }
 }
 function tryCatBedRescue() {
-    if (selectedMode !== 'classic' || !catBedArmed || runBedUsed || progress.supplies.catBed < 1 || highestY < 350)
+    if (!catBedArmed || supplyUnavailable('catBed') || highestY < 350)
         return false;
     progress.supplies.catBed--;
     catBedArmed = false;
@@ -3373,8 +3497,23 @@ function drawProgressEffects() {
         }
     }
 }
+function supplyUnavailable(id) {
+    if (id === 'catBed') {
+        if (selectedMode !== 'classic' || (state !== 'ready' && state !== 'playing' && state !== 'falling')) {
+            return 'Start a Classic climb to arm a Cat Bed.';
+        }
+        if (runBedUsed)
+            return 'Cat Bed has already rescued this run.';
+    }
+    else if (selectedMode !== 'expedition' || state !== 'expeditionCheckpoint' || expeditionCheckpointY <= 0) {
+        return 'Reach an Expedition base camp first. Supplies cannot be used at the trailhead.';
+    }
+    if (!progress.supplies[id])
+        return 'None available. Buy one with fish or find one in a crate.';
+    return null;
+}
 function rerollCampRoute() {
-    if (state !== 'expeditionCheckpoint' || progress.supplies.routeReroll < 1)
+    if (supplyUnavailable('routeReroll'))
         return false;
     const firstOrdinal = bells[0]?.id ?? Math.max(1, bellCount + 1);
     progress.supplies.routeReroll--;
@@ -3419,43 +3558,20 @@ function activateInventorySlot(slot) {
         showPowerupFeedback(`${item.name} ${equipped ? 'equipped' : 'unequipped'}.`);
         return;
     }
+    const unavailable = supplyUnavailable(item.id);
+    if (unavailable) {
+        showPowerupFeedback(unavailable);
+        return;
+    }
     if (item.id === 'catBed') {
-        if (selectedMode !== 'classic' || state === 'title' || state === 'expeditionComplete') {
-            showPowerupFeedback('Cat Bed can be armed during a Classic climb.');
-            return;
-        }
-        if (runBedUsed) {
-            showPowerupFeedback('Cat Bed has already rescued this run.');
-            return;
-        }
-        if (!progress.supplies.catBed) {
-            showPowerupFeedback('No Cat Beds. Buy one with fish or find one in a crate.');
-            return;
-        }
         catBedArmed = !catBedArmed;
         showPowerupFeedback(`Cat Bed ${catBedArmed ? 'armed for a fall rescue' : 'disarmed'}.`);
     }
     else if (item.id === 'campProvision') {
-        if (selectedMode !== 'expedition' || state !== 'expeditionCheckpoint') {
-            showPowerupFeedback('Camp Provision can be armed at an Expedition camp.');
-            return;
-        }
-        if (!progress.supplies.campProvision) {
-            showPowerupFeedback('No Camp Provisions. Buy one with fish or find one in a crate.');
-            return;
-        }
         campProvisionArmed = !campProvisionArmed;
         showPowerupFeedback(`Camp Provision ${campProvisionArmed ? 'armed for the next launch' : 'disarmed'}.`);
     }
     else if (item.id === 'routeReroll') {
-        if (selectedMode !== 'expedition' || state !== 'expeditionCheckpoint') {
-            showPowerupFeedback('Route Reroll can be used at an Expedition camp.');
-            return;
-        }
-        if (!progress.supplies.routeReroll) {
-            showPowerupFeedback('No Route Rerolls. Buy one with fish or find one in a crate.');
-            return;
-        }
         if (rerollCampRoute())
             showPowerupFeedback('Route Reroll used. A new path is ready.');
     }
@@ -3510,7 +3626,7 @@ function refreshProgressUi() {
     if (shop && !document.querySelector('#shop-overlay')?.hidden)
         renderShop();
     const inventory = document.querySelector('#powerup-bar');
-    const inventorySignature = `${selectedTheme}|${selectedMode}|${state}|${progress.fish}|${devFish}|${progress.owned.join(',')}|${progress.movement}|${progress.utility}|${progress.enchantment}|${SUPPLY_IDS.map(id => progress.supplies[id]).join(',')}|${catBedArmed}|${campProvisionArmed}|${runBedUsed}`;
+    const inventorySignature = `${selectedTheme}|${selectedMode}|${state}|${expeditionCheckpointY}|${progress.fish}|${devFish}|${progress.owned.join(',')}|${progress.movement}|${progress.utility}|${progress.enchantment}|${SUPPLY_IDS.map(id => progress.supplies[id]).join(',')}|${catBedArmed}|${campProvisionArmed}|${runBedUsed}`;
     if (inventory && inventorySignature !== lastInventorySignature) {
         const focusedSlot = Array.from(inventory.children).indexOf(document.activeElement);
         lastInventorySignature = inventorySignature;
@@ -3532,7 +3648,10 @@ function refreshProgressUi() {
                 : id === 'catBed' ? `Press 7 or click to ${active ? 'disarm' : 'arm'} during Classic. An armed Bed rescues one fatal fall at x1.`
                     : id === 'campProvision' ? `Press 8 or click to ${active ? 'disarm' : 'arm'} at an Expedition camp. It boosts the next launch.`
                         : 'Press 9 or click at an Expedition camp to reroll the next path.';
-            const detail = `${guidance} ${amount ? `${amount} available.` : 'None available; buy one with fish or find one in a crate.'}`;
+            const unavailable = item.slot ? null : supplyUnavailable(id);
+            if (unavailable)
+                cell.setAttribute('aria-disabled', 'true');
+            const detail = unavailable || `${guidance} ${amount ? `${amount} available.` : 'None available; buy one with fish or find one in a crate.'}`;
             cell.setAttribute('aria-label', `${item.name}. ${detail}`);
             cell.setAttribute('aria-keyshortcuts', String(key));
             cell.setAttribute('aria-pressed', String(active));
@@ -3580,7 +3699,7 @@ function refreshProgressUi() {
     }
     const reroll = document.querySelector('#reroll-route');
     if (reroll)
-        reroll.disabled = state !== 'expeditionCheckpoint' || progress.supplies.routeReroll === 0;
+        reroll.disabled = !!supplyUnavailable('routeReroll');
 }
 function renderShop() {
     const list = document.querySelector('#shop-items');
@@ -3636,6 +3755,7 @@ function openProgressDialog(id) {
     if (scoreboardOpen)
         closeScoreboard();
     const alreadyOpen = ['shop-overlay', 'settings-overlay', 'achievements-overlay'].some(dialogId => !document.getElementById(dialogId)?.hidden);
+    clearSteering();
     const wasPaused = alreadyOpen ? pauseBeforeDialog : paused;
     closeProgressDialogs();
     const overlay = document.getElementById(id);
@@ -3727,6 +3847,8 @@ function exportGameData() {
         if (key && (key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY))
             data[key] = localStorage.getItem(key) || '';
     }
+    // A new profile may only have preferences. Give its export an explicit inventory.
+    data[PROGRESS_KEY] ??= JSON.stringify(freshProgress());
     const blob = new Blob([JSON.stringify({ game: 'Cats of the Changing Sky', exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -3734,6 +3856,64 @@ function exportGameData() {
     link.download = `cats-of-the-changing-sky-save-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function validateImport(source) {
+    if (!source || typeof source !== 'object' || Array.isArray(source))
+        throw Error('Missing save data.');
+    const data = {};
+    const choices = {
+        'zima-skybells-theme': THEME_ORDER, 'zima-skybells-mode': GAME_MODES,
+        'zima-skybells-character': CHARACTER_ORDER, [TOOLBAR_CAT_KEY]: CHARACTER_ORDER,
+        'zima-skybells-form': ['adult', 'kitten'], 'zima-skybells-muted': ['0', '1'],
+        [RENDER_QUALITY_KEY]: ['performance', 'auto'],
+    };
+    let hasGameData = false;
+    for (const [key, value] of Object.entries(source)) {
+        if (typeof value !== 'string' || value.length > 500_000)
+            throw Error('Invalid save entry.');
+        if (key === PROGRESS_KEY) {
+            data[key] = JSON.stringify(decodeProgress(value, true));
+            hasGameData = true;
+        }
+        else if (key === ACHIEVEMENT_KEY) {
+            const decoded = decodeAchievements(value, true);
+            data[key] = JSON.stringify(decoded);
+            hasGameData ||= Object.values(decoded.values).some(n => n > 0);
+        }
+        else if (key === SCORES_KEY) {
+            const rows = JSON.parse(value);
+            if (!Array.isArray(rows))
+                throw Error('Invalid scoreboard.');
+            data[key] = encodeScores(rankedScores(rows.map(row => {
+                const parsed = parseScoreRecord(row);
+                if (!parsed)
+                    throw Error('Invalid score record.');
+                return parsed;
+            })));
+            hasGameData ||= rows.length > 0;
+        }
+        else if (/^zima-skybells-(legacy-best|best(-classic|-zen|-expedition)?)$/.test(key)) {
+            const best = parseStoredScore(value);
+            if (!best)
+                throw Error('Invalid best score.');
+            data[key] = value;
+            hasGameData ||= best.score > 0n;
+        }
+        else if (/^zima-skybells-(legacy-best|best-(classic|zen|expedition))-approx$/.test(key) && /^[01]$/.test(value)) {
+            data[key] = value;
+        }
+        else if (Object.hasOwn(choices, key) && choices[key].includes(value)) {
+            data[key] = value;
+        }
+        else if (/^zima-skybells-(music|effects)-level$/.test(key) && value.trim() && Number(value) >= 0 && Number(value) <= 1) {
+            data[key] = value;
+        }
+        else
+            throw Error('Unknown or invalid game preference.');
+    }
+    if (!hasGameData)
+        throw Error('This export contains no game progress or scores.');
+    return data;
 }
 async function importGameData(file) {
     const feedback = document.getElementById('import-save-feedback');
@@ -3748,31 +3928,37 @@ async function importGameData(file) {
         const parsed = JSON.parse(await file.text());
         if (!parsed || typeof parsed !== 'object' || parsed.game !== 'Cats of the Changing Sky')
             throw Error('Not a game export');
-        const source = parsed.data;
-        if (!source || typeof source !== 'object' || Array.isArray(source))
-            throw Error('Missing save data');
-        data = source;
-        if (Object.entries(data).some(([key, value]) => !(key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY)
-            || typeof value !== 'string' || value.length > 500_000))
-            throw Error('Invalid save entry');
-        if (data[PROGRESS_KEY])
-            JSON.parse(data[PROGRESS_KEY]);
-        if (data[ACHIEVEMENT_KEY])
-            JSON.parse(data[ACHIEVEMENT_KEY]);
+        if ('version' in parsed && parsed.version !== 1)
+            throw Error('Unsupported export version.');
+        data = validateImport(parsed.data);
     }
-    catch {
-        fail('This is not a valid Cats of the Changing Sky export.');
+    catch (error) {
+        fail(error instanceof SyntaxError ? 'Invalid JSON in save file.' : error instanceof Error ? error.message : 'Invalid game export.');
         return;
     }
     if (!window.confirm('Replace this browser’s saved game data with the imported file? Export your current data first if you want a backup.'))
         return;
-    const oldKeys = Object.keys(localStorage).filter(key => key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY);
-    const previous = new Map(oldKeys.map(key => [key, localStorage.getItem(key) || '']));
     try {
-        for (const key of oldKeys)
-            localStorage.removeItem(key);
-        for (const [key, value] of Object.entries(data))
-            localStorage.setItem(key, value);
+        await withScoreLock(() => {
+            const oldKeys = Object.keys(localStorage).filter(key => key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY);
+            const previous = new Map(oldKeys.map(key => [key, localStorage.getItem(key) || '']));
+            try {
+                for (const [key, value] of Object.entries(data))
+                    localStorage.setItem(key, value);
+                for (const key of oldKeys)
+                    if (!Object.hasOwn(data, key))
+                        localStorage.removeItem(key);
+            }
+            catch (error) {
+                for (const key of Object.keys(data))
+                    if (!previous.has(key))
+                        localStorage.removeItem(key);
+                for (const [key, value] of previous)
+                    if (localStorage.getItem(key) !== value)
+                        localStorage.setItem(key, value);
+                throw error;
+            }
+        });
         const toolbarCat = data[TOOLBAR_CAT_KEY];
         if (toolbarCat && CHARACTER_ORDER.includes(toolbarCat)) {
             try {
@@ -3785,10 +3971,6 @@ async function importGameData(file) {
         location.reload();
     }
     catch (error) {
-        for (const key of Object.keys(data))
-            localStorage.removeItem(key);
-        for (const [key, value] of previous)
-            localStorage.setItem(key, value);
         console.warn('Game data could not be imported.', error);
         fail('Import failed. Your previous save was restored.');
     }
@@ -3801,6 +3983,7 @@ function initProgressionUi() {
             return;
         if ((event.key === PROGRESS_KEY || event.key === null) && !hasTestPurchases) {
             progress = loadProgress();
+            classifyRunLoadout();
             refreshProgressUi();
         }
         if (event.key === ACHIEVEMENT_KEY || event.key === null) {
@@ -4766,7 +4949,8 @@ function generateInitialPath(startOrdinal = 1, startY = 205) {
         const t = flightTimeToHeight(v0, Math.max(1, bellTop(temp) - prevTop));
         const maxDx = Math.min(width * 0.42, PHYS.maxSpeed * t * 0.72);
         if (i === 0) {
-            x = width * 0.5 + rand(-24, 24);
+            const atCamp = state === 'expeditionCheckpoint' && expeditionCheckpointY > 0;
+            x = (atCamp ? expeditionFootholdX : width * 0.5) + rand(-24, 24);
         }
         else {
             const direction = rand() > 0.5 ? 1 : -1;
@@ -4912,6 +5096,10 @@ function advanceExpedition() {
     if (expeditionStage === 3)
         finishExpedition();
 }
+function campCameraY() {
+    // Reserve the same minimum clearance above the item bar as at ground level.
+    return Math.max(0, cat.y + 84 - Math.max(84, height * 0.08));
+}
 function settleExpeditionCheckpoint() {
     state = 'expeditionCheckpoint';
     message = '';
@@ -4923,7 +5111,7 @@ function settleExpeditionCheckpoint() {
     cat.vy = 0;
     expeditionFootholdY = expeditionCheckpointY;
     expeditionFootholdX = cat.x;
-    cameraY = Math.max(0, cat.y + 84 - height * 0.08);
+    cameraY = campCameraY();
     bounceHold = 0;
     pendingBounce = 0;
     contactAnimHold = 0;
@@ -4948,7 +5136,7 @@ function finishExpedition() {
     cat.prevY = cat.y;
     cat.vx = 0;
     cat.vy = 0;
-    cameraY = Math.max(0, cat.y + 84 - height * 0.08);
+    cameraY = campCameraY();
     bounceHold = 0;
     pendingBounce = 0;
     setAnimState('groundLand');
@@ -4981,7 +5169,16 @@ function settleZenGround() {
     nextBonusBell = nextOrdinal + 17;
     generateInitialPath(nextOrdinal);
 }
+const FALL_WARNING = 'MISSED — FALLING HOME';
+const ECHO_WARNING = 'ECHO CHARM · STEER NOW';
+function clearFallWarning() {
+    if (message === FALL_WARNING || message === ECHO_WARNING) {
+        message = '';
+        messageTimer = 0;
+    }
+}
 function registerBellHit(bell, fromBelow) {
+    clearFallWarning();
     const firstContact = runFirstBell;
     bell.touched = true;
     descentBlend = 0;
@@ -5001,7 +5198,7 @@ function registerBellHit(bell, fromBelow) {
         if (firstContact && progress.enchantment === 'bellwake')
             cat.vy = Math.min(1680, cat.vy * 1.05);
         setAnimState('undersideContact');
-        contactAnimHold = 0.06;
+        contactAnimHold = AIR_CONTACT_SECONDS;
     }
     else {
         cat.y = top;
@@ -5010,10 +5207,10 @@ function registerBellHit(bell, fromBelow) {
         if (firstContact && progress.enchantment === 'bellwake')
             pendingBounce = Math.min(1640, pendingBounce * 1.05);
         cat.vy = 0;
-        bounceHold = 0.045;
+        bounceHold = TOP_CONTACT_SECONDS;
         cat.landedFlash = bounceHold;
         setAnimState('land');
-        contactAnimHold = 0.12;
+        contactAnimHold = TOP_CONTACT_SECONDS;
     }
     runFirstBell = false;
     if (firstContact && progress.enchantment === 'bellwake')
@@ -5088,19 +5285,21 @@ function beginLongFall() {
     if (state !== 'playing')
         return;
     state = 'falling';
-    if (progress.enchantment === 'softfall')
+    if (progress.enchantment === 'softfall' && !runSoftfallUsed) {
+        runSoftfallUsed = true;
         runSoftfallTime = 1;
+    }
     if (progress.utility === 'echo' && !runEchoUsed) {
         runEchoUsed = true;
         runEchoTime = 1.2;
-        message = 'ECHO CHARM · STEER NOW';
+        message = ECHO_WARNING;
         messageTimer = 1.2;
     }
     bounceHold = 0;
     pendingBounce = 0;
     bounceChain = 0;
     if (runEchoTime <= 0) {
-        message = 'MISSED — FALLING HOME';
+        message = FALL_WARNING;
         messageTimer = 1.8;
     }
     setAnimState('fall');
@@ -5117,6 +5316,7 @@ function checkMoths() {
             descentBlend = 0;
             mothCount++;
             incrementAchievement('airborne');
+            clearFallWarning();
             rewardBirdCatch();
             awardPoints(tierPoints(moth.kind));
             multiplier = Math.min(20, multiplier + 1);
@@ -5127,10 +5327,8 @@ function checkMoths() {
             const targetBounce = nextBell ? jumpVelocityFor(cat.y, cat.x, nextBell) : 1380;
             cat.vy = Math.min(1710, Math.max(1510, targetBounce + 250, cat.vy + 620));
             setAnimState('boostContact');
-            contactAnimHold = 0.06;
+            contactAnimHold = AIR_CONTACT_SECONDS;
             cameraShake = 0.18;
-            message = '';
-            messageTimer = 0;
             addSparkBurst(moth.x, my, 22, themeMeta().accent);
             addSeasonBurst(moth.x, my, 1.8);
             ping(820, 0.025, 0.16, 'triangle');
@@ -5141,6 +5339,7 @@ function checkMoths() {
 function finishGame() {
     paused = false;
     state = 'gameover';
+    catBedArmed = false;
     contactAnimHold = 0;
     setAnimState('groundLand');
     emitGroundStep();
@@ -6448,19 +6647,25 @@ const zimaBlendCanvas = document.createElement('canvas');
 zimaBlendCanvas.width = 192;
 zimaBlendCanvas.height = 160;
 const zimaBlendPaint = zimaBlendCanvas.getContext('2d');
-function drawZimaWalkBlend(first, next, blend, facing) {
-    const drawFrame = (index, alpha, operation) => {
-        zimaBlendPaint.save();
-        zimaBlendPaint.globalCompositeOperation = operation;
-        zimaBlendPaint.globalAlpha = alpha;
-        zimaBlendPaint.translate(96, 120);
-        drawZimaCutCell(zimaWalkSixtyFourImage, index, `zima-walk:64:${index}`, facing, 340 / 356, 89, 250, 178, 8, zimaBlendPaint);
-        zimaBlendPaint.restore();
+function drawZimaBlend(image, family, first, next, blend, facing, anchor, height, packed) {
+    const drawFrame = (paint, index) => {
+        paint.save();
+        drawZimaCutCell(image, index, `zima-${family}:${packed ? 64 : 16}:${index}`, facing, anchor, height, packed ? 250 : 500, packed ? 178 : 356, packed ? 8 : 0, paint);
+        paint.restore();
     };
+    if (!blend) {
+        drawFrame(ctx, first);
+        return;
+    }
     zimaBlendPaint.clearRect(0, 0, zimaBlendCanvas.width, zimaBlendCanvas.height);
-    drawFrame(first, 1 - blend, 'source-over');
-    if (blend > 0)
-        drawFrame(next, blend, 'lighter');
+    zimaBlendPaint.save();
+    zimaBlendPaint.translate(96, 120);
+    zimaBlendPaint.globalAlpha = 1 - blend;
+    drawFrame(zimaBlendPaint, first);
+    zimaBlendPaint.globalCompositeOperation = 'lighter';
+    zimaBlendPaint.globalAlpha = blend;
+    drawFrame(zimaBlendPaint, next);
+    zimaBlendPaint.restore();
     ctx.drawImage(zimaBlendCanvas, -96, -120);
 }
 const COMPANION_HEIGHT = {
@@ -6504,9 +6709,13 @@ function drawCompanionPoseBlend(sheet, frame, next, blend, cellWidth, cellHeight
     companionBlendPaint.globalCompositeOperation = 'source-over';
     ctx.drawImage(companionBlendCanvas, -96, -120);
 }
+function isCatGrounded() {
+    return state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint'
+        || state === 'gameover' || state === 'expeditionComplete' || animState === 'groundLand'
+        || (animState === 'land' && bounceHold > 0);
+}
 function drawCompanionSprite(character, x, y, facing, vx, vy) {
-    const grounded = state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint'
-        || animState === 'groundLand' || animState === 'land';
+    const grounded = isCatGrounded();
     let pose;
     if (state === 'title' || (state === 'ready' && animState !== 'walk' && animState !== 'crouch'))
         pose = 'idle';
@@ -6598,8 +6807,7 @@ function drawCompanionSprite(character, x, y, facing, vx, vy) {
     const drawFacing = grounded && turnProgress < 0.5 ? turnFrom : facing;
     ctx.scale(drawFacing * (1 + gait), 1 - gait * 0.5);
     if (useContactMotion && contactImage) {
-        const hold = animState === 'land' ? 0.12 : 0.06;
-        const frame = Math.round(Math.max(0, Math.min(1, animStateTime / hold)) * 15);
+        const frame = Math.round(contactPhase() * 15);
         const paintedHeight = height * 1.3;
         const paintedWidth = paintedHeight * 160 / 114;
         drawCompanionPoseBlend(seasonalCompanionArt(character, 'contact', contactImage), frame, frame, 0, 160, 114, 4, paintedWidth, paintedHeight, animState === 'land' ? 0.84 : 0.72);
@@ -6612,23 +6820,40 @@ function drawCompanionSprite(character, x, y, facing, vx, vy) {
         const count = useAirSixtyFour ? 64 : motionFamily === 'rise' || motionFamily === 'fall' ? 8 : 4;
         const rate = motionFamily === 'crouch' ? 10 : motionFamily === 'launch' ? 16 : 12;
         const velocityPhase = motionFamily === 'groundLand' ? Math.min(1, animStateTime / 0.25)
-            : useAirSixtyFour && motionFamily === 'launch' ? (1180 - vy) / 560
+            : useAirSixtyFour && motionFamily === 'launch' ? launchPhase(vy)
                 : motionFamily === 'rise' ? (620 - vy) / 450
                     : motionFamily === 'apex' ? (170 - vy) / 290
                         : useAirSixtyFour && motionFamily === 'fall' ? (-120 - vy) / 1780 : null;
+        // Earl's last apex keys turn fully nose-down before the fall sheet
+        // returns to a diagonal. Join at the matching stretched diagonal instead.
+        const end = useAirSixtyFour && character === 'earl-grey' && motionFamily === 'apex' ? 47 : count - 1;
         const pose = spritePoseBlend(velocityPhase !== null
-            ? Math.max(0, Math.min(1, velocityPhase)) * (count - 1) : animStateTime * rate, count, !useAirSixtyFour && motionFamily === 'fall');
+            ? Math.max(0, Math.min(1, velocityPhase)) * end : animStateTime * rate, count, !useAirSixtyFour && motionFamily === 'fall');
         if (useAirSixtyFour)
             pose.blend = 0;
         // The airborne sheets were packed with a smaller painted subject than the
         // separate event paintings. Keep their visible body size aligned at handoff.
         const motionScale = motionFamily === 'crouch' || motionFamily === 'groundLand' ? 1 : 1.3;
+        // Gracie's first horizontal fall was packed at a smaller scale. Rotate
+        // into it and release the correction as her legs tuck under the body.
+        if (useAirSixtyFour && character === 'gracie-bell') {
+            if (motionFamily === 'apex') {
+                const turn = Math.max(0, (pose.frame - 31) / 32);
+                ctx.rotate(turn * 0.20);
+                ctx.scale(1 - turn * 0.055, 1 - turn * 0.055);
+            }
+            else if (motionFamily === 'fall') {
+                const turn = Math.max(0, 1 - pose.frame / 16);
+                ctx.translate(4 * turn, 5 * turn);
+                ctx.scale(1 + turn * 0.23, 1 + turn * 0.23);
+            }
+        }
         const paintedHeight = height * motionScale;
         const paintedWidth = paintedHeight * 500 / 356;
         const anchor = motionFamily === 'groundLand' ? 162 / 178
             : motionFamily === 'crouch' ? 340 / 356
                 : useAirSixtyFour && motionFamily === 'launch'
-                    ? 1 - Math.max(0, Math.min(1, (1180 - vy) / 560)) * (1 - 225 / 356)
+                    ? 1 - launchPhase(vy) * (1 - 225 / 356)
                     : 225 / 356;
         const sheet = seasonalCompanionArt(character, displayedPose, motionImage);
         drawCompanionPoseBlend(sheet, pose.frame, pose.next, pose.blend, useAirSixtyFour ? 250 : 500, useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : count, paintedWidth, paintedHeight, anchor);
@@ -6662,7 +6887,7 @@ function drawSpriteFrame(x, y, facing, vx, vy) {
         return;
     }
     const current = currentAnimFrame();
-    const grounded = state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint' || animState === 'groundLand' || (animState === 'land' && bounceHold > 0);
+    const grounded = isCatGrounded();
     const tilt = grounded ? 0 : Math.max(-0.13, Math.min(0.13, vx / 2500)) + Math.max(-0.08, Math.min(0.08, -vy / 6500));
     const turnProgress = turnTime / TURN_DURATION;
     const drawFacing = turnProgress < 0.5 ? turnFrom : facing;
@@ -6743,7 +6968,7 @@ function drawSpriteFrame(x, y, facing, vx, vy) {
             phase = animStateTime / 0.12 * 16;
         else if (motionFamily === 'launch')
             phase = useAirSixtyFour
-                ? Math.max(0, Math.min(1, (1180 - vy) / 560)) * 63 : animStateTime * 50;
+                ? launchPhase(vy) * 63 : animStateTime * 50;
         else if (motionFamily === 'rise')
             phase = useAirSixtyFour
                 ? Math.max(0, Math.min(1, (620 - vy) / 450)) * 63
@@ -6757,10 +6982,11 @@ function drawSpriteFrame(x, y, facing, vx, vy) {
                 ? Math.max(0, Math.min(1, (-120 - vy) / 1780)) * 63 : animStateTime * 10;
         else if (motionFamily === 'land') {
             const settle = [6, 7, 9, 11, 13, 15, 8, 10, 12, 14];
-            phase = settle[Math.min(settle.length - 1, Math.floor(animStateTime / 0.25 * settle.length))];
+            const progress = animState === 'land' ? contactPhase() : animStateTime / 0.25;
+            phase = settle[Math.min(settle.length - 1, Math.floor(progress * settle.length))];
         }
         else
-            phase = animStateTime / 0.16 * 16;
+            phase = contactPhase() * 15;
         const poseCount = useAirSixtyFour ? 64 : 16;
         const pose = spritePoseBlend(phase, poseCount, !useAirSixtyFour && motionFamily === 'fall');
         if (motionFamily === 'land' || useAirSixtyFour)
@@ -6768,24 +6994,15 @@ function drawSpriteFrame(x, y, facing, vx, vy) {
         const anchor = motionFamily === 'crouch' || motionFamily === 'land' && grounded
             ? 340 / 356 : motionFamily === 'launch'
             ? 340 / 356 + (0.72 - 340 / 356) * (useAirSixtyFour
-                ? Math.max(0, Math.min(1, (1180 - vy) / 560)) : Math.min(1, animStateTime / 0.12))
+                ? launchPhase(vy) : Math.min(1, animStateTime / 0.12))
             : 0.72;
         const paintedHeight = motionFamily === 'fall' ? 105 : motionFamily === 'land' ? 102 : 89;
-        ctx.save();
-        ctx.globalAlpha = 1 - pose.blend;
-        drawZimaCutCell(motionImage, pose.frame, `zima-${motionFamily}:${poseCount}:${pose.frame}`, drawFacing, anchor, paintedHeight, useAirSixtyFour ? 250 : 500, useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : 0);
-        ctx.restore();
-        if (pose.blend > 0) {
-            ctx.save();
-            ctx.globalAlpha = pose.blend;
-            drawZimaCutCell(motionImage, pose.next, `zima-${motionFamily}:${poseCount}:${pose.next}`, drawFacing, anchor, paintedHeight, useAirSixtyFour ? 250 : 500, useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : 0);
-            ctx.restore();
-        }
+        drawZimaBlend(motionImage, motionFamily, pose.frame, pose.next, pose.blend, drawFacing, anchor, paintedHeight, useAirSixtyFour);
     }
     else if (grounded && animState === 'walk' && zimaWalkSixtyFourImage.naturalWidth === 2000
         && zimaWalkSixtyFourImage.naturalHeight === 1424) {
         const walk = walkPoseBlend(groundTravel, 6, 64, true);
-        drawZimaWalkBlend(walk.frame, walk.next, walk.blend, drawFacing);
+        drawZimaBlend(zimaWalkSixtyFourImage, 'walk', walk.frame, walk.next, walk.blend, drawFacing, 340 / 356, 89, true);
     }
     else if (grounded && animState === 'idle' && ((zimaIdleSixteenImage.naturalWidth === 8000 && zimaIdleSixteenImage.naturalHeight === 356)
         || (zimaIdleKeysImage.naturalWidth === 2000 && zimaIdleKeysImage.naturalHeight === 356))) {
@@ -6933,16 +7150,41 @@ function drawFallbackCat(x, y, vx, vy) {
     ctx.restore();
 }
 const characterFrameCache = new Map();
+// Bound retained RGBA surfaces to 10 MiB, including padded legacy keys.
+// Keep inexpensive paw metadata across evictions for the active kitten.
+const FRAME_PIXEL_LIMIT = 10 * 1024 * 1024 / 4;
+let characterFramePixels = 0;
+const packedFootRows = new Map();
+function releaseCharacterFrames() {
+    characterFrameCache.clear();
+    packedFootRows.clear();
+    characterFramePixels = 0;
+}
+function cacheCharacterFrame(key, cell) {
+    const pixels = cell.width * cell.height;
+    if (pixels > FRAME_PIXEL_LIMIT)
+        return;
+    while (characterFramePixels + pixels > FRAME_PIXEL_LIMIT) {
+        const [oldKey, oldest] = characterFrameCache.entries().next().value;
+        characterFramePixels -= oldest.width * oldest.height;
+        characterFrameCache.delete(oldKey);
+    }
+    characterFrameCache.set(key, cell);
+    characterFramePixels += pixels;
+}
 const characterFootBaseline = new WeakMap();
 const kittenBlendCanvas = document.createElement('canvas');
-kittenBlendCanvas.width = 96;
-kittenBlendCanvas.height = 128;
+kittenBlendCanvas.width = 192;
+kittenBlendCanvas.height = 160;
 const kittenBlendPaint = kittenBlendCanvas.getContext('2d');
 function cleanCharacterFrame(image, frame, rows = 4, columns = 4) {
     const key = `${image.src}:${rows}:${columns}:${frame}`;
     const cached = characterFrameCache.get(key);
-    if (cached)
+    if (cached) {
+        characterFrameCache.delete(key);
+        characterFrameCache.set(key, cached);
         return cached;
+    }
     const cellWidth = image.naturalWidth / columns, cellHeight = image.naturalHeight / rows;
     const cleanPackedAtlas = (image.naturalWidth === 1792 && image.naturalHeight === 1792
         || image.naturalWidth === 2000 && image.naturalHeight === 1424
@@ -6963,19 +7205,21 @@ function cleanCharacterFrame(image, frame, rows = 4, columns = 4) {
     const sourceHeight = generatedWalk ? Math.min(canvas.height, image.naturalHeight - top)
         : Math.min(cellHeight + 82, image.naturalHeight - top);
     paint.drawImage(image, left, top, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
-    const pixels = paint.getImageData(0, 0, canvas.width, canvas.height);
     if (cleanPackedAtlas) {
-        // Packed motion atlases have already been cleaned and gutter checked.
-        // Avoid a connected-component pass on the first displayed animation cell.
-        let lowestOpaqueRow = 0;
-        for (let point = 0; point < canvas.width * canvas.height; point++) {
-            if (pixels.data[point * 4 + 3] >= 130)
-                lowestOpaqueRow = Math.max(lowestOpaqueRow, Math.floor(point / canvas.width));
+        let baseline = packedFootRows.get(key);
+        if (baseline === undefined) {
+            const { data } = paint.getImageData(0, 0, canvas.width, canvas.height);
+            let point = canvas.width * canvas.height - 1;
+            while (point > 0 && data[point * 4 + 3] < 130)
+                point--;
+            baseline = (Math.floor(point / canvas.width) + 1) / canvas.height;
+            packedFootRows.set(key, baseline);
         }
-        characterFootBaseline.set(canvas, (lowestOpaqueRow + 1) / canvas.height);
-        characterFrameCache.set(key, canvas);
+        characterFootBaseline.set(canvas, baseline);
+        cacheCharacterFrame(key, canvas);
         return canvas;
     }
+    const pixels = paint.getImageData(0, 0, canvas.width, canvas.height);
     for (let i = 3; i < pixels.data.length; i += 4)
         if (pixels.data[i] < (generatedWalk ? 130 : 80))
             pixels.data[i] = 0;
@@ -7018,8 +7262,32 @@ function cleanCharacterFrame(image, frame, rows = 4, columns = 4) {
             pixels.data[point * 4 + 3] = 0;
     paint.putImageData(pixels, 0, 0);
     characterFootBaseline.set(canvas, (lowestOpaqueRow + 1) / canvas.height);
-    characterFrameCache.set(key, canvas);
+    cacheCharacterFrame(key, canvas);
     return canvas;
+}
+// Heights are the painted *cell* height, not a bounding box to fill.
+// Ground keys are registered to the idle face and paw line. Air keys were
+// independently packed at 0, 21, 42 and 63, so interpolate their calibration
+// while letting limbs, ears and tails extend freely between them.
+const KITTEN_SIZE = {
+    zima: { walk: 77, offset: 6, launch: [77, 78, 76, 80], rise: [80, 78, 86, 82],
+        fall: [84, 86, 84, 81], land: 83, top: 80, side: 83, underside: 66, boost: 86 },
+    'earl-grey': { walk: 76, offset: 4, launch: [76, 83, 81, 84], rise: [79, 85, 76, 91],
+        fall: [72, 77, 76, 79], land: 78, top: 82, side: 84, underside: 87, boost: 78 },
+    'betty-davis': { walk: 77, offset: 3, launch: [70, 80, 78, 89], rise: [69, 76, 80, 79],
+        fall: [74, 73, 78, 72], land: 76, top: 70, side: 69, underside: 69, boost: 79 },
+    'gracie-bell': { walk: 80, offset: 3, launch: [80, 83, 83, 90], rise: [78, 69, 68, 76],
+        fall: [78, 61, 70, 78], land: 73, top: 65, side: 68, underside: 59, boost: 78 },
+};
+function kittenMotionHeight(family, frame) {
+    const size = KITTEN_SIZE[selectedCharacter];
+    const keys = family === 'launch' || family === 'rise' || family === 'fall' ? size[family]
+        : family === 'apex' ? [size.rise[3], size.fall[0]]
+            : [size.fall[3], family === 'side-contact' ? size.side : family === 'underside-contact' ? size.underside
+                    : family === 'boost-contact' ? size.boost : size.top, family === 'ground-land' ? size.land : size.launch[0]];
+    const phase = frame / 63 * (keys.length - 1);
+    const key = Math.min(keys.length - 2, Math.floor(phase));
+    return keys[key] + (keys[key + 1] - keys[key]) * (phase - key);
 }
 function drawKittenFrame(x, y, vx, vy, grounded) {
     const useAir = animState === 'launch' || animState === 'rise' || animState === 'apex'
@@ -7042,9 +7310,10 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
     const expandedAir = !!airSheet?.complete && (airSheet.naturalWidth === 2000 && airSheet.naturalHeight === 1424
         || airSheet.naturalWidth === 1280 && airSheet.naturalHeight === 912);
     let frame;
+    let lift = false;
     let nextFrame;
     let blend = 0;
-    if (state === 'title' || state === 'ready' && animState !== 'walk' && animState !== 'crouch') {
+    if (state === 'title' || (grounded && animState === 'idle')) {
         const pose = spritePoseBlend(elapsed * 5, 4, true);
         frame = pose.frame;
         nextFrame = pose.next;
@@ -7062,10 +7331,15 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
         blend = pose.blend;
     }
     else if (expandedAir && animState === 'launch') {
-        frame = Math.round(Math.max(0, Math.min(1, (1180 - vy) / 560)) * 63);
+        frame = Math.round(launchPhase(vy) * 63);
     }
     else if (expandedAir && animState === 'rise') {
-        frame = Math.round(Math.max(0, Math.min(1, (620 - vy) / 450)) * 63);
+        const phase = Math.max(0, Math.min(1, (620 - vy) / 450));
+        // Spend the opening fifth of the rise completing the launch extension.
+        const joined = kittenLiftArt.naturalWidth === 2000;
+        lift = joined && phase < 0.2;
+        frame = lift ? CHARACTER_ORDER.indexOf(selectedCharacter) * 16 + Math.round(phase * 75)
+            : Math.round((joined ? (phase - 0.2) / 0.8 : phase) * 63);
     }
     else if (expandedAir && animState === 'fall') {
         frame = Math.round(Math.max(0, Math.min(1, (-120 - vy) / 1780)) * 63);
@@ -7078,7 +7352,7 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
     }
     else if (expandedAir && (animState === 'undersideContact' || animState === 'boostContact'
         || animState === 'land')) {
-        frame = Math.round(Math.max(0, Math.min(1, animStateTime / (animState === 'land' ? 0.12 : 0.06))) * 63);
+        frame = Math.round(contactPhase() * 63);
     }
     else if (animState === 'launch') {
         const pose = spritePoseBlend(animStateTime * 22, 4, false);
@@ -7112,16 +7386,21 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
         frame = grounded ? Math.floor(elapsed * 5) % 4 : 11;
     nextFrame ??= frame;
     const packed = expandedWalk || expandedAir;
-    const spriteImage = expandedWalk ? kittenWalkArt[selectedCharacter] : expandedAir ? airSheet : image;
-    const sprite = cleanCharacterFrame(spriteImage, frame, packed ? 8 : 4, packed ? 8 : 4);
-    const paintedSize = 96;
+    const spriteImage = lift ? kittenLiftArt : expandedWalk ? kittenWalkArt[selectedCharacter] : expandedAir ? airSheet : image;
+    const size = KITTEN_SIZE[selectedCharacter];
+    const paintedHeight = lift ? size.launch[3] : expandedAir && airFamily ? kittenMotionHeight(airFamily, frame)
+        : expandedWalk ? size.walk : 100;
     // The generated atlas leaves different amounts of transparent space below
     // each pose. Anchor the visible paws to world ground, not the canvas edge.
     const launchGroundWeight = animState === 'launch'
-        ? 1 - Math.max(0, Math.min(1, (1180 - vy) / 560)) : 0;
-    const spriteAnchor = characterFootBaseline.get(sprite) ?? 0.78;
-    const top = grounded ? -paintedSize * spriteAnchor + 1
-        : -paintedSize * (0.72 + (spriteAnchor - 0.72) * launchGroundWeight);
+        ? 1 - launchPhase(vy) : 0;
+    const poseTop = (cell) => {
+        const foot = 1 - paintedHeight * (characterFootBaseline.get(cell) ?? 0.78);
+        // Register the centre of every airborne cell to the same point even
+        // when the atlas padding changes between keys.
+        const air = -paintedHeight / 2 - 20;
+        return grounded ? foot : air + (foot - air) * launchGroundWeight;
+    };
     const tilt = grounded ? 0 : Math.max(-0.13, Math.min(0.13, vx / 2500))
         + Math.max(-0.08, Math.min(0.08, -vy / 6500));
     const turnProgress = turnTime / TURN_DURATION;
@@ -7130,32 +7409,42 @@ function drawKittenFrame(x, y, vx, vy, grounded) {
     ctx.translate(x, y);
     ctx.rotate(tilt);
     ctx.scale(facing, 1);
+    // Already isolated, airborne cells need neither pixel readback nor a
+    // second surface. Only cleaned or paw-anchored frames use the cache.
+    if (expandedAir && !grounded && !launchGroundWeight) {
+        const sw = spriteImage.naturalWidth / 8, sh = spriteImage.naturalHeight / 8;
+        const w = paintedHeight * sw / sh;
+        ctx.drawImage(spriteImage, frame % 8 * sw, Math.floor(frame / 8) * sh, sw, sh, -w / 2, -paintedHeight / 2 - 20, w, paintedHeight);
+        ctx.restore();
+        return;
+    }
+    const sprite = cleanCharacterFrame(spriteImage, frame, packed ? 8 : 4, packed ? 8 : 4);
+    const paintedWidth = paintedHeight * sprite.width / sprite.height;
+    const left = -paintedWidth / 2 + (packed ? 0 : size.offset);
+    const top = poseTop(sprite);
     if (blend > 0) {
         const next = cleanCharacterFrame(spriteImage, nextFrame, packed ? 8 : 4, packed ? 8 : 4);
-        const nextAnchor = characterFootBaseline.get(next) ?? 0.78;
-        const nextTop = grounded ? -paintedSize * nextAnchor + 1
-            : -paintedSize * (0.72 + (nextAnchor - 0.72) * launchGroundWeight);
         // Build the weighted pose in a transparent surface. Two source-over draws
         // on the world canvas make their shared opaque pixels translucent halfway
         // through a transition, so scenery flashes through the kitten.
         kittenBlendPaint.clearRect(0, 0, kittenBlendCanvas.width, kittenBlendCanvas.height);
         kittenBlendPaint.globalCompositeOperation = 'source-over';
         kittenBlendPaint.globalAlpha = 1 - blend;
-        kittenBlendPaint.drawImage(sprite, 0, top + 96, paintedSize, paintedSize);
+        kittenBlendPaint.drawImage(sprite, 96 + left, top + 120, paintedWidth, paintedHeight);
         kittenBlendPaint.globalCompositeOperation = 'lighter';
         kittenBlendPaint.globalAlpha = blend;
-        kittenBlendPaint.drawImage(next, 0, nextTop + 96, paintedSize, paintedSize);
+        kittenBlendPaint.drawImage(next, 96 + left, poseTop(next) + 120, paintedWidth, paintedHeight);
         kittenBlendPaint.globalAlpha = 1;
         kittenBlendPaint.globalCompositeOperation = 'source-over';
-        ctx.drawImage(kittenBlendCanvas, -paintedSize / 2, -96);
+        ctx.drawImage(kittenBlendCanvas, -96, -120);
     }
     else {
-        ctx.drawImage(sprite, -paintedSize / 2, top, paintedSize, paintedSize);
+        ctx.drawImage(sprite, left, top, paintedWidth, paintedHeight);
     }
     ctx.restore();
 }
 function drawCat(x, y, vx, vy) {
-    const grounded = state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint' || animState === 'groundLand' || (animState === 'land' && bounceHold > 0);
+    const grounded = isCatGrounded();
     if (grounded) {
         ctx.save();
         ctx.translate(x, y);
@@ -7206,8 +7495,8 @@ function drawDecimal(value, x, y, maxWidth, font, lineHeight, align = 'left') {
 }
 function drawHUD() {
     ctx.save();
-    const visibleWidth = Math.min(width, window.innerWidth);
-    const compact = visibleWidth < 610;
+    const visibleWidth = width;
+    const compact = visibleWidth <= 640;
     const labelX = 18, valueX = compact ? 79 : 92;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -7456,7 +7745,7 @@ function drawReady() {
     ctx.fillRect(0, 0, width, height);
     const cx = width / 2;
     const compact = height < 680;
-    const cy = height * (compact ? 0.38 : 0.27);
+    const cy = height * 0.27;
     const meta = themeMeta();
     const panelW = Math.min(690, width - 36);
     ctx.fillStyle = 'rgba(3,15,27,.78)';
@@ -7785,28 +8074,41 @@ const LEGACY_TARGETS = {
 };
 function loadAchievements() {
     try {
-        const raw = JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY) || 'null');
-        if (!raw || (raw.version !== 1 && raw.version !== 2) || typeof raw.values !== 'object' || raw.values === null)
-            throw Error('No achievement save');
-        const values = {};
-        const earnedTiers = {};
-        for (const def of ACHIEVEMENTS) {
-            const value = raw.values[def.id];
-            const savedValue = Number.isSafeInteger(value) && value >= 0 ? value : 0;
-            values[def.id] = raw.version === 1 && def.id === 'modes' ? 0 : savedValue;
-            const oldTargets = raw.version === 1 ? LEGACY_TARGETS[def.id] || def.targets : def.targets;
-            const savedTier = raw.version === 2 && Number.isInteger(raw.earnedTiers?.[def.id])
-                ? Math.max(0, Math.min(3, raw.earnedTiers[def.id])) : 0;
-            earnedTiers[def.id] = Math.max(savedTier, achievementTier({ ...def, targets: oldTargets }, savedValue));
-        }
-        return { version: 2, values, earnedTiers,
-            seenCats: Array.isArray(raw.seenCats) ? raw.seenCats.filter((id) => typeof id === 'string') : [],
-            seenModes: raw.version === 2 && Array.isArray(raw.seenModes)
-                ? raw.seenModes.filter((id) => typeof id === 'string' && id.includes(':')) : [] };
+        return decodeAchievements(localStorage.getItem(ACHIEVEMENT_KEY) || 'null');
     }
     catch {
         return { version: 2, values: {}, earnedTiers: {}, seenCats: [], seenModes: [] };
     }
+}
+function decodeAchievements(text, strict = false) {
+    const raw = JSON.parse(text);
+    if (!raw || (raw.version !== 1 && raw.version !== 2) || typeof raw.values !== 'object' || raw.values === null)
+        throw Error('Unsupported or invalid achievement save.');
+    if (strict) {
+        const counts = (map, max) => !!map && typeof map === 'object' && !Array.isArray(map)
+            && Object.entries(map).every(([id, n]) => ACHIEVEMENTS.some(a => a.id === id) && validCount(n) && n <= max);
+        const validRoute = (id) => GAME_MODES.some(mode => (raw.version === 1 && id === mode) || THEME_ORDER.some(theme => id === `${theme}:${mode}`));
+        if (!counts(raw.values, Number.MAX_SAFE_INTEGER) || (raw.version === 2 && !counts(raw.earnedTiers, 3)) ||
+            (raw.seenCats !== undefined && (!Array.isArray(raw.seenCats) || raw.seenCats.some((id) => !CHARACTER_ORDER.includes(id)))) ||
+            (raw.seenModes !== undefined && (!Array.isArray(raw.seenModes) || !raw.seenModes.every(validRoute)))) {
+            throw Error('Invalid achievement data.');
+        }
+    }
+    const values = {};
+    const earnedTiers = {};
+    for (const def of ACHIEVEMENTS) {
+        const value = raw.values[def.id];
+        const savedValue = Number.isSafeInteger(value) && value >= 0 ? value : 0;
+        values[def.id] = raw.version === 1 && def.id === 'modes' ? 0 : savedValue;
+        const oldTargets = raw.version === 1 ? LEGACY_TARGETS[def.id] || def.targets : def.targets;
+        const savedTier = raw.version === 2 && Number.isInteger(raw.earnedTiers?.[def.id])
+            ? Math.max(0, Math.min(3, raw.earnedTiers[def.id])) : 0;
+        earnedTiers[def.id] = Math.max(savedTier, achievementTier({ ...def, targets: oldTargets }, savedValue));
+    }
+    return { version: 2, values, earnedTiers,
+        seenCats: Array.isArray(raw.seenCats) ? raw.seenCats.filter((id) => typeof id === 'string') : [],
+        seenModes: raw.version === 2 && Array.isArray(raw.seenModes)
+            ? raw.seenModes.filter((id) => typeof id === 'string' && id.includes(':')) : [] };
 }
 let achievements = loadAchievements();
 const achievementQueue = [];
@@ -8115,19 +8417,60 @@ function seasonPanelFill(alpha = 0.50) {
 }
 function resize() {
     dpr = renderQuality === 'performance' ? 1 : Math.min(window.devicePixelRatio || 1, DPR_MAX);
-    width = Math.max(640, window.innerWidth);
-    height = Math.max(480, window.innerHeight);
+    const previousWidth = width;
+    const previousHeight = height;
+    const viewWidth = Math.max(1, window.innerWidth), viewHeight = Math.max(1, window.innerHeight);
+    // A minimized or nearly collapsed window can report just one pixel.
+    // Bound allocation there and resume uniform scaling once visible again.
+    const scale = Math.max(0.25, Math.min(1, viewWidth / 640, viewHeight / 480));
+    width = Math.max(640, Math.round(viewWidth / scale));
+    height = Math.max(480, Math.round(viewHeight / scale));
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    canvas.style.width = `${viewWidth}px`;
+    canvas.style.height = `${viewHeight}px`;
+    if (previousWidth !== width || previousHeight !== height) {
+        // Compress the existing route on shrink. On expansion only translate it,
+        // so a mid-flight resize never increases the required steering distance.
+        const ratio = Math.min(1, (width - 2 * CAT_EDGE_MARGIN) / (previousWidth - 2 * CAT_EDGE_MARGIN));
+        const project = (x) => width / 2 + (x - previousWidth / 2) * ratio;
+        cat.x = project(cat.x);
+        cat.prevX = project(cat.prevX);
+        if (expeditionFootholdY > GROUND_Y)
+            expeditionFootholdX = project(expeditionFootholdX);
+        for (const bell of bells)
+            bell.x = Math.max(bell.w / 2, Math.min(width - bell.w / 2, project(bell.x)));
+        for (const crate of runCrates)
+            crate.x = project(crate.x);
+        for (const mark of groundMarks)
+            mark.x = project(mark.x);
+        for (const spark of sparks)
+            spark.x = project(spark.x);
+        for (const moth of moths) {
+            const speedRatio = (width + 160) / (previousWidth + 160);
+            // Preserve entry side and time to cross for moving visitors.
+            moth.x = (moth.x + 80) * speedRatio - 80;
+            moth.prevX = (moth.prevX + 80) * speedRatio - 80;
+            moth.vx *= speedRatio;
+        }
+        if (state === 'playing' || state === 'falling') {
+            keepRisingCatVisible();
+            keepFallingCatVisible();
+        }
+        else if (state === 'expeditionCheckpoint' || state === 'expeditionComplete') {
+            cameraY = campCameraY();
+        }
+        pointerActive = false;
+        if (inputMode === 'mouse')
+            inputMode = 'none';
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     groundFrontCache = null;
     if (!pointerActive)
         mouseX = width / 2;
     rebuildBackdrop();
     if (state === 'title') {
-        cat.x = width / 2;
+        cat.x = cat.prevX = width / 2;
         cat.y = GROUND_Y;
     }
 }

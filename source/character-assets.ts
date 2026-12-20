@@ -119,6 +119,8 @@ const CHARACTER_META: Record<CharacterId, { name: string; hint: string; portrait
   'betty-davis': { name: 'Betty Davis', hint: 'Petite wanderer', portrait: 'assets/characters/betty-davis/idle.webp' },
   'gracie-bell': { name: 'Gracie Bell', hint: 'Graceful climber', portrait: 'assets/characters/gracie-bell/idle.webp' },
 };
+const kittenLiftArt = new Image();
+kittenLiftArt.src = 'assets/characters/kitten-lift.webp';
 const kittenArt = {} as Record<CharacterId, HTMLImageElement>;
 const kittenPoseArt = {} as Record<CharacterId, HTMLImageElement>;
 const kittenAirArt = {} as Record<CharacterId, HTMLImageElement>;
@@ -243,15 +245,15 @@ function seasonalCompanionArt(character: CompanionId, pose: CompanionPose, sourc
     if (character === 'gracie-bell') {
       const x = (i / 4) % result.width, y = Math.floor(i / 4 / result.width);
       const motionAtlas = sourceOverride && result.height === 356 && result.width % 500 === 0;
-      const compactWalkAtlas = sourceOverride && (pose === 'walk' || pose === 'rise' || pose === 'fall')
+      const compactMotionAtlas = sourceOverride
         && result.width === 2000 && result.height === 1424;
       const compactContactAtlas = sourceOverride && pose === 'contact'
         && result.width === 640 && result.height === 456;
       const [left, top, right, bottom] = compactContactAtlas ? [55, 20, 140, 95]
-        : compactWalkAtlas ? [110, 42, 215, 135]
+        : compactMotionAtlas ? [110, 42, 215, 135]
         : motionAtlas ? [220, 85, 430, 270] : GRACIE_RIBBON_BOUNDS[pose];
-      const localX = compactContactAtlas ? x % 160 : compactWalkAtlas ? x % 250 : motionAtlas ? x % 500 : x;
-      const localY = compactContactAtlas ? y % 114 : compactWalkAtlas ? y % 178 : y;
+      const localX = compactContactAtlas ? x % 160 : compactMotionAtlas ? x % 250 : motionAtlas ? x % 500 : x;
+      const localY = compactContactAtlas ? y % 114 : compactMotionAtlas ? y % 178 : y;
       if (localX < left || localX > right || localY < top || localY > bottom) continue;
     }
     const r = data[i], g = data[i + 1], b = data[i + 2];

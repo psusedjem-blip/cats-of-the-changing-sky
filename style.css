@@ -151,10 +151,13 @@ canvas {
 .achievement-toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .achievement-toast { transition: none; } }
 @media (max-height: 650px) { .world-thumb { height: 52px; } .season-options button { min-height: 86px; } .character-options button { min-height: 76px; } .character-options img { height: 42px; } .mode-options button { min-height: 59px; } .ui-panel fieldset { margin-top: 9px; } .ui-panel { padding: 14px; } }
-@media (max-width: 620px) {
-  .powerup-bar { left: 5px; bottom: 6px; grid-template-columns: repeat(5, 44px); gap: 3px; }
-  .powerup-cell { width: 44px; height: 44px; }
-  .powerup-cell img { width: 31px; height: 31px; }
+@media (max-width: 640px), (max-height: 480px) {
+  .powerup-bar {
+    --cell: min(48px, calc(10vw - 4px), 13vh);
+    left: 5px; bottom: 3px; grid-template-columns: repeat(10, var(--cell)); gap: 2px; padding: 3px;
+  }
+  .powerup-cell { width: var(--cell); height: var(--cell); padding: 1px; }
+  .powerup-cell img { width: 78%; height: 78%; }
 }
 @media (max-width: 520px) {
   .achievement-list { grid-template-columns: 1fr; }

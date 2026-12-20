@@ -3,13 +3,17 @@ function openScoreboard(): void {
   if (document.querySelector('.dialog-overlay:not([hidden])')) return;
   scoreboardMode = selectedMode;
   scoreboardPage = 0;
+  clearSteering();
   scoreboardOpen = true;
+  syncMasterAudio(true);
   syncDomUi();
   document.querySelector<HTMLButtonElement>('#close-scores')?.focus();
 }
 
 function closeScoreboard(): void {
   scoreboardOpen = false;
+  syncMasterAudio(paused);
+  if (!paused) resumeMusicClock();
   syncDomUi();
   if (state === 'title') document.querySelector<HTMLButtonElement>('#open-scores')?.focus();
   else canvas.focus();
@@ -20,6 +24,11 @@ let lastBoardUi = '';
 let lastHotbarContext = '';
 let worldCarouselStart = 0;
 const WORLDS_PER_PAGE = 3;
+function revealSelectedWorld(): void {
+  const index = THEME_ORDER.indexOf(selectedTheme);
+  worldCarouselStart = Math.max(index - WORLDS_PER_PAGE + 1, Math.min(index, worldCarouselStart));
+  syncWorldCarousel();
+}
 function syncWorldCarousel(): void {
   const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('#season-options [data-season]'));
   cards.forEach((card, index) => { card.hidden = index < worldCarouselStart || index >= worldCarouselStart + WORLDS_PER_PAGE; });
@@ -40,7 +49,7 @@ function syncDomUi(): void {
   if (inventory) inventory.hidden = state === 'title';
   const inventoryStatus = document.querySelector<HTMLElement>('#powerup-status');
   if (inventoryStatus) inventoryStatus.hidden = state === 'title';
-  const hotbarContext = `${state}|${selectedMode}`;
+  const hotbarContext = `${state}|${selectedMode}|${expeditionCheckpointY}`;
   if (hotbarContext !== lastHotbarContext) { lastHotbarContext = hotbarContext; refreshProgressUi(); }
 if (menuOverlay) {
     menuOverlay.hidden = state !== 'title' || scoreboardOpen;
@@ -66,7 +75,11 @@ if (menuOverlay) {
         button.setAttribute('aria-pressed', String(character === selectedCharacter && (kitten ? 'kitten' : 'adult') === selectedForm));
         button.classList.toggle('locked', locked);
         const hint = button.querySelector('small');
-        if (hint && kitten) hint.textContent = locked ? `${KITTEN_COST[character]} fish` : 'Unlocked';
+        if (kitten) {
+          const name = `kitten ${CHARACTER_META[character].name}`;
+          button.setAttribute('aria-label', locked ? `Unlock ${name} for ${KITTEN_COST[character]} fish.` : `Play as ${name}`);
+          if (hint) hint.textContent = locked ? `${KITTEN_COST[character]} fish` : 'Unlocked';
+        }
       });
       const desc = menuOverlay.querySelector<HTMLElement>('#menu-description');
       if (desc) desc.textContent = `${selectedForm === 'kitten' ? 'Kitten ' : ''}${CHARACTER_META[selectedCharacter].name} explores ${themeMeta().subtitle.toLowerCase()}. ${selectedMode === 'expedition' ? 'Reach the summit through two base camps.' : selectedMode === 'zen' ? 'Land safely and launch again with your score.' : 'Keep the chain alive for your best climb.'}`;
@@ -74,7 +87,8 @@ if (menuOverlay) {
       if (best) best.textContent = `${selectedMode.toUpperCase()} best: ${formatScore(bestForMode())}`;
       const start = menuOverlay.querySelector<HTMLButtonElement>('#start-game');
       if (start) {
-        const unavailable = selectedForm === 'kitten' ? (kittenArt[selectedCharacter].complete && !kittenArt[selectedCharacter].naturalWidth)
+        const unavailable = selectedForm === 'kitten' ? (kittenLiftArt.complete && !kittenLiftArt.naturalWidth)
+          || (kittenArt[selectedCharacter].complete && !kittenArt[selectedCharacter].naturalWidth)
           || (kittenPoseArt[selectedCharacter].complete && !kittenPoseArt[selectedCharacter].naturalWidth)
           || (kittenAirArt[selectedCharacter].complete && !kittenAirArt[selectedCharacter].naturalWidth)
           || (kittenWalkArt[selectedCharacter].complete && !kittenWalkArt[selectedCharacter].naturalWidth)
@@ -174,7 +188,6 @@ if (menuOverlay) {
     const button = document.createElement('button');
     button.type = 'button'; button.dataset.character = character; button.dataset.form = 'kitten';
     button.setAttribute('aria-pressed', String(character === selectedCharacter && selectedForm === 'kitten'));
-    button.setAttribute('aria-label', `Play as kitten ${CHARACTER_META[character].name}. ${KITTEN_COST[character]} fish to unlock.`);
     const portrait = document.createElement('img'); portrait.src = `assets/characters/${character}/kitten.webp`; portrait.alt = '';
     const name = document.createElement('span'); name.textContent = `Kitten ${CHARACTER_META[character].name}`;
     const hint = document.createElement('small'); hint.textContent = `${KITTEN_COST[character]} fish`;

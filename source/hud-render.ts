@@ -25,8 +25,8 @@ function drawDecimal(value: bigint, x: number, y: number, maxWidth: number,
 
 function drawHUD(): void {
   ctx.save();
-  const visibleWidth = Math.min(width, window.innerWidth);
-  const compact = visibleWidth < 610;
+  const visibleWidth = width;
+  const compact = visibleWidth <= 640;
   const labelX = 18, valueX = compact ? 79 : 92;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
@@ -197,7 +197,7 @@ function drawReady(): void {
   ctx.fillRect(0, 0, width, height);
   const cx = width / 2;
   const compact = height < 680;
-  const cy = height * (compact ? 0.38 : 0.27);
+  const cy = height * 0.27;
   const meta = themeMeta();
   const panelW = Math.min(690, width - 36);
   ctx.fillStyle = 'rgba(3,15,27,.78)';

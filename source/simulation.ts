@@ -1,6 +1,22 @@
 // Simulation tick, animation-state transitions, and pause/audio coordination.
+const TOP_CONTACT_SECONDS = 0.045;
+const AIR_CONTACT_SECONDS = 0.06;
+let launchStartSpeed = 1180;
+function launchPhase(vy: number): number {
+  return Math.max(0, Math.min(1, (launchStartSpeed - vy) / (launchStartSpeed - 620)));
+}
+function contactPhase(): number {
+  if (animState !== 'land') return Math.min(1, animStateTime / AIR_CONTACT_SECONDS);
+  // Hold the compression key across the first visible 60 Hz sample. The
+  // bell still releases at exactly the same simulation time.
+  const phase = Math.min(1, animStateTime / TOP_CONTACT_SECONDS);
+  if (phase < 1 / 3) return phase * 1.5;
+  if (phase < 0.56) return 0.5;
+  return 0.5 + (phase - 0.56) * 0.5 / 0.44;
+}
 function setAnimState(next: AnimState): void {
   if (animState === next) return;
+  if (next === 'launch') launchStartSpeed = Math.max(621, cat.vy);
   animState = next;
   animStateTime = 0;
 }
@@ -18,9 +34,10 @@ function updateAnimState(dt: number): void {
     else setAnimState('idle');
     return;
   }
+  if (bounceHold > 0) return;
   if (contactAnimHold > 0) {
     contactAnimHold = Math.max(0, contactAnimHold - dt);
-    return;
+    if (contactAnimHold > 0) return;
   }
   if (state === 'ready') {
     if (launchBuffer > 0) setAnimState('crouch');
@@ -36,7 +53,8 @@ function updateAnimState(dt: number): void {
 }
 
 function togglePause(): void {
-  if (state !== 'playing' && state !== 'ready') return;
+  if (state !== 'playing' && state !== 'falling' && state !== 'ready') return;
+  clearSteering();
   paused = !paused;
   syncMasterAudio(paused);
   if (!paused) resumeMusicClock();
@@ -55,8 +73,7 @@ function currentMusicContext(): MusicContext {
 }
 
 function update(dt: number): void {
-  if (scoreboardOpen) { if (!paused) updateMusic(currentMusicContext()); return; }
-  if (paused) return;
+  if (scoreboardOpen || paused) return;
   updateProgressEffects(dt);
   elapsed += dt;
   updateSnow(dt);
@@ -113,6 +130,15 @@ function update(dt: number): void {
     if (cat.x < halfW) cat.x = halfW;
     if (cat.x > width - halfW) cat.x = width - halfW;
     if (cat.y === GROUND_Y) updateGroundTravel(Math.abs(cat.x - cat.prevX));
+    else {
+      // Keep paws on the flat portion of the painted shelf. Walk by actual
+      // travel, without emitting village tracks or walking against an edge.
+      const reach = footholdWidth() * 0.20;
+      cat.x = Math.max(expeditionFootholdX - reach, Math.min(expeditionFootholdX + reach, cat.x));
+      if (cat.x === cat.prevX) cat.vx = 0;
+      groundTravel += Math.abs(cat.x - cat.prevX);
+      nextGroundStep = groundTravel + 38;
+    }
     return;
   }
 
@@ -208,8 +234,6 @@ function update(dt: number): void {
     if (bellCount + mothCount > previousContacts) {
       state = 'playing';
       descentPeakY = cat.y;
-      message = '';
-      messageTimer = 0;
       extendPath();
       return;
     }

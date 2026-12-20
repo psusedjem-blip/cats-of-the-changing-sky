@@ -27,6 +27,8 @@ jobs:
       - run: npm run check
       - run: npm run package:store
       - run: npm run package:sideload
+      - if: github.ref_name == 'beta'
+        run: python scripts/package-extension.py --compiled
       - run: npm run package:amo-source
       - name: Confirm generated game script is committed
         run: git diff --exit-code -- main.js
@@ -40,19 +42,29 @@ jobs:
           short_sha="${GITHUB_SHA:0:7}"
           tag="${GITHUB_REF_NAME}-v${version}-${short_sha}"
           manual_zip="../cats-of-the-changing-sky-v${version}.zip"
+          compiled_zip="../cats-of-the-changing-sky-v${version}-compiled-chrome-edge.zip"
           store_zip="../cats-of-the-changing-sky-v${version}-store.zip"
           firefox_zip="../cats-of-the-changing-sky-v${version}-firefox-upload.zip"
           source_zip="../cats-of-the-changing-sky-v${version}-amo-source.zip"
           notes="$RUNNER_TEMP/release-notes.md"
+          assets=("$manual_zip" "$store_zip" "$firefox_zip" "$source_zip")
 
           if [[ "$GITHUB_REF_NAME" == main ]]; then
             title="Cats of the Changing Sky v${version} (stable, ${short_sha})"
             printf 'Stable build from `main` at commit `%s`.\n\n' "$GITHUB_SHA" > "$notes"
+            printf 'For Chrome or Edge, download `%s`, extract it, and load the `zima-skybells-extension` folder as an unpacked extension.\n\n' "${manual_zip##*/}" >> "$notes"
           else
             title="Cats of the Changing Sky v${version} (beta, ${short_sha})"
-            printf 'Beta build from `beta` at commit `%s`.\n\n' "$GITHUB_SHA" > "$notes"
+            assets+=("$compiled_zip")
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/${compiled_zip##*/}"
+            printf '## [Download the compiled beta for Chrome or Edge (ZIP)](%s)\n\n' "$url" > "$notes"
+            printf '1. Extract the ZIP and keep the `zima-skybells-extension` folder in a permanent location.\n' >> "$notes"
+            printf '2. Open `chrome://extensions` or `edge://extensions` and turn on **Developer mode**.\n' >> "$notes"
+            printf '3. Choose **Load unpacked** and select the folder containing `manifest.json`.\n\n' >> "$notes"
+            printf '**Updating an existing install?** Replace the files inside the same extension folder, then select **Reload** to retain your browser save.\n\n' >> "$notes"
+            printf '### Other downloads\n\nThe separate `%s` includes local test controls.\n\n' "${manual_zip##*/}" >> "$notes"
+            printf 'Beta build from `beta` at commit `%s`.\n\n' "$GITHUB_SHA" >> "$notes"
           fi
-          printf 'For Chrome or Edge, download `%s`, extract it, and load the `zima-skybells-extension` folder as an unpacked extension.\n\n' "${manual_zip##*/}" >> "$notes"
           printf 'For Firefox 142 or newer, use `cats-of-the-changing-sky-v%s-firefox.xpi` when that Mozilla-signed asset is attached. In Firefox, open Add-ons and themes, then the gear menu > Install Add-on From File. The unsigned ZIP files are not permanent Firefox installers.\n\n' "$version" >> "$notes"
           printf 'The `%s` archive is for browser-store submissions. It has `manifest.json` at its root and excludes local test controls.\n' "${store_zip##*/}" >> "$notes"
           printf 'The `%s` archive is the unsigned Firefox submission, and `%s` is the matching source for Mozilla review. Neither is a signed installer.\n\n' "${firefox_zip##*/}" "${source_zip##*/}" >> "$notes"
@@ -70,8 +82,6 @@ jobs:
           with open(notes_path, 'a', encoding='utf-8') as notes:
               notes.write(section.group().strip() + '\n')
           PY
-
-          assets=("$manual_zip" "$store_zip" "$firefox_zip" "$source_zip")
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"

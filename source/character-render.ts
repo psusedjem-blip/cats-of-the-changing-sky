@@ -75,19 +75,24 @@ const zimaBlendCanvas = document.createElement('canvas');
 zimaBlendCanvas.width = 192;
 zimaBlendCanvas.height = 160;
 const zimaBlendPaint = zimaBlendCanvas.getContext('2d')!;
-function drawZimaWalkBlend(first: number, next: number, blend: number, facing: number): void {
-  const drawFrame = (index: number, alpha: number, operation: GlobalCompositeOperation): void => {
-    zimaBlendPaint.save();
-    zimaBlendPaint.globalCompositeOperation = operation;
-    zimaBlendPaint.globalAlpha = alpha;
-    zimaBlendPaint.translate(96, 120);
-    drawZimaCutCell(zimaWalkSixtyFourImage, index, `zima-walk:64:${index}`, facing,
-      340 / 356, 89, 250, 178, 8, zimaBlendPaint);
-    zimaBlendPaint.restore();
+function drawZimaBlend(image: HTMLImageElement, family: string, first: number, next: number, blend: number,
+  facing: number, anchor: number, height: number, packed: boolean): void {
+  const drawFrame = (paint: CanvasRenderingContext2D, index: number): void => {
+    paint.save();
+    drawZimaCutCell(image, index, `zima-${family}:${packed ? 64 : 16}:${index}`, facing,
+      anchor, height, packed ? 250 : 500, packed ? 178 : 356, packed ? 8 : 0, paint);
+    paint.restore();
   };
+  if (!blend) { drawFrame(ctx, first); return; }
   zimaBlendPaint.clearRect(0, 0, zimaBlendCanvas.width, zimaBlendCanvas.height);
-  drawFrame(first, 1 - blend, 'source-over');
-  if (blend > 0) drawFrame(next, blend, 'lighter');
+  zimaBlendPaint.save();
+  zimaBlendPaint.translate(96, 120);
+  zimaBlendPaint.globalAlpha = 1 - blend;
+  drawFrame(zimaBlendPaint, first);
+  zimaBlendPaint.globalCompositeOperation = 'lighter';
+  zimaBlendPaint.globalAlpha = blend;
+  drawFrame(zimaBlendPaint, next);
+  zimaBlendPaint.restore();
   ctx.drawImage(zimaBlendCanvas, -96, -120);
 }
 
@@ -137,9 +142,14 @@ function drawCompanionPoseBlend(sheet: CanvasImageSource, frame: number, next: n
   ctx.drawImage(companionBlendCanvas, -96, -120);
 }
 
+function isCatGrounded(): boolean {
+  return state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint'
+    || state === 'gameover' || state === 'expeditionComplete' || animState === 'groundLand'
+    || (animState === 'land' && bounceHold > 0);
+}
+
 function drawCompanionSprite(character: CompanionId, x: number, y: number, facing: number, vx: number, vy: number): void {
-  const grounded = state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint'
-    || animState === 'groundLand' || animState === 'land';
+  const grounded = isCatGrounded();
   let pose: CompanionPose;
   if (state === 'title' || (state === 'ready' && animState !== 'walk' && animState !== 'crouch')) pose = 'idle';
   else if (animState === 'groundLand' || animState === 'crouch') pose = 'land';
@@ -217,8 +227,7 @@ function drawCompanionSprite(character: CompanionId, x: number, y: number, facin
   const drawFacing = grounded && turnProgress < 0.5 ? turnFrom : facing;
   ctx.scale(drawFacing * (1 + gait), 1 - gait * 0.5);
   if (useContactMotion && contactImage) {
-    const hold = animState === 'land' ? 0.12 : 0.06;
-    const frame = Math.round(Math.max(0, Math.min(1, animStateTime / hold)) * 15);
+    const frame = Math.round(contactPhase() * 15);
     const paintedHeight = height * 1.3;
     const paintedWidth = paintedHeight * 160 / 114;
     drawCompanionPoseBlend(seasonalCompanionArt(character, 'contact', contactImage),
@@ -232,23 +241,39 @@ function drawCompanionSprite(character: CompanionId, x: number, y: number, facin
     const count = useAirSixtyFour ? 64 : motionFamily === 'rise' || motionFamily === 'fall' ? 8 : 4;
     const rate = motionFamily === 'crouch' ? 10 : motionFamily === 'launch' ? 16 : 12;
     const velocityPhase = motionFamily === 'groundLand' ? Math.min(1, animStateTime / 0.25)
-      : useAirSixtyFour && motionFamily === 'launch' ? (1180 - vy) / 560
+      : useAirSixtyFour && motionFamily === 'launch' ? launchPhase(vy)
       : motionFamily === 'rise' ? (620 - vy) / 450
       : motionFamily === 'apex' ? (170 - vy) / 290
         : useAirSixtyFour && motionFamily === 'fall' ? (-120 - vy) / 1780 : null;
+    // Earl's last apex keys turn fully nose-down before the fall sheet
+    // returns to a diagonal. Join at the matching stretched diagonal instead.
+    const end = useAirSixtyFour && character === 'earl-grey' && motionFamily === 'apex' ? 47 : count - 1;
     const pose = spritePoseBlend(velocityPhase !== null
-      ? Math.max(0, Math.min(1, velocityPhase)) * (count - 1) : animStateTime * rate,
+      ? Math.max(0, Math.min(1, velocityPhase)) * end : animStateTime * rate,
     count, !useAirSixtyFour && motionFamily === 'fall');
     if (useAirSixtyFour) pose.blend = 0;
     // The airborne sheets were packed with a smaller painted subject than the
     // separate event paintings. Keep their visible body size aligned at handoff.
     const motionScale = motionFamily === 'crouch' || motionFamily === 'groundLand' ? 1 : 1.3;
+    // Gracie's first horizontal fall was packed at a smaller scale. Rotate
+    // into it and release the correction as her legs tuck under the body.
+    if (useAirSixtyFour && character === 'gracie-bell') {
+      if (motionFamily === 'apex') {
+        const turn = Math.max(0, (pose.frame - 31) / 32);
+        ctx.rotate(turn * 0.20);
+        ctx.scale(1 - turn * 0.055, 1 - turn * 0.055);
+      } else if (motionFamily === 'fall') {
+        const turn = Math.max(0, 1 - pose.frame / 16);
+        ctx.translate(4 * turn, 5 * turn);
+        ctx.scale(1 + turn * 0.23, 1 + turn * 0.23);
+      }
+    }
     const paintedHeight = height * motionScale;
     const paintedWidth = paintedHeight * 500 / 356;
     const anchor = motionFamily === 'groundLand' ? 162 / 178
       : motionFamily === 'crouch' ? 340 / 356
       : useAirSixtyFour && motionFamily === 'launch'
-        ? 1 - Math.max(0, Math.min(1, (1180 - vy) / 560)) * (1 - 225 / 356)
+        ? 1 - launchPhase(vy) * (1 - 225 / 356)
         : 225 / 356;
     const sheet = seasonalCompanionArt(character, displayedPose, motionImage);
     drawCompanionPoseBlend(sheet, pose.frame, pose.next, pose.blend,
@@ -285,7 +310,7 @@ function drawSpriteFrame(x: number, y: number, facing: number, vx: number, vy: n
     return;
   }
   const current = currentAnimFrame();
-  const grounded = state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint' || animState === 'groundLand' || (animState === 'land' && bounceHold > 0);
+  const grounded = isCatGrounded();
   const tilt = grounded ? 0 : Math.max(-0.13, Math.min(0.13, vx / 2500)) + Math.max(-0.08, Math.min(0.08, -vy / 6500));
   const turnProgress = turnTime / TURN_DURATION;
   const drawFacing = turnProgress < 0.5 ? turnFrom : facing;
@@ -358,7 +383,7 @@ function drawSpriteFrame(x: number, y: number, facing: number, vx: number, vy: n
     let phase: number;
     if (motionFamily === 'crouch') phase = animStateTime / 0.12 * 16;
     else if (motionFamily === 'launch') phase = useAirSixtyFour
-      ? Math.max(0, Math.min(1, (1180 - vy) / 560)) * 63 : animStateTime * 50;
+      ? launchPhase(vy) * 63 : animStateTime * 50;
     else if (motionFamily === 'rise') phase = useAirSixtyFour
       ? Math.max(0, Math.min(1, (620 - vy) / 450)) * 63
       : Math.max(1, 1 + (620 - vy) / 450 * 15);
@@ -369,36 +394,25 @@ function drawSpriteFrame(x: number, y: number, facing: number, vx: number, vy: n
       ? Math.max(0, Math.min(1, (-120 - vy) / 1780)) * 63 : animStateTime * 10;
     else if (motionFamily === 'land') {
       const settle = [6, 7, 9, 11, 13, 15, 8, 10, 12, 14];
-      phase = settle[Math.min(settle.length - 1, Math.floor(animStateTime / 0.25 * settle.length))];
+      const progress = animState === 'land' ? contactPhase() : animStateTime / 0.25;
+      phase = settle[Math.min(settle.length - 1, Math.floor(progress * settle.length))];
     }
-    else phase = animStateTime / 0.16 * 16;
+    else phase = contactPhase() * 15;
     const poseCount = useAirSixtyFour ? 64 : 16;
     const pose = spritePoseBlend(phase, poseCount, !useAirSixtyFour && motionFamily === 'fall');
     if (motionFamily === 'land' || useAirSixtyFour) pose.blend = 0;
     const anchor = motionFamily === 'crouch' || motionFamily === 'land' && grounded
       ? 340 / 356 : motionFamily === 'launch'
         ? 340 / 356 + (0.72 - 340 / 356) * (useAirSixtyFour
-          ? Math.max(0, Math.min(1, (1180 - vy) / 560)) : Math.min(1, animStateTime / 0.12))
+          ? launchPhase(vy) : Math.min(1, animStateTime / 0.12))
         : 0.72;
     const paintedHeight = motionFamily === 'fall' ? 105 : motionFamily === 'land' ? 102 : 89;
-    ctx.save();
-    ctx.globalAlpha = 1 - pose.blend;
-    drawZimaCutCell(motionImage, pose.frame, `zima-${motionFamily}:${poseCount}:${pose.frame}`,
-      drawFacing, anchor, paintedHeight, useAirSixtyFour ? 250 : 500,
-      useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : 0);
-    ctx.restore();
-    if (pose.blend > 0) {
-      ctx.save();
-      ctx.globalAlpha = pose.blend;
-      drawZimaCutCell(motionImage, pose.next, `zima-${motionFamily}:${poseCount}:${pose.next}`,
-        drawFacing, anchor, paintedHeight, useAirSixtyFour ? 250 : 500,
-        useAirSixtyFour ? 178 : 356, useAirSixtyFour ? 8 : 0);
-      ctx.restore();
-    }
+    drawZimaBlend(motionImage, motionFamily, pose.frame, pose.next, pose.blend, drawFacing,
+      anchor, paintedHeight, useAirSixtyFour);
   } else if (grounded && animState === 'walk' && zimaWalkSixtyFourImage.naturalWidth === 2000
     && zimaWalkSixtyFourImage.naturalHeight === 1424) {
     const walk = walkPoseBlend(groundTravel, 6, 64, true);
-    drawZimaWalkBlend(walk.frame, walk.next, walk.blend, drawFacing);
+    drawZimaBlend(zimaWalkSixtyFourImage, 'walk', walk.frame, walk.next, walk.blend, drawFacing, 340 / 356, 89, true);
   } else if (grounded && animState === 'idle' && (
     (zimaIdleSixteenImage.naturalWidth === 8000 && zimaIdleSixteenImage.naturalHeight === 356)
     || (zimaIdleKeysImage.naturalWidth === 2000 && zimaIdleKeysImage.naturalHeight === 356))) {
@@ -490,15 +504,40 @@ function drawFallbackCat(x: number, y: number, vx: number, vy: number): void {
 }
 
 const characterFrameCache = new Map<string, HTMLCanvasElement>();
+// Bound retained RGBA surfaces to 10 MiB, including padded legacy keys.
+// Keep inexpensive paw metadata across evictions for the active kitten.
+const FRAME_PIXEL_LIMIT = 10 * 1024 * 1024 / 4;
+let characterFramePixels = 0;
+const packedFootRows = new Map<string, number>();
+function releaseCharacterFrames(): void {
+  characterFrameCache.clear();
+  packedFootRows.clear();
+  characterFramePixels = 0;
+}
+function cacheCharacterFrame(key: string, cell: HTMLCanvasElement): void {
+  const pixels = cell.width * cell.height;
+  if (pixels > FRAME_PIXEL_LIMIT) return;
+  while (characterFramePixels + pixels > FRAME_PIXEL_LIMIT) {
+    const [oldKey, oldest] = characterFrameCache.entries().next().value!;
+    characterFramePixels -= oldest.width * oldest.height;
+    characterFrameCache.delete(oldKey);
+  }
+  characterFrameCache.set(key, cell);
+  characterFramePixels += pixels;
+}
 const characterFootBaseline = new WeakMap<HTMLCanvasElement, number>();
 const kittenBlendCanvas = document.createElement('canvas');
-kittenBlendCanvas.width = 96;
-kittenBlendCanvas.height = 128;
+kittenBlendCanvas.width = 192;
+kittenBlendCanvas.height = 160;
 const kittenBlendPaint = kittenBlendCanvas.getContext('2d')!;
 function cleanCharacterFrame(image: HTMLImageElement, frame: number, rows = 4, columns = 4): HTMLCanvasElement {
   const key = `${image.src}:${rows}:${columns}:${frame}`;
   const cached = characterFrameCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    characterFrameCache.delete(key);
+    characterFrameCache.set(key, cached);
+    return cached;
+  }
   const cellWidth = image.naturalWidth / columns, cellHeight = image.naturalHeight / rows;
   const cleanPackedAtlas = (image.naturalWidth === 1792 && image.naturalHeight === 1792
     || image.naturalWidth === 2000 && image.naturalHeight === 1424
@@ -520,18 +559,20 @@ function cleanCharacterFrame(image: HTMLImageElement, frame: number, rows = 4, c
     : Math.min(cellHeight + 82, image.naturalHeight - top);
   paint.drawImage(image, left, top, sourceWidth, sourceHeight,
     0, 0, sourceWidth, sourceHeight);
-  const pixels = paint.getImageData(0, 0, canvas.width, canvas.height);
   if (cleanPackedAtlas) {
-    // Packed motion atlases have already been cleaned and gutter checked.
-    // Avoid a connected-component pass on the first displayed animation cell.
-    let lowestOpaqueRow = 0;
-    for (let point = 0; point < canvas.width * canvas.height; point++) {
-      if (pixels.data[point * 4 + 3] >= 130) lowestOpaqueRow = Math.max(lowestOpaqueRow, Math.floor(point / canvas.width));
+    let baseline = packedFootRows.get(key);
+    if (baseline === undefined) {
+      const { data } = paint.getImageData(0, 0, canvas.width, canvas.height);
+      let point = canvas.width * canvas.height - 1;
+      while (point > 0 && data[point * 4 + 3] < 130) point--;
+      baseline = (Math.floor(point / canvas.width) + 1) / canvas.height;
+      packedFootRows.set(key, baseline);
     }
-    characterFootBaseline.set(canvas, (lowestOpaqueRow + 1) / canvas.height);
-    characterFrameCache.set(key, canvas);
+    characterFootBaseline.set(canvas, baseline);
+    cacheCharacterFrame(key, canvas);
     return canvas;
   }
+  const pixels = paint.getImageData(0, 0, canvas.width, canvas.height);
   for (let i = 3; i < pixels.data.length; i += 4) if (pixels.data[i] < (generatedWalk ? 130 : 80)) pixels.data[i] = 0;
   // Retain the connected kitten silhouette. Some older source poses spill a
   // paw from the following cell into this one; those islands must not flash.
@@ -564,9 +605,34 @@ function cleanCharacterFrame(image: HTMLImageElement, frame: number, rows = 4, c
   for (let point = 0; point < count; point++) if (!keep[point]) pixels.data[point * 4 + 3] = 0;
   paint.putImageData(pixels, 0, 0);
   characterFootBaseline.set(canvas, (lowestOpaqueRow + 1) / canvas.height);
-  characterFrameCache.set(key, canvas);
+  cacheCharacterFrame(key, canvas);
   return canvas;
 }
+// Heights are the painted *cell* height, not a bounding box to fill.
+// Ground keys are registered to the idle face and paw line. Air keys were
+// independently packed at 0, 21, 42 and 63, so interpolate their calibration
+// while letting limbs, ears and tails extend freely between them.
+const KITTEN_SIZE = {
+  zima: { walk: 77, offset: 6, launch: [77, 78, 76, 80], rise: [80, 78, 86, 82],
+    fall: [84, 86, 84, 81], land: 83, top: 80, side: 83, underside: 66, boost: 86 },
+  'earl-grey': { walk: 76, offset: 4, launch: [76, 83, 81, 84], rise: [79, 85, 76, 91],
+    fall: [72, 77, 76, 79], land: 78, top: 82, side: 84, underside: 87, boost: 78 },
+  'betty-davis': { walk: 77, offset: 3, launch: [70, 80, 78, 89], rise: [69, 76, 80, 79],
+    fall: [74, 73, 78, 72], land: 76, top: 70, side: 69, underside: 69, boost: 79 },
+  'gracie-bell': { walk: 80, offset: 3, launch: [80, 83, 83, 90], rise: [78, 69, 68, 76],
+    fall: [78, 61, 70, 78], land: 73, top: 65, side: 68, underside: 59, boost: 78 },
+};
+function kittenMotionHeight(family: KittenAirFamily, frame: number): number {
+  const size = KITTEN_SIZE[selectedCharacter];
+  const keys = family === 'launch' || family === 'rise' || family === 'fall' ? size[family]
+    : family === 'apex' ? [size.rise[3], size.fall[0]]
+    : [size.fall[3], family === 'side-contact' ? size.side : family === 'underside-contact' ? size.underside
+      : family === 'boost-contact' ? size.boost : size.top, family === 'ground-land' ? size.land : size.launch[0]];
+  const phase = frame / 63 * (keys.length - 1);
+  const key = Math.min(keys.length - 2, Math.floor(phase));
+  return keys[key] + (keys[key + 1] - keys[key]) * (phase - key);
+}
+
 function drawKittenFrame(x: number, y: number, vx: number, vy: number, grounded: boolean): void {
   const useAir = animState === 'launch' || animState === 'rise' || animState === 'apex'
     || animState === 'fall' || animState === 'undersideContact' || animState === 'boostContact'
@@ -588,9 +654,10 @@ function drawKittenFrame(x: number, y: number, vx: number, vy: number, grounded:
     airSheet.naturalWidth === 2000 && airSheet.naturalHeight === 1424
     || airSheet.naturalWidth === 1280 && airSheet.naturalHeight === 912);
   let frame: number;
+  let lift = false;
   let nextFrame: number;
   let blend = 0;
-  if (state === 'title' || state === 'ready' && animState !== 'walk' && animState !== 'crouch') {
+  if (state === 'title' || (grounded && animState === 'idle')) {
     const pose = spritePoseBlend(elapsed * 5, 4, true);
     frame = pose.frame; nextFrame = pose.next; blend = pose.blend;
   }
@@ -604,10 +671,15 @@ function drawKittenFrame(x: number, y: number, vx: number, vy: number, grounded:
     frame = 8 + pose.frame; nextFrame = 8 + pose.next; blend = pose.blend;
   }
   else if (expandedAir && animState === 'launch') {
-    frame = Math.round(Math.max(0, Math.min(1, (1180 - vy) / 560)) * 63);
+    frame = Math.round(launchPhase(vy) * 63);
   }
   else if (expandedAir && animState === 'rise') {
-    frame = Math.round(Math.max(0, Math.min(1, (620 - vy) / 450)) * 63);
+    const phase = Math.max(0, Math.min(1, (620 - vy) / 450));
+    // Spend the opening fifth of the rise completing the launch extension.
+    const joined = kittenLiftArt.naturalWidth === 2000;
+    lift = joined && phase < 0.2;
+    frame = lift ? CHARACTER_ORDER.indexOf(selectedCharacter) * 16 + Math.round(phase * 75)
+      : Math.round((joined ? (phase - 0.2) / 0.8 : phase) * 63);
   }
   else if (expandedAir && animState === 'fall') {
     frame = Math.round(Math.max(0, Math.min(1, (-120 - vy) / 1780)) * 63);
@@ -620,7 +692,7 @@ function drawKittenFrame(x: number, y: number, vx: number, vy: number, grounded:
   }
   else if (expandedAir && (animState === 'undersideContact' || animState === 'boostContact'
     || animState === 'land')) {
-    frame = Math.round(Math.max(0, Math.min(1, animStateTime / (animState === 'land' ? 0.12 : 0.06))) * 63);
+    frame = Math.round(contactPhase() * 63);
   }
   else if (animState === 'launch') {
     const pose = spritePoseBlend(animStateTime * 22, 4, false);
@@ -642,16 +714,21 @@ function drawKittenFrame(x: number, y: number, vx: number, vy: number, grounded:
   else frame = grounded ? Math.floor(elapsed * 5) % 4 : 11;
   nextFrame ??= frame;
   const packed = expandedWalk || expandedAir;
-  const spriteImage = expandedWalk ? kittenWalkArt[selectedCharacter] : expandedAir ? airSheet! : image;
-  const sprite = cleanCharacterFrame(spriteImage, frame, packed ? 8 : 4, packed ? 8 : 4);
-  const paintedSize = 96;
+  const spriteImage = lift ? kittenLiftArt : expandedWalk ? kittenWalkArt[selectedCharacter] : expandedAir ? airSheet! : image;
+  const size = KITTEN_SIZE[selectedCharacter];
+  const paintedHeight = lift ? size.launch[3] : expandedAir && airFamily ? kittenMotionHeight(airFamily, frame)
+    : expandedWalk ? size.walk : 100;
   // The generated atlas leaves different amounts of transparent space below
   // each pose. Anchor the visible paws to world ground, not the canvas edge.
   const launchGroundWeight = animState === 'launch'
-    ? 1 - Math.max(0, Math.min(1, (1180 - vy) / 560)) : 0;
-  const spriteAnchor = characterFootBaseline.get(sprite) ?? 0.78;
-  const top = grounded ? -paintedSize * spriteAnchor + 1
-    : -paintedSize * (0.72 + (spriteAnchor - 0.72) * launchGroundWeight);
+    ? 1 - launchPhase(vy) : 0;
+  const poseTop = (cell: HTMLCanvasElement): number => {
+    const foot = 1 - paintedHeight * (characterFootBaseline.get(cell) ?? 0.78);
+    // Register the centre of every airborne cell to the same point even
+    // when the atlas padding changes between keys.
+    const air = -paintedHeight / 2 - 20;
+    return grounded ? foot : air + (foot - air) * launchGroundWeight;
+  };
   const tilt = grounded ? 0 : Math.max(-0.13, Math.min(0.13, vx / 2500))
     + Math.max(-0.08, Math.min(0.08, -vy / 6500));
   const turnProgress = turnTime / TURN_DURATION;
@@ -660,32 +737,43 @@ function drawKittenFrame(x: number, y: number, vx: number, vy: number, grounded:
   ctx.translate(x, y);
   ctx.rotate(tilt);
   ctx.scale(facing, 1);
+  // Already isolated, airborne cells need neither pixel readback nor a
+  // second surface. Only cleaned or paw-anchored frames use the cache.
+  if (expandedAir && !grounded && !launchGroundWeight) {
+    const sw = spriteImage.naturalWidth / 8, sh = spriteImage.naturalHeight / 8;
+    const w = paintedHeight * sw / sh;
+    ctx.drawImage(spriteImage, frame % 8 * sw, Math.floor(frame / 8) * sh, sw, sh,
+      -w / 2, -paintedHeight / 2 - 20, w, paintedHeight);
+    ctx.restore();
+    return;
+  }
+  const sprite = cleanCharacterFrame(spriteImage, frame, packed ? 8 : 4, packed ? 8 : 4);
+  const paintedWidth = paintedHeight * sprite.width / sprite.height;
+  const left = -paintedWidth / 2 + (packed ? 0 : size.offset);
+  const top = poseTop(sprite);
   if (blend > 0) {
     const next = cleanCharacterFrame(spriteImage, nextFrame, packed ? 8 : 4, packed ? 8 : 4);
-    const nextAnchor = characterFootBaseline.get(next) ?? 0.78;
-    const nextTop = grounded ? -paintedSize * nextAnchor + 1
-      : -paintedSize * (0.72 + (nextAnchor - 0.72) * launchGroundWeight);
     // Build the weighted pose in a transparent surface. Two source-over draws
     // on the world canvas make their shared opaque pixels translucent halfway
     // through a transition, so scenery flashes through the kitten.
     kittenBlendPaint.clearRect(0, 0, kittenBlendCanvas.width, kittenBlendCanvas.height);
     kittenBlendPaint.globalCompositeOperation = 'source-over';
     kittenBlendPaint.globalAlpha = 1 - blend;
-    kittenBlendPaint.drawImage(sprite, 0, top + 96, paintedSize, paintedSize);
+    kittenBlendPaint.drawImage(sprite, 96 + left, top + 120, paintedWidth, paintedHeight);
     kittenBlendPaint.globalCompositeOperation = 'lighter';
     kittenBlendPaint.globalAlpha = blend;
-    kittenBlendPaint.drawImage(next, 0, nextTop + 96, paintedSize, paintedSize);
+    kittenBlendPaint.drawImage(next, 96 + left, poseTop(next) + 120, paintedWidth, paintedHeight);
     kittenBlendPaint.globalAlpha = 1;
     kittenBlendPaint.globalCompositeOperation = 'source-over';
-    ctx.drawImage(kittenBlendCanvas, -paintedSize / 2, -96);
+    ctx.drawImage(kittenBlendCanvas, -96, -120);
   } else {
-    ctx.drawImage(sprite, -paintedSize / 2, top, paintedSize, paintedSize);
+    ctx.drawImage(sprite, left, top, paintedWidth, paintedHeight);
   }
   ctx.restore();
 }
 
 function drawCat(x: number, y: number, vx: number, vy: number): void {
-  const grounded = state === 'title' || state === 'ready' || state === 'zenGrounded' || state === 'expeditionCheckpoint' || animState === 'groundLand' || (animState === 'land' && bounceHold > 0);
+  const grounded = isCatGrounded();
   if (grounded) {
     ctx.save();
     ctx.translate(x, y);

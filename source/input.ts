@@ -1,27 +1,41 @@
 // Browser input binding for the single-bundle runtime.
+function clearSteering(): void {
+  keys.clear();
+  pointerActive = false;
+  inputMode = 'none';
+  cat.vx = 0;
+}
 function bindGameInput(): void {
+window.addEventListener('blur', clearSteering);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearSteering(); });
 window.addEventListener('resize', resize);
-canvas.addEventListener('pointermove', e => { mouseX = e.clientX; pointerActive = true; inputMode = 'mouse'; });
+function canvasPoint(event: PointerEvent): { x: number; y: number } {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) * width / rect.width, y: (event.clientY - rect.top) * height / rect.height };
+}
+canvas.addEventListener('pointermove', e => {
+  if (paused || scoreboardOpen) return;
+  mouseX = canvasPoint(e).x; pointerActive = true; inputMode = 'mouse';
+});
 canvas.addEventListener('pointerleave', () => { pointerActive = false; if (inputMode === 'mouse') inputMode = 'none'; });
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
+  const { x, y } = canvasPoint(e);
   if (scoreboardOpen) {
-    const tab = scoreboardModeRects.find(item => pointInRect(e.clientX, e.clientY, item.rect));
+    const tab = scoreboardModeRects.find(item => pointInRect(x, y, item.rect));
     if (tab) { scoreboardMode = tab.mode; scoreboardPage = 0; return; }
-    if (pointInRect(e.clientX, e.clientY, scoreboardPrevRect)) { scoreboardPage = Math.max(0, scoreboardPage - 1); return; }
-    if (pointInRect(e.clientX, e.clientY, scoreboardNextRect)) { scoreboardPage = Math.min(scoreboardPageCount - 1, scoreboardPage + 1); return; }
+    if (pointInRect(x, y, scoreboardPrevRect)) { scoreboardPage = Math.max(0, scoreboardPage - 1); return; }
+    if (pointInRect(x, y, scoreboardNextRect)) { scoreboardPage = Math.min(scoreboardPageCount - 1, scoreboardPage + 1); return; }
     scoreboardOpen = false;
     return;
   }
-  mouseX = e.clientX;
-  if (state !== 'title' && pointInRect(e.clientX, e.clientY, menuRect)) {
+  mouseX = x;
+  if (state !== 'title' && pointInRect(x, y, menuRect)) {
     if (state === 'gameover' || state === 'expeditionComplete') returnToTitle();
     else openProgressDialog('settings-overlay');
     return;
   }
   if (state === 'title') {
-    const x = e.clientX;
-    const y = e.clientY;
     for (const card of themeCardRects) {
       if (pointInRect(x, y, card.rect)) { chooseTheme(card.theme); return; }
     }
@@ -64,7 +78,9 @@ window.addEventListener('keydown', e => {
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); return; }
     }
   }
-  if (inUi && e.code !== 'KeyL') return;
+  const worldKey = state === 'title' && inUi === menuOverlay &&
+    ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code);
+  if (inUi && !worldKey && e.code !== 'KeyL') return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyL') {
     if (scoreboardOpen) closeScoreboard(); else openScoreboard();
@@ -80,6 +96,7 @@ window.addEventListener('keydown', e => {
     }
     return;
   }
+  if (e.repeat && !keys.has(e.code)) return;
   keys.add(e.code);
   if (LOCAL_TEST_BUILD && devMode && e.code === 'KeyF') {
     e.preventDefault();
@@ -89,7 +106,7 @@ window.addEventListener('keydown', e => {
     if (devFlight && state === 'falling') state = 'playing';
     return;
   }
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP') { if (!e.repeat) togglePause(); return; }
   if (e.code === 'KeyM') { toggleMute(paused); return; }
   if (e.code === 'KeyR') { if (state === 'playing' || state === 'falling' || state === 'zenGrounded') recordScore(); resetGame(); return; }
   if (state === 'title') {
@@ -97,7 +114,10 @@ window.addEventListener('keydown', e => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
       const step = e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : 1;
       do { idx = (idx + step + THEME_ORDER.length) % THEME_ORDER.length; } while (!festivalUnlocked(THEME_ORDER[idx]));
-      setTheme(THEME_ORDER[idx]); return;
+      setTheme(THEME_ORDER[idx]);
+      revealSelectedWorld();
+      if (worldKey) menuOverlay?.querySelector<HTMLButtonElement>(`[data-season="${selectedTheme}"]`)?.focus();
+      return;
     }
     if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowDown' || e.code === 'KeyS') {
       const index = GAME_MODES.indexOf(selectedMode);

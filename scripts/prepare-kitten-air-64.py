@@ -101,9 +101,39 @@ def run(character: str, family: str) -> None:
     preview.save(target.with_suffix('.jpg'), quality=93)
 
 
+def build_lift():
+    """Compile 16 transition samples per kitten between the existing motion clips."""
+    model = ort.InferenceSession(str(ROOT / 'review/rife49.onnx'), providers=['CPUExecutionProvider'])
+    atlas = Image.new('RGBA', (8 * CELL_W, 8 * CELL_H))
+    # CHARACTER_ORDER. Match the final launch and first rise head scales used
+    # in character-render.ts before computing motion between the two poses.
+    for row, (cat, launch_height, rise_height) in enumerate((
+            ('zima', 80, 80), ('earl-grey', 84, 79),
+            ('betty-davis', 89, 69), ('gracie-bell', 90, 78))):
+        folder = ROOT / 'assets/characters' / cat
+        launch = Image.open(folder / 'kitten-launch-sixty-four.webp').convert('RGBA')
+        rise = Image.open(folder / 'kitten-rise-sixty-four.webp').convert('RGBA')
+        first = launch.crop((7 * CELL_W, 7 * CELL_H, 8 * CELL_W, 8 * CELL_H))
+        last = rise.crop((0, 0, CELL_W, CELL_H))
+        ratio = rise_height / launch_height
+        last = last.resize((round(CELL_W * ratio), round(CELL_H * ratio)), Image.Resampling.LANCZOS)
+        end = Image.new('RGBA', first.size)
+        end.alpha_composite(last, ((CELL_W - last.width) // 2, (CELL_H - last.height) // 2))
+        for sample in range(16):
+            frame = first if sample == 0 else end if sample == 15 else interpolate(model, first, end, sample / 15)
+            atlas.alpha_composite(frame, (sample % 8 * CELL_W, (row * 2 + sample // 8) * CELL_H))
+    atlas.save(ROOT / 'assets/characters/kitten-lift.webp', 'WEBP', lossless=True, method=6)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('character', choices=('zima', 'earl-grey', 'betty-davis', 'gracie-bell'))
-    parser.add_argument('family', choices=('launch', 'rise', 'fall'))
+    parser.add_argument('character', nargs='?', choices=('zima', 'earl-grey', 'betty-davis', 'gracie-bell'))
+    parser.add_argument('--lift', action='store_true')
+    parser.add_argument('family', nargs='?', choices=('launch', 'rise', 'fall'))
     args = parser.parse_args()
-    run(args.character, args.family)
+    if args.lift:
+        build_lift()
+    elif args.character and args.family:
+        run(args.character, args.family)
+    else:
+        parser.error('provide a character and family or --lift')

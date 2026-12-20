@@ -60,7 +60,8 @@ function generateInitialPath(startOrdinal = 1, startY = 205): void {
     const t = flightTimeToHeight(v0, Math.max(1, bellTop(temp) - prevTop));
     const maxDx = Math.min(width * 0.42, PHYS.maxSpeed * t * 0.72);
     if (i === 0) {
-      x = width * 0.5 + rand(-24, 24);
+      const atCamp = state === 'expeditionCheckpoint' && expeditionCheckpointY > 0;
+      x = (atCamp ? expeditionFootholdX : width * 0.5) + rand(-24, 24);
     } else {
       const direction = rand() > 0.5 ? 1 : -1;
       x += direction * rand(maxDx * 0.24, maxDx * (i === 1 ? 0.45 : 0.82));
@@ -202,6 +203,11 @@ function advanceExpedition(): void {
   if (expeditionStage === 3) finishExpedition();
 }
 
+function campCameraY(): number {
+  // Reserve the same minimum clearance above the item bar as at ground level.
+  return Math.max(0, cat.y + 84 - Math.max(84, height * 0.08));
+}
+
 function settleExpeditionCheckpoint(): void {
   state = 'expeditionCheckpoint';
   message = '';
@@ -213,7 +219,7 @@ function settleExpeditionCheckpoint(): void {
   cat.vy = 0;
   expeditionFootholdY = expeditionCheckpointY;
   expeditionFootholdX = cat.x;
-  cameraY = Math.max(0, cat.y + 84 - height * 0.08);
+  cameraY = campCameraY();
   bounceHold = 0;
   pendingBounce = 0;
   contactAnimHold = 0;
@@ -238,7 +244,7 @@ function finishExpedition(): void {
   cat.prevY = cat.y;
   cat.vx = 0;
   cat.vy = 0;
-  cameraY = Math.max(0, cat.y + 84 - height * 0.08);
+  cameraY = campCameraY();
   bounceHold = 0;
   pendingBounce = 0;
   setAnimState('groundLand');
@@ -273,7 +279,16 @@ function settleZenGround(): void {
   generateInitialPath(nextOrdinal);
 }
 
+const FALL_WARNING = 'MISSED — FALLING HOME';
+const ECHO_WARNING = 'ECHO CHARM · STEER NOW';
+function clearFallWarning(): void {
+  if (message === FALL_WARNING || message === ECHO_WARNING) {
+    message = '';
+    messageTimer = 0;
+  }
+}
 function registerBellHit(bell: Bell, fromBelow: boolean): void {
+  clearFallWarning();
   const firstContact = runFirstBell;
   bell.touched = true;
   descentBlend = 0;
@@ -297,17 +312,17 @@ function registerBellHit(bell: Bell, fromBelow: boolean): void {
     cat.vy = Math.min(1680, automaticBoost);
     if (firstContact && progress.enchantment === 'bellwake') cat.vy = Math.min(1680, cat.vy * 1.05);
     setAnimState('undersideContact');
-    contactAnimHold = 0.06;
+    contactAnimHold = AIR_CONTACT_SECONDS;
   } else {
     cat.y = top;
     const targetBounce = nextBell ? jumpVelocityFor(top, bell.x, nextBell) : PHYS.bounce;
     pendingBounce = Math.min(1640, targetBounce + chainBoost + bell.boost);
     if (firstContact && progress.enchantment === 'bellwake') pendingBounce = Math.min(1640, pendingBounce * 1.05);
     cat.vy = 0;
-    bounceHold = 0.045;
+    bounceHold = TOP_CONTACT_SECONDS;
     cat.landedFlash = bounceHold;
     setAnimState('land');
-    contactAnimHold = 0.12;
+    contactAnimHold = TOP_CONTACT_SECONDS;
   }
   runFirstBell = false;
   if (firstContact && progress.enchantment === 'bellwake') addSeasonBurst(bell.x, top, 0.7);
@@ -383,15 +398,18 @@ function checkBellContacts(): void {
 function beginLongFall(): void {
   if (state !== 'playing') return;
   state = 'falling';
-  if (progress.enchantment === 'softfall') runSoftfallTime = 1;
+  if (progress.enchantment === 'softfall' && !runSoftfallUsed) {
+    runSoftfallUsed = true;
+    runSoftfallTime = 1;
+  }
   if (progress.utility === 'echo' && !runEchoUsed) {
     runEchoUsed = true; runEchoTime = 1.2;
-    message = 'ECHO CHARM · STEER NOW'; messageTimer = 1.2;
+    message = ECHO_WARNING; messageTimer = 1.2;
   }
   bounceHold = 0;
   pendingBounce = 0;
   bounceChain = 0;
-  if (runEchoTime <= 0) { message = 'MISSED — FALLING HOME'; messageTimer = 1.8; }
+  if (runEchoTime <= 0) { message = FALL_WARNING; messageTimer = 1.8; }
   setAnimState('fall');
   ping(260, 0.03, 0.18, 'sine');
 }
@@ -407,6 +425,7 @@ function checkMoths(): void {
       descentBlend = 0;
       mothCount++;
       incrementAchievement('airborne');
+      clearFallWarning();
       rewardBirdCatch();
       awardPoints(tierPoints(moth.kind));
       multiplier = Math.min(20, multiplier + 1);
@@ -417,10 +436,8 @@ function checkMoths(): void {
       const targetBounce = nextBell ? jumpVelocityFor(cat.y, cat.x, nextBell) : 1380;
       cat.vy = Math.min(1710, Math.max(1510, targetBounce + 250, cat.vy + 620));
       setAnimState('boostContact');
-      contactAnimHold = 0.06;
+      contactAnimHold = AIR_CONTACT_SECONDS;
       cameraShake = 0.18;
-      message = '';
-      messageTimer = 0;
       addSparkBurst(moth.x, my, 22, themeMeta().accent);
       addSeasonBurst(moth.x, my, 1.8);
       ping(820, 0.025, 0.16, 'triangle');
@@ -432,6 +449,7 @@ function checkMoths(): void {
 function finishGame(): void {
   paused = false;
   state = 'gameover';
+  catBedArmed = false;
   contactAnimHold = 0;
   setAnimState('groundLand');
   emitGroundStep();

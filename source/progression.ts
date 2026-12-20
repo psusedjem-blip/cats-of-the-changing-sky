@@ -42,24 +42,43 @@ function loadProgress(): ProgressSave {
       localStorage.setItem(PROGRESS_KEY, backup);
       localStorage.removeItem(TEST_PROGRESS_BACKUP_KEY);
     }
-    const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
-    if (!raw || (raw.version !== 1 && raw.version !== 2 && raw.version !== 3)) return freshProgress();
-    const owned = Array.isArray(raw.owned) ? raw.owned.filter((id: unknown) =>
-      GEAR_IDS.includes(id as GearId) || ENCHANTMENT_IDS.includes(id as EnchantmentId)) : [];
-    const supplies = Object.fromEntries(SUPPLY_IDS.map(id => [id,
-      Number.isSafeInteger(raw.supplies?.[id]) ? Math.max(0, Math.min(99, raw.supplies[id])) : 0])) as Record<SupplyId, number>;
-    const unlockedFestivals = raw.version >= 2 && Array.isArray(raw.unlockedFestivals)
-      ? raw.unlockedFestivals.filter((id: unknown): id is UnlockableWorldName =>
-          ['starlight-eve', 'great-egg-hunt', 'fireworks-fair', 'moonlit-masquerade',
-            'great-yarn-tangle', 'turtleback-world', 'cat-lockup-expedition', 'moonlit-aquarium'].includes(id as string)) : [];
-    const unlockedKittens = raw.version === 3 && Array.isArray(raw.unlockedKittens)
-      ? raw.unlockedKittens.filter((id: unknown): id is CharacterId =>
-          ['zima', 'earl-grey', 'betty-davis', 'gracie-bell'].includes(id as string)) : [];
-    return { version: 3, fish: Number.isSafeInteger(raw.fish) ? Math.max(0, raw.fish) : 0, unlockedFestivals, unlockedKittens,
-      owned, movement: owned.includes(raw.movement) ? raw.movement : null,
-      utility: owned.includes(raw.utility) ? raw.utility : null,
-      enchantment: owned.includes(raw.enchantment) ? raw.enchantment : null, supplies };
+    return decodeProgress(localStorage.getItem(PROGRESS_KEY) || 'null');
   } catch { return freshProgress(); }
+}
+function decodeProgress(text: string, strict = false): ProgressSave {
+  const raw = JSON.parse(text);
+  if (![1, 2, 3].includes(raw?.version)) throw Error('Unsupported progression version.');
+  const owned = Array.isArray(raw.owned) ? raw.owned.filter((id: unknown) =>
+    GEAR_IDS.includes(id as GearId) || ENCHANTMENT_IDS.includes(id as EnchantmentId)) : [];
+  const supplies = Object.fromEntries(SUPPLY_IDS.map(id => [id,
+    validCount(raw.supplies?.[id]) ? Math.min(99, raw.supplies[id]) : 0])) as Record<SupplyId, number>;
+  const unlockedFestivals = raw.version >= 2 && Array.isArray(raw.unlockedFestivals)
+    ? raw.unlockedFestivals.filter(isUnlockableWorld) : [];
+  const unlockedKittens = raw.version === 3 && Array.isArray(raw.unlockedKittens)
+    ? raw.unlockedKittens.filter((id: CharacterId) => CHARACTER_ORDER.includes(id)) : [];
+  if (strict) {
+    const validList = (list: unknown, accepted: string[], since: number): boolean =>
+      list === undefined && raw.version < since || Array.isArray(list) &&
+      list.length === accepted.length && new Set(accepted).size === accepted.length;
+    if (!validCount(raw.fish) || !validList(raw.owned, owned, 3) ||
+        !validList(raw.unlockedFestivals, unlockedFestivals, 2) ||
+        !validList(raw.unlockedKittens, unlockedKittens, 3) ||
+        (raw.version === 3 && SUPPLY_IDS.some(id => !validCount(raw.supplies?.[id]))) || (raw.supplies !== undefined &&
+          (!raw.supplies || typeof raw.supplies !== 'object' || Array.isArray(raw.supplies) ||
+            Object.keys(raw.supplies).some(id => !SUPPLY_IDS.includes(id as SupplyId) || raw.supplies[id] !== supplies[id as SupplyId])))) {
+      throw Error('Invalid inventory or unlocks.');
+    }
+    for (const slot of ['movement', 'utility', 'enchantment']) {
+      const id = raw[slot];
+      if ((id === undefined && raw.version === 3) || (id != null && (!owned.includes(id) || !PROGRESSION_ITEMS.some(item => item.id === id && item.slot === slot)))) {
+        throw Error('Invalid equipped item.');
+      }
+    }
+  }
+  return { version: 3, fish: Number.isSafeInteger(raw.fish) ? Math.max(0, raw.fish) : 0, unlockedFestivals, unlockedKittens,
+    owned, movement: owned.includes(raw.movement) ? raw.movement : null,
+    utility: owned.includes(raw.utility) ? raw.utility : null,
+    enchantment: owned.includes(raw.enchantment) ? raw.enchantment : null, supplies };
 }
 let progress = loadProgress();
 let hasTestPurchases = false;
@@ -100,7 +119,11 @@ function unlockFestival(theme: UnlockableWorldName): boolean {
   saveProgress();
   return true;
 }
+function classifyRunLoadout(): void {
+  if (state !== 'title' && (progress.movement || progress.utility || progress.enchantment)) runEquipped = true;
+}
 function saveProgress(): void {
+  classifyRunLoadout();
   // Keep temporary purchases in this tab only, including any mixed payment.
   if (!hasTestPurchases) {
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); }
@@ -117,6 +140,7 @@ let runDebugged = false;
 let runBedUsed = false;
 let runFirstBell = true;
 let runEchoUsed = false;
+let runSoftfallUsed = false;
 let runSoftfallTime = 0;
 let runEchoTime = 0;
 let runBedFxTime = 0;
@@ -136,10 +160,18 @@ function startProgressRun(): void {
   runHighestBand = 0; runHighBand = 0; runBirdRewards = 0; runCampRewards = 0;
   runEquipped = !!(progress.movement || progress.utility || progress.enchantment);
   runDebugged = LOCAL_TEST_BUILD && devMode;
-  runBedUsed = false; runFirstBell = true; runEchoUsed = false; runSoftfallTime = 0;
+  runBedUsed = false; runFirstBell = true; runEchoUsed = false; runSoftfallUsed = false; runSoftfallTime = 0;
   runEchoTime = 0; runBedFxTime = 0;
   runCampBoost = false; catBedArmed = false; campProvisionArmed = false;
   runCrates = []; nextCrateWorldY = rand(FIRST_CRATE_MIN_Y, FIRST_CRATE_MAX_Y);
+}
+let lastRewardTime = -1;
+function showReward(text: string, duration: number): void {
+  // Several contacts may resolve during a single simulation step.
+  const simultaneous = lastRewardTime === elapsed && messageTimer > 0;
+  message = simultaneous ? `${message}  /  ${text}` : text;
+  messageTimer = simultaneous ? Math.max(duration, messageTimer) : duration;
+  lastRewardTime = elapsed;
 }
 function awardFish(amount: number, reason: string): void {
   if (amount <= 0 || runDebugged) return;
@@ -147,8 +179,7 @@ function awardFish(amount: number, reason: string): void {
   incrementAchievement('fish', amount);
   observeAchievement('wallet', progress.fish);
   saveProgress();
-  message = `+${amount} FISH · ${reason.toUpperCase()}`;
-  messageTimer = 1.6;
+  showReward(`+${amount} FISH · ${reason.toUpperCase()}`, 1.6);
 }
 function updateAltitudeRewards(): void {
   observeAchievement('height', highestY);
@@ -168,8 +199,8 @@ function rewardExpeditionStage(stage: number): void {
   awardFish(stage === 3 ? 8 : 2, stage === 3 ? 'summit' : 'base camp');
 }
 function beginLaunchProgress(): void {
-  runFirstBell = true; runEchoUsed = false; runSoftfallTime = 0; runEchoTime = 0;
-  const useProvision = selectedMode === 'expedition' && expeditionCheckpointY > 0 && campProvisionArmed && progress.supplies.campProvision > 0;
+  runFirstBell = true; runEchoUsed = false; runSoftfallUsed = false; runSoftfallTime = 0; runEchoTime = 0;
+  const useProvision = campProvisionArmed && !supplyUnavailable('campProvision');
   campProvisionArmed = false;
   if (useProvision) {
     progress.supplies.campProvision--;
@@ -203,7 +234,6 @@ function equipItem(id: RewardId): void {
   if (item.slot === 'movement') progress.movement = progress.movement === id ? null : id as GearId;
   else if (item.slot === 'utility') progress.utility = progress.utility === id ? null : id as GearId;
   else progress.enchantment = progress.enchantment === id ? null : id as EnchantmentId;
-  if (state !== 'title' && (progress.movement === id || progress.utility === id || progress.enchantment === id)) runEquipped = true;
   saveProgress();
 }
 function grantCrateReward(id: RewardId): void {
@@ -216,8 +246,7 @@ function grantCrateReward(id: RewardId): void {
     observeAchievement('gear', progress.owned.length);
     saveProgress();
   } else { awardFish(4, 'duplicate'); return; }
-  message = `${PROGRESSION_ITEMS.find(item => item.id === id)?.name.toUpperCase()} FOUND`;
-  messageTimer = 2;
+  showReward(`${PROGRESSION_ITEMS.find(item => item.id === id)?.name.toUpperCase()} FOUND`, 2);
 }
 function maybePlaceCrate(previous: Bell, next: Bell): void {
   const previousY = bellWorldY(previous);
@@ -260,9 +289,14 @@ function updateCrates(): void {
     grantCrateReward(offered);
     addSparkBurst(crate.x, y, 18, themeMeta().accent);
   }
-  const missed = runCrates.filter(crate => !crate.opened && crate.y < cameraY - 400);
-  if (missed.length) awardFish(missed.length * 2, 'missed crate');
-  runCrates = runCrates.filter(crate => !crate.opened && crate.y > cameraY - 400);
+  let missed = 0;
+  runCrates = runCrates.filter(crate => {
+    if (crate.opened) return false;
+    if (crate.y > cameraY - 400) return true;
+    missed++;
+    return false;
+  });
+  if (missed) awardFish(missed * 2, 'missed crate');
 }
 
 const progressionImages = {} as Record<string, HTMLImageElement>;
@@ -302,7 +336,7 @@ function drawCrates(): void {
   }
 }
 function tryCatBedRescue(): boolean {
-  if (selectedMode !== 'classic' || !catBedArmed || runBedUsed || progress.supplies.catBed < 1 || highestY < 350) return false;
+  if (!catBedArmed || supplyUnavailable('catBed') || highestY < 350) return false;
   progress.supplies.catBed--; catBedArmed = false; runBedUsed = true; runEquipped = true; saveProgress();
   showPowerupFeedback('Cat Bed used. One rescue has returned you to the climb.');
   multiplier = 1; bounceChain = 0;
@@ -377,8 +411,20 @@ function drawProgressEffects(): void {
     }
   }
 }
+function supplyUnavailable(id: SupplyId): string | null {
+  if (id === 'catBed') {
+    if (selectedMode !== 'classic' || (state !== 'ready' && state !== 'playing' && state !== 'falling')) {
+      return 'Start a Classic climb to arm a Cat Bed.';
+    }
+    if (runBedUsed) return 'Cat Bed has already rescued this run.';
+  } else if (selectedMode !== 'expedition' || state !== 'expeditionCheckpoint' || expeditionCheckpointY <= 0) {
+    return 'Reach an Expedition base camp first. Supplies cannot be used at the trailhead.';
+  }
+  if (!progress.supplies[id]) return 'None available. Buy one with fish or find one in a crate.';
+  return null;
+}
 function rerollCampRoute(): boolean {
-  if (state !== 'expeditionCheckpoint' || progress.supplies.routeReroll < 1) return false;
+  if (supplyUnavailable('routeReroll')) return false;
   const firstOrdinal = bells[0]?.id ?? Math.max(1, bellCount + 1);
   progress.supplies.routeReroll--; runEquipped = true; saveProgress();
   bells = []; moths = []; runCrates = [];
@@ -411,26 +457,15 @@ function activateInventorySlot(slot: number): void {
     showPowerupFeedback(`${item.name} ${equipped ? 'equipped' : 'unequipped'}.`);
     return;
   }
+  const unavailable = supplyUnavailable(item.id as SupplyId);
+  if (unavailable) { showPowerupFeedback(unavailable); return; }
   if (item.id === 'catBed') {
-    if (selectedMode !== 'classic' || state === 'title' || state === 'expeditionComplete') {
-      showPowerupFeedback('Cat Bed can be armed during a Classic climb.'); return;
-    }
-    if (runBedUsed) { showPowerupFeedback('Cat Bed has already rescued this run.'); return; }
-    if (!progress.supplies.catBed) { showPowerupFeedback('No Cat Beds. Buy one with fish or find one in a crate.'); return; }
     catBedArmed = !catBedArmed;
     showPowerupFeedback(`Cat Bed ${catBedArmed ? 'armed for a fall rescue' : 'disarmed'}.`);
   } else if (item.id === 'campProvision') {
-    if (selectedMode !== 'expedition' || state !== 'expeditionCheckpoint') {
-      showPowerupFeedback('Camp Provision can be armed at an Expedition camp.'); return;
-    }
-    if (!progress.supplies.campProvision) { showPowerupFeedback('No Camp Provisions. Buy one with fish or find one in a crate.'); return; }
     campProvisionArmed = !campProvisionArmed;
     showPowerupFeedback(`Camp Provision ${campProvisionArmed ? 'armed for the next launch' : 'disarmed'}.`);
   } else if (item.id === 'routeReroll') {
-    if (selectedMode !== 'expedition' || state !== 'expeditionCheckpoint') {
-      showPowerupFeedback('Route Reroll can be used at an Expedition camp.'); return;
-    }
-    if (!progress.supplies.routeReroll) { showPowerupFeedback('No Route Rerolls. Buy one with fish or find one in a crate.'); return; }
     if (rerollCampRoute()) showPowerupFeedback('Route Reroll used. A new path is ready.');
   }
   refreshProgressUi();

@@ -2,6 +2,15 @@
 
 A self-contained seasonal climbing game featuring Zima, Earl Grey, Betty Davis, and Gracie Bell. Formerly Zima's Skybells.
 
+## Version 3.39.4 — Smoother jumps, clearer skies and safer saves
+
+- Kept all four kittens in proportion during walks, jumps and landings. Added transition frames between launch and rise, kept paws planted on results screens and reduced memory use when changing cats.
+- Timed bell contacts and boosted jumps to the actual bounce. Fixed translucent blends on Zima, smoothed Earl and Gracie's turns at the apex and kept Gracie's ribbon color through landing.
+- Closed gaps between painted skies in Winter, Cat Lockup and Moonlit Aquarium. Fixed stale pixels during camera shake and kept cats on their camp ledges with the next target in reach.
+- Preserved scores across simultaneous finishes in different tabs. Equipment changes now count toward the equipped leaderboard. Save imports check the data before replacing anything.
+- Fixed repeated Softfall triggers, unavailable supply actions, missing crate rewards and airborne catch notices. You can pause during a fall, and steering stops when you switch tabs.
+- Kept the route and controls visible in narrow windows. Keyboard navigation now reveals the selected world, and unlocked kittens no longer announce a price.
+
 ## Version 3.39.3 — Fish balance and Expedition rewards
 
 - Kept the fish balance visible while scrolling the main menu. The menu, shop, and item bar now show the same available amount, and outdated unlock messages clear when the balance changes.

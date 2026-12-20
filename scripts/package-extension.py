@@ -15,15 +15,16 @@ parser.add_argument("--output", type=Path, help="Write the ZIP to this path inst
 format_group = parser.add_mutually_exclusive_group()
 format_group.add_argument("--store", action="store_true", help="Build the Chrome Web Store upload")
 format_group.add_argument("--firefox", action="store_true", help="Build the Firefox signing upload")
+format_group.add_argument("--compiled", action="store_true", help="Build a player-ready unpacked Chrome/Edge ZIP")
 args = parser.parse_args()
-release_build = args.store or args.firefox
-suffix = "-firefox-upload" if args.firefox else "-store" if args.store else ""
+release_build = args.store or args.firefox or args.compiled
+suffix = "-firefox-upload" if args.firefox else "-store" if args.store else "-compiled-chrome-edge" if args.compiled else ""
 OUTPUT = args.output.resolve() if args.output else ROOT.parent / f"cats-of-the-changing-sky-v{VERSION}{suffix}.zip"
 TEMP_OUTPUT = OUTPUT.with_name(OUTPUT.name + ".tmp")
 atexit.register(lambda: TEMP_OUTPUT.unlink(missing_ok=True))
 # Keep the original extracted directory so an unpacked-extension update uses
 # the same path and Chrome can retain its local scores and settings.
-PREFIX = "" if release_build else "zima-skybells-extension/"
+PREFIX = "" if args.store or args.firefox else "zima-skybells-extension/"
 
 # The ZIP is an allowlist. Art masters, review captures, and superseded assets
 # may live beside the project without becoming part of an installed extension.
@@ -41,6 +42,7 @@ zima_poses = (
     "top-contact.webp", "underside-contact.webp", "airborne-boost.webp",
     "fall-pose.webp", "fall-tuck.webp",
 )
+runtime_assets.add("assets/characters/kitten-lift.webp")
 runtime_assets.update(f"assets/characters/zima/{pose}" for pose in zima_poses)
 
 companion_poses = (
@@ -163,14 +165,10 @@ with zipfile.ZipFile(TEMP_OUTPUT) as archive:
     missing_icons = [ref for ref in icon_assets if PREFIX + ref not in archive.namelist()]
     if missing_icons:
         raise RuntimeError(f"Missing extension icon assets: {missing_icons}")
-    if release_build:
-        if "manifest.json" not in archive.namelist() or "README.md" in archive.namelist():
-            raise RuntimeError("Store archive layout is invalid")
-    else:
-        if PREFIX + "manifest.json" not in archive.namelist():
-            raise RuntimeError("Sideload archive layout is invalid")
+    if PREFIX + "manifest.json" not in archive.namelist():
+        raise RuntimeError("Archive layout is invalid")
     html = archive.read(PREFIX + "index.html").decode("utf-8")
-    if release_build and ("test-build.js" in html or "test-build.js" in archive.namelist()):
+    if release_build and ("test-build.js" in html or PREFIX + "test-build.js" in archive.namelist()):
         raise RuntimeError("Local test controls leaked into the store package")
     if f'main.js?v={VERSION}' not in html:
         raise RuntimeError("Preview page script version differs from manifest")

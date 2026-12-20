@@ -20,7 +20,7 @@ function selectedArtLoading(): boolean {
   return interactionAssetState[selectedTheme] === 'loading' || sceneAssetState[selectedTheme] === 'loading'
     || continuousState[selectedTheme] === 'loading'
     || upperRealmArt[selectedTheme].state === 'loading'
-    || (selectedForm === 'kitten' ? !kittenArt[selectedCharacter].complete || !kittenPoseArt[selectedCharacter].complete
+    || (selectedForm === 'kitten' ? !kittenLiftArt.complete || !kittenArt[selectedCharacter].complete || !kittenPoseArt[selectedCharacter].complete
       || !kittenAirArt[selectedCharacter].complete || !kittenWalkArt[selectedCharacter].complete
       || KITTEN_AIR_FAMILIES.some(family => !kittenMotionArt[selectedCharacter]?.[family].complete)
       : adultMotionLoading);
@@ -93,12 +93,13 @@ function setCharacter(character: CharacterId, form: 'adult' | 'kitten'): void {
     scarfArtCache.clear();
     companionTintCache.clear();
   }
+  if (selectedCharacter !== character || selectedForm !== form) releaseCharacterFrames();
   selectedCharacter = character;
   selectedForm = form;
-  if (form === 'kitten') {
-    for (const loaded of CHARACTER_ORDER) if (loaded !== character) delete kittenMotionArt[loaded];
-    loadKittenMotionArt(character);
+  for (const loaded of CHARACTER_ORDER) {
+    if (form !== 'kitten' || loaded !== character) delete kittenMotionArt[loaded];
   }
+  if (form === 'kitten') loadKittenMotionArt(character);
   localStorage.setItem('zima-skybells-character', character);
   localStorage.setItem('zima-skybells-form', form);
 }

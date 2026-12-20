@@ -8,7 +8,7 @@ Climb through twelve painted worlds as Zima, Earl Grey, Betty Davis, or Gracie B
 
 Choose the [latest stable release](https://github.com/psusedjem-blip/cats-of-the-changing-sky/releases/latest) or a [beta prerelease](https://github.com/psusedjem-blip/cats-of-the-changing-sky/releases) and expand its **Assets** list. Download a game file from that release; GitHub's automatic **Source code** ZIP is not the install file.
 
-**Chrome or Edge:** Download `cats-of-the-changing-sky-v<version>.zip`, extract it, and keep the extracted `zima-skybells-extension` folder somewhere permanent.
+**Chrome or Edge** — For the beta, use the **Download the compiled beta** link on the release page. For stable builds, download `cats-of-the-changing-sky-v<version>.zip`. Extract the ZIP and keep the `zima-skybells-extension` folder somewhere permanent.
 
 1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
 2. Turn on **Developer mode** and choose **Load unpacked**.

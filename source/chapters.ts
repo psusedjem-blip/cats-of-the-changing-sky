@@ -168,40 +168,12 @@ function continuousSeasonReady(theme: ThemeName): boolean {
   return images.every(image => image.complete && image.naturalWidth > 0);
 }
 
-function prepareWinterSkyPanel(image: HTMLImageElement, tighterFade = false): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const paint = canvas.getContext('2d')!;
-  paint.drawImage(image, 0, 0);
-  paint.globalCompositeOperation = 'destination-in';
-  const mask = paint.createLinearGradient(0, 0, 0, canvas.height);
-  mask.addColorStop(0, 'rgba(255,255,255,0)');
-  mask.addColorStop(tighterFade ? 0.10 : 0.18, '#fff');
-  mask.addColorStop(tighterFade ? 0.88 : 0.76, '#fff');
-  mask.addColorStop(1, 'rgba(255,255,255,0)');
-  paint.fillStyle = mask;
-  paint.fillRect(0, 0, canvas.width, canvas.height);
-  return canvas;
-}
 let preparedUpperTerrain: { theme: ThemeName; bridge: HTMLCanvasElement; mid: HTMLCanvasElement; high: HTMLCanvasElement } | null = null;
 
 function drawWinterContinuousWorld(): void {
   // This painting starts at the village and runs through the summit. Every
   // pixel has one world position; the camera simply reveals its next slice.
-  if (!preparedWinterWorld) {
-    preparedWinterWorld = document.createElement('canvas');
-    preparedWinterWorld.width = winterContinuousWorld.naturalWidth;
-    preparedWinterWorld.height = winterContinuousWorld.naturalHeight;
-    const paint = preparedWinterWorld.getContext('2d')!;
-    paint.drawImage(winterContinuousWorld, 0, 0);
-    paint.globalCompositeOperation = 'destination-in';
-    const mask = paint.createLinearGradient(0, 0, 0, preparedWinterWorld.height * 0.20);
-    mask.addColorStop(0, 'rgba(255,255,255,0)');
-    mask.addColorStop(1, '#fff');
-    paint.fillStyle = mask;
-    paint.fillRect(0, 0, preparedWinterWorld.width, preparedWinterWorld.height);
-  }
+  const { panelSpan, upperAnchor, starAnchor } = WORLD_CATALOG.winter;
   const scale = Math.max(width / winterContinuousWorld.naturalWidth,
     height * 1.4 / winterContinuousWorld.naturalHeight);
   const imageWidth = winterContinuousWorld.naturalWidth * scale;
@@ -209,11 +181,12 @@ function drawWinterContinuousWorld(): void {
   const pixelsPerWorld = imageHeight / WINTER_PAINTING_WORLD_SPAN;
   const bottom = height + backdropCameraY * pixelsPerWorld;
   if (bottom > 0 && bottom - imageHeight < height) {
+    preparedWinterWorld ??= prepareSeasonPanel(winterContinuousWorld, 0);
     ctx.drawImage(preparedWinterWorld, (width - imageWidth) * 0.6,
       bottom - imageHeight, imageWidth, imageHeight);
   }
   if (winterUpperSky.complete && winterUpperSky.naturalWidth > 0) {
-    if (!preparedWinterUpperSky) preparedWinterUpperSky = prepareWinterSkyPanel(winterUpperSky);
+    if (!preparedWinterUpperSky) preparedWinterUpperSky = prepareSeasonPanel(winterUpperSky, (panelSpan - upperAnchor) / panelSpan);
     // Its bottom overlaps the first painting's aurora. Both panels have fixed
     // world positions, so climbing and descending show the same composition.
     const upperBottom = height + (backdropCameraY - WORLD_CATALOG.winter.upperAnchor) * pixelsPerWorld;
@@ -227,7 +200,8 @@ function drawWinterContinuousWorld(): void {
   // overlapping painted wisps where the two sections meet.
   drawWinterHighSky(pixelsPerWorld);
   if (winterStarfield.complete && winterStarfield.naturalWidth > 0) {
-    if (!preparedWinterStarfield) preparedWinterStarfield = prepareWinterSkyPanel(winterStarfield);
+    if (!preparedWinterStarfield) preparedWinterStarfield = prepareSeasonPanel(winterStarfield,
+      (upperAnchor + panelSpan - starAnchor) / panelSpan, 0.18);
     const starfieldBottom = height + (backdropCameraY - WORLD_CATALOG.winter.starAnchor) * pixelsPerWorld;
     if (starfieldBottom > 0 && starfieldBottom - imageHeight < height) {
       ctx.drawImage(preparedWinterStarfield, (width - imageWidth) * 0.6,
@@ -379,7 +353,9 @@ function prepareSeasonPanel(image: HTMLImageElement, bottomFade: number, topFade
     const mask = paint.createLinearGradient(0, 0, 0, canvas.height);
     mask.addColorStop(0, topFade ? 'rgba(255,255,255,0)' : '#fff');
     if (topFade) mask.addColorStop(topFade, '#fff');
-    if (bottomFade) mask.addColorStop(1 - bottomFade, '#fff');
+    // Complete the fade a few texels before the outgoing edge, including
+    // subpixel camera positions and downsampling at narrow aspect ratios.
+    if (bottomFade) mask.addColorStop(1 - bottomFade + 4 / canvas.height, '#fff');
     mask.addColorStop(1, bottomFade ? 'rgba(255,255,255,0)' : '#fff');
     paint.fillStyle = mask;
     paint.fillRect(0, 0, canvas.width, canvas.height);
@@ -477,7 +453,7 @@ function drawSeasonContinuousWorld(theme: Exclude<ThemeName, 'winter'>): void {
   // fades on both panels exposed the sky color and formed dark horizontal bands.
   if (!art.preparedWorld) art.preparedWorld = prepareSeasonPanel(art.world, 0);
   if (!art.preparedUpper) art.preparedUpper = prepareSeasonPanel(art.upper,
-    (panelSpan - upperAnchor) / panelSpan, WORLD_CATALOG[theme].upperTopFade ?? 0);
+    (panelSpan - upperAnchor) / panelSpan);
   if (!art.preparedStarfield) art.preparedStarfield = prepareSeasonPanel(art.starfield,
     (upperAnchor + panelSpan - starAnchor) / panelSpan, isNewWorld(theme) ? 0.25 : 0.18);
   const scale = Math.max(width / art.world.naturalWidth,
@@ -654,10 +630,13 @@ function drawTransparentClimbChapters(art: { bridge: HTMLCanvasElement; mid: HTM
     chapterEase((backdropCameraY - 6200) / 1400));
 }
 
+function footholdWidth(): number {
+  return Math.min(260, Math.max(185, width * 0.19));
+}
 function drawUpperFoothold(x: number, y: number): void {
   const image = upperFootholdArt[selectedTheme];
-  if (!image.complete || !image.naturalWidth) return;
-  const w = Math.min(260, Math.max(185, width * 0.19));
+  if (!image?.complete || !image.naturalWidth) return;
+  const w = footholdWidth();
   const h = w * image.naturalHeight / image.naturalWidth;
   // Align the flat center of each hand-painted ledge with Zima's feet.
   const top: Record<ThemeName, number> = { winter: 0.404, spring: 0.379, summer: 0.413, autumn: 0.350,

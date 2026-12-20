@@ -42,24 +42,38 @@ const LEGACY_TARGETS: Partial<Record<string, readonly [number, number, number]>>
 type AchievementSave = { version: 2; values: Record<string, number>; earnedTiers: Record<string, AchievementTier>; seenCats: string[]; seenModes: string[] };
 function loadAchievements(): AchievementSave {
   try {
-    const raw = JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY) || 'null');
-    if (!raw || (raw.version !== 1 && raw.version !== 2) || typeof raw.values !== 'object' || raw.values === null) throw Error('No achievement save');
-    const values: Record<string, number> = {};
-    const earnedTiers: Record<string, AchievementTier> = {};
-    for (const def of ACHIEVEMENTS) {
-      const value = raw.values[def.id];
-      const savedValue = Number.isSafeInteger(value) && value >= 0 ? value : 0;
-      values[def.id] = raw.version === 1 && def.id === 'modes' ? 0 : savedValue;
-      const oldTargets = raw.version === 1 ? LEGACY_TARGETS[def.id] || def.targets : def.targets;
-      const savedTier = raw.version === 2 && Number.isInteger(raw.earnedTiers?.[def.id])
-        ? Math.max(0, Math.min(3, raw.earnedTiers[def.id])) as AchievementTier : 0;
-      earnedTiers[def.id] = Math.max(savedTier, achievementTier({ ...def, targets: oldTargets }, savedValue)) as AchievementTier;
-    }
-    return { version: 2, values, earnedTiers,
-      seenCats: Array.isArray(raw.seenCats) ? raw.seenCats.filter((id: unknown) => typeof id === 'string') : [],
-      seenModes: raw.version === 2 && Array.isArray(raw.seenModes)
-        ? raw.seenModes.filter((id: unknown) => typeof id === 'string' && id.includes(':')) : [] };
+    return decodeAchievements(localStorage.getItem(ACHIEVEMENT_KEY) || 'null');
   } catch { return { version: 2, values: {}, earnedTiers: {}, seenCats: [], seenModes: [] }; }
+}
+function decodeAchievements(text: string, strict = false): AchievementSave {
+  const raw = JSON.parse(text);
+  if (!raw || (raw.version !== 1 && raw.version !== 2) || typeof raw.values !== 'object' || raw.values === null) throw Error('Unsupported or invalid achievement save.');
+  if (strict) {
+    const counts = (map: unknown, max: number): boolean => !!map && typeof map === 'object' && !Array.isArray(map)
+      && Object.entries(map).every(([id, n]) => ACHIEVEMENTS.some(a => a.id === id) && validCount(n) && n <= max);
+    const validRoute = (id: unknown): boolean => GAME_MODES.some(mode =>
+      (raw.version === 1 && id === mode) || THEME_ORDER.some(theme => id === `${theme}:${mode}`));
+    if (!counts(raw.values, Number.MAX_SAFE_INTEGER) || (raw.version === 2 && !counts(raw.earnedTiers, 3)) ||
+        (raw.seenCats !== undefined && (!Array.isArray(raw.seenCats) || raw.seenCats.some((id: CharacterId) => !CHARACTER_ORDER.includes(id)))) ||
+        (raw.seenModes !== undefined && (!Array.isArray(raw.seenModes) || !raw.seenModes.every(validRoute)))) {
+      throw Error('Invalid achievement data.');
+    }
+  }
+  const values: Record<string, number> = {};
+  const earnedTiers: Record<string, AchievementTier> = {};
+  for (const def of ACHIEVEMENTS) {
+    const value = raw.values[def.id];
+    const savedValue = Number.isSafeInteger(value) && value >= 0 ? value : 0;
+    values[def.id] = raw.version === 1 && def.id === 'modes' ? 0 : savedValue;
+    const oldTargets = raw.version === 1 ? LEGACY_TARGETS[def.id] || def.targets : def.targets;
+    const savedTier = raw.version === 2 && Number.isInteger(raw.earnedTiers?.[def.id])
+      ? Math.max(0, Math.min(3, raw.earnedTiers[def.id])) as AchievementTier : 0;
+    earnedTiers[def.id] = Math.max(savedTier, achievementTier({ ...def, targets: oldTargets }, savedValue)) as AchievementTier;
+  }
+  return { version: 2, values, earnedTiers,
+    seenCats: Array.isArray(raw.seenCats) ? raw.seenCats.filter((id: unknown) => typeof id === 'string') : [],
+    seenModes: raw.version === 2 && Array.isArray(raw.seenModes)
+      ? raw.seenModes.filter((id: unknown) => typeof id === 'string' && id.includes(':')) : [] };
 }
 let achievements = loadAchievements();
 const achievementQueue: { title: string; tier: AchievementTier; index: number }[] = [];

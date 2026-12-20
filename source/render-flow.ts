@@ -9,10 +9,6 @@ function draw(): void {
   const descentGap = Math.min(height * 2.0, cameraY * 0.50);
   backdropCameraY = Math.max(cameraY, Math.min(backdropCameraY, cameraY + descentGap));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (cameraShake > 0) {
-    const mag = cameraShake * 22;
-    ctx.translate(Math.sin(elapsed * 73) * mag, Math.cos(elapsed * 91) * mag * 0.55);
-  }
   const scene = sceneAssets[selectedTheme];
   if (scene) {
     if (continuousSeasonReady(selectedTheme)) {
@@ -46,12 +42,20 @@ function draw(): void {
     if (scene) drawSceneFront(scene);
     if (!menuOverlay) drawTitle();
   } else {
+    // Keep the full-bleed background and HUD stationary. Only the play
+    // layer moves, so even fractional shake offsets have fresh pixels below.
+    ctx.save();
+    if (cameraShake > 0) {
+      const mag = cameraShake * 22;
+      ctx.translate(Math.sin(elapsed * 73) * mag, Math.cos(elapsed * 91) * mag * 0.55);
+    }
     drawGroundMarks();
     if (selectedMode === 'expedition') {
       if (expeditionFootholdY > GROUND_Y) drawUpperFoothold(expeditionFootholdX, worldToScreenY(expeditionFootholdY));
       if (state === 'expeditionComplete') drawUpperFoothold(cat.x, worldToScreenY(cat.y));
     }
     drawWorld();
+    ctx.restore();
     if (scene) drawSceneFront(scene);
     if (state !== 'gameover' && state !== 'expeditionComplete') drawHUD();
     if (state === 'ready') drawReady();

@@ -233,18 +233,52 @@ function seasonPanelFill(alpha = 0.50): string {
 
 function resize(): void {
   dpr = renderQuality === 'performance' ? 1 : Math.min(window.devicePixelRatio || 1, DPR_MAX);
-  width = Math.max(640, window.innerWidth);
-  height = Math.max(480, window.innerHeight);
+  const previousWidth = width;
+  const previousHeight = height;
+  const viewWidth = Math.max(1, window.innerWidth), viewHeight = Math.max(1, window.innerHeight);
+  // A minimized or nearly collapsed window can report just one pixel.
+  // Bound allocation there and resume uniform scaling once visible again.
+  const scale = Math.max(0.25, Math.min(1, viewWidth / 640, viewHeight / 480));
+  width = Math.max(640, Math.round(viewWidth / scale));
+  height = Math.max(480, Math.round(viewHeight / scale));
   canvas.width = Math.floor(width * dpr);
   canvas.height = Math.floor(height * dpr);
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
+  canvas.style.width = `${viewWidth}px`;
+  canvas.style.height = `${viewHeight}px`;
+  if (previousWidth !== width || previousHeight !== height) {
+    // Compress the existing route on shrink. On expansion only translate it,
+    // so a mid-flight resize never increases the required steering distance.
+    const ratio = Math.min(1, (width - 2 * CAT_EDGE_MARGIN) / (previousWidth - 2 * CAT_EDGE_MARGIN));
+    const project = (x: number): number => width / 2 + (x - previousWidth / 2) * ratio;
+    cat.x = project(cat.x);
+    cat.prevX = project(cat.prevX);
+    if (expeditionFootholdY > GROUND_Y) expeditionFootholdX = project(expeditionFootholdX);
+    for (const bell of bells) bell.x = Math.max(bell.w / 2, Math.min(width - bell.w / 2, project(bell.x)));
+    for (const crate of runCrates) crate.x = project(crate.x);
+    for (const mark of groundMarks) mark.x = project(mark.x);
+    for (const spark of sparks) spark.x = project(spark.x);
+    for (const moth of moths) {
+      const speedRatio = (width + 160) / (previousWidth + 160);
+      // Preserve entry side and time to cross for moving visitors.
+      moth.x = (moth.x + 80) * speedRatio - 80;
+      moth.prevX = (moth.prevX + 80) * speedRatio - 80;
+      moth.vx *= speedRatio;
+    }
+    if (state === 'playing' || state === 'falling') {
+      keepRisingCatVisible();
+      keepFallingCatVisible();
+    } else if (state === 'expeditionCheckpoint' || state === 'expeditionComplete') {
+      cameraY = campCameraY();
+    }
+    pointerActive = false;
+    if (inputMode === 'mouse') inputMode = 'none';
+  }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   groundFrontCache = null;
   if (!pointerActive) mouseX = width / 2;
   rebuildBackdrop();
   if (state === 'title') {
-    cat.x = width / 2;
+    cat.x = cat.prevX = width / 2;
     cat.y = GROUND_Y;
   }
 }

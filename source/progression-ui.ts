@@ -45,7 +45,7 @@ function refreshProgressUi(): void {
   const shop = document.querySelector<HTMLElement>('#shop-items');
   if (shop && !document.querySelector<HTMLElement>('#shop-overlay')?.hidden) renderShop();
   const inventory = document.querySelector<HTMLElement>('#powerup-bar');
-  const inventorySignature = `${selectedTheme}|${selectedMode}|${state}|${progress.fish}|${devFish}|${progress.owned.join(',')}|${progress.movement}|${progress.utility}|${progress.enchantment}|${SUPPLY_IDS.map(id => progress.supplies[id]).join(',')}|${catBedArmed}|${campProvisionArmed}|${runBedUsed}`;
+  const inventorySignature = `${selectedTheme}|${selectedMode}|${state}|${expeditionCheckpointY}|${progress.fish}|${devFish}|${progress.owned.join(',')}|${progress.movement}|${progress.utility}|${progress.enchantment}|${SUPPLY_IDS.map(id => progress.supplies[id]).join(',')}|${catBedArmed}|${campProvisionArmed}|${runBedUsed}`;
   if (inventory && inventorySignature !== lastInventorySignature) {
     const focusedSlot = Array.from(inventory.children).indexOf(document.activeElement as Element);
     lastInventorySignature = inventorySignature;
@@ -66,7 +66,9 @@ function refreshProgressUi(): void {
         : id === 'catBed' ? `Press 7 or click to ${active ? 'disarm' : 'arm'} during Classic. An armed Bed rescues one fatal fall at x1.`
           : id === 'campProvision' ? `Press 8 or click to ${active ? 'disarm' : 'arm'} at an Expedition camp. It boosts the next launch.`
             : 'Press 9 or click at an Expedition camp to reroll the next path.';
-      const detail = `${guidance} ${amount ? `${amount} available.` : 'None available; buy one with fish or find one in a crate.'}`;
+      const unavailable = item.slot ? null : supplyUnavailable(id as SupplyId);
+      if (unavailable) cell.setAttribute('aria-disabled', 'true');
+      const detail = unavailable || `${guidance} ${amount ? `${amount} available.` : 'None available; buy one with fish or find one in a crate.'}`;
       cell.setAttribute('aria-label', `${item.name}. ${detail}`);
       cell.setAttribute('aria-keyshortcuts', String(key));
       cell.setAttribute('aria-pressed', String(active));
@@ -100,7 +102,7 @@ function refreshProgressUi(): void {
     if (focusedSlot >= 0) inventory.querySelectorAll<HTMLButtonElement>('button')[focusedSlot]?.focus();
   }
   const reroll = document.querySelector<HTMLButtonElement>('#reroll-route');
-  if (reroll) reroll.disabled = state !== 'expeditionCheckpoint' || progress.supplies.routeReroll === 0;
+  if (reroll) reroll.disabled = !!supplyUnavailable('routeReroll');
 }
 function renderShop(): void {
   const list = document.querySelector<HTMLElement>('#shop-items');
@@ -142,6 +144,7 @@ function closeProgressDialogs(): void {
 function openProgressDialog(id: 'shop-overlay' | 'settings-overlay' | 'achievements-overlay'): void {
   if (scoreboardOpen) closeScoreboard();
   const alreadyOpen = ['shop-overlay', 'settings-overlay', 'achievements-overlay'].some(dialogId => !document.getElementById(dialogId)?.hidden);
+  clearSteering();
   const wasPaused = alreadyOpen ? pauseBeforeDialog : paused;
   closeProgressDialogs();
   const overlay = document.getElementById(id);
@@ -222,12 +225,58 @@ function exportGameData(): void {
     const key = localStorage.key(i);
     if (key && (key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY)) data[key] = localStorage.getItem(key) || '';
   }
+  // A new profile may only have preferences. Give its export an explicit inventory.
+  data[PROGRESS_KEY] ??= JSON.stringify(freshProgress());
   const blob = new Blob([JSON.stringify({ game: 'Cats of the Changing Sky', exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a'); link.href = url;
   link.download = `cats-of-the-changing-sky-save-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function validateImport(source: unknown): Record<string, string> {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Missing save data.');
+  const data: Record<string, string> = {};
+  const choices: Record<string, readonly string[]> = {
+    'zima-skybells-theme': THEME_ORDER, 'zima-skybells-mode': GAME_MODES,
+    'zima-skybells-character': CHARACTER_ORDER, [TOOLBAR_CAT_KEY]: CHARACTER_ORDER,
+    'zima-skybells-form': ['adult', 'kitten'], 'zima-skybells-muted': ['0', '1'],
+    [RENDER_QUALITY_KEY]: ['performance', 'auto'],
+  };
+  let hasGameData = false;
+  for (const [key, value] of Object.entries(source)) {
+    if (typeof value !== 'string' || value.length > 500_000) throw Error('Invalid save entry.');
+    if (key === PROGRESS_KEY) {
+      data[key] = JSON.stringify(decodeProgress(value, true));
+      hasGameData = true;
+    } else if (key === ACHIEVEMENT_KEY) {
+      const decoded = decodeAchievements(value, true);
+      data[key] = JSON.stringify(decoded);
+      hasGameData ||= Object.values(decoded.values).some(n => n > 0);
+    } else if (key === SCORES_KEY) {
+      const rows = JSON.parse(value);
+      if (!Array.isArray(rows)) throw Error('Invalid scoreboard.');
+      data[key] = encodeScores(rankedScores(rows.map(row => {
+        const parsed = parseScoreRecord(row);
+        if (!parsed) throw Error('Invalid score record.');
+        return parsed;
+      })));
+      hasGameData ||= rows.length > 0;
+    } else if (/^zima-skybells-(legacy-best|best(-classic|-zen|-expedition)?)$/.test(key)) {
+      const best = parseStoredScore(value);
+      if (!best) throw Error('Invalid best score.');
+      data[key] = value;
+      hasGameData ||= best.score > 0n;
+    } else if (/^zima-skybells-(legacy-best|best-(classic|zen|expedition))-approx$/.test(key) && /^[01]$/.test(value)) {
+      data[key] = value;
+    } else if (Object.hasOwn(choices, key) && choices[key].includes(value)) {
+      data[key] = value;
+    } else if (/^zima-skybells-(music|effects)-level$/.test(key) && value.trim() && Number(value) >= 0 && Number(value) <= 1) {
+      data[key] = value;
+    } else throw Error('Unknown or invalid game preference.');
+  }
+  if (!hasGameData) throw Error('This export contains no game progress or scores.');
+  return data;
 }
 async function importGameData(file: File): Promise<void> {
   const feedback = document.getElementById('import-save-feedback');
@@ -237,22 +286,27 @@ async function importGameData(file: File): Promise<void> {
   try {
     const parsed: unknown = JSON.parse(await file.text());
     if (!parsed || typeof parsed !== 'object' || (parsed as { game?: unknown }).game !== 'Cats of the Changing Sky') throw Error('Not a game export');
-    const source = (parsed as { data?: unknown }).data;
-    if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Missing save data');
-    data = source as Record<string, string>;
-    if (Object.entries(data).some(([key, value]) =>
-      !(key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY)
-      || typeof value !== 'string' || value.length > 500_000)) throw Error('Invalid save entry');
-    if (data[PROGRESS_KEY]) JSON.parse(data[PROGRESS_KEY]);
-    if (data[ACHIEVEMENT_KEY]) JSON.parse(data[ACHIEVEMENT_KEY]);
-  } catch { fail('This is not a valid Cats of the Changing Sky export.'); return; }
+    if ('version' in parsed && parsed.version !== 1) throw Error('Unsupported export version.');
+    data = validateImport((parsed as { data?: unknown }).data);
+  } catch (error) {
+    fail(error instanceof SyntaxError ? 'Invalid JSON in save file.' : error instanceof Error ? error.message : 'Invalid game export.');
+    return;
+  }
   if (!window.confirm('Replace this browser’s saved game data with the imported file? Export your current data first if you want a backup.')) return;
-  const oldKeys = Object.keys(localStorage).filter(key =>
-    key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY);
-  const previous = new Map(oldKeys.map(key => [key, localStorage.getItem(key) || '']));
   try {
-    for (const key of oldKeys) localStorage.removeItem(key);
-    for (const [key, value] of Object.entries(data)) localStorage.setItem(key, value);
+    await withScoreLock(() => {
+      const oldKeys = Object.keys(localStorage).filter(key =>
+        key.startsWith('zima-skybells-') || key === PROGRESS_KEY || key === ACHIEVEMENT_KEY);
+      const previous = new Map(oldKeys.map(key => [key, localStorage.getItem(key) || '']));
+      try {
+        for (const [key, value] of Object.entries(data)) localStorage.setItem(key, value);
+        for (const key of oldKeys) if (!Object.hasOwn(data, key)) localStorage.removeItem(key);
+      } catch (error) {
+        for (const key of Object.keys(data)) if (!previous.has(key)) localStorage.removeItem(key);
+        for (const [key, value] of previous) if (localStorage.getItem(key) !== value) localStorage.setItem(key, value);
+        throw error;
+      }
+    });
     const toolbarCat = data[TOOLBAR_CAT_KEY];
     if (toolbarCat && CHARACTER_ORDER.includes(toolbarCat as CharacterId)) {
       try { await toolbarChrome()?.runtime?.sendMessage({ type: 'set-toolbar-cat', cat: toolbarCat }); }
@@ -260,8 +314,6 @@ async function importGameData(file: File): Promise<void> {
     }
     location.reload();
   } catch (error) {
-    for (const key of Object.keys(data)) localStorage.removeItem(key);
-    for (const [key, value] of previous) localStorage.setItem(key, value);
     console.warn('Game data could not be imported.', error);
     fail('Import failed. Your previous save was restored.');
   }
@@ -273,6 +325,7 @@ function initProgressionUi(): void {
     if (event.storageArea !== localStorage) return;
     if ((event.key === PROGRESS_KEY || event.key === null) && !hasTestPurchases) {
       progress = loadProgress();
+      classifyRunLoadout();
       refreshProgressUi();
     }
     if (event.key === ACHIEVEMENT_KEY || event.key === null) {
